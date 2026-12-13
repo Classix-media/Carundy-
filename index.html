@@ -133,6 +133,10 @@ button,.btn,.tl,h2,.pcd b,.mi{font-weight:500}
 /* m35: swatches preview their colour; selected gets a pink stroke */
 .sw:not(.n){border:1px solid #9A9AA3}.sw.on:not(.n){border:3px solid var(--pk);box-shadow:none}
 .swg button.on{box-shadow:0 0 0 2px var(--pn),0 0 0 4px var(--pk)}
+/* m36 */
+#home .r2{margin-top:24px}
+#sp>div{justify-content:flex-end;gap:1px;padding-bottom:4px}#sp small{font-size:11px}
+[data-lay=t][data-scr=home] #sh[data-k=settings]{left:auto;right:12px}
 </style>
 </head>
 <body>
@@ -196,10 +200,19 @@ function txtM(l){const L=lines(l);cx.font=fnt(l);try{cx.letterSpacing=(l.ls||0)+
 function txtL(tx,fam){let l={tx,fam,ls:0,al:'c',z:Math.round(P.W/9)},m=txtM(l);if(m.w>P.W*.8){l.z=Math.floor(l.z*P.W*.8/m.w);m=txtM(l)}return{...l,...m}}
 function rpoly(c,pts,r){const n=pts.length;c.beginPath();for(let i=0;i<n;i++){const p0=pts[(i+n-1)%n],p1=pts[i],p2=pts[(i+1)%n],a=[(p0[0]+p1[0])/2,(p0[1]+p1[1])/2],b=[(p1[0]+p2[0])/2,(p1[1]+p2[1])/2],v1=[p0[0]-p1[0],p0[1]-p1[1]],v2=[p2[0]-p1[0],p2[1]-p1[1]],l1=Math.hypot(v1[0],v1[1]),l2=Math.hypot(v2[0],v2[1]),ang=Math.acos(Math.max(-1,Math.min(1,(v1[0]*v2[0]+v1[1]*v2[1])/((l1*l2)||1)))),rr=Math.min(r,Math.min(l1,l2)/2*Math.tan(ang/2));if(i===0)c.moveTo(a[0],a[1]);c.arcTo(p1[0],p1[1],b[0],b[1],rr)}c.closePath()}
 function sp(c,l){const w=l.w/2,h=l.h/2,r=l.cr||0;switch(l.sh){case'ell':c.beginPath();c.ellipse(0,0,w,h,0,0,7);break;case'semi':c.beginPath();c.moveTo(-w,h);c.ellipse(0,h,w,2*h,0,Math.PI,2*Math.PI);c.closePath();break;case'tri':rpoly(c,[[0,-h],[w,h],[-w,h]],r);break;case'star':{const p=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,k=i%2?.45:1;p.push([Math.cos(a)*w*k,Math.sin(a)*h*k])}rpoly(c,p,r);break}case'hex':{const p=[];for(let i=0;i<6;i++){const a=i*Math.PI/3;p.push([Math.cos(a)*w,Math.sin(a)*h])}rpoly(c,p,r);break}default:rpoly(c,[[-w,-h],[w,-h],[w,h],[-w,h]],r)}}
+function styled(c,l){const sw=(l.sc||l.scg)&&l.sw>0?l.sw:0,txt=l.t==='text',pad=sw+(txt?l.z*.35:2),W=l.w+2*pad,H=l.h+2*pad,m=c.getTransform(),k=Math.min(Math.hypot(m.a,m.b)||1,2048/Math.max(W,H));
+const mk=()=>{const e=document.createElement('canvas');e.width=Math.max(1,Math.ceil(W*k));e.height=Math.max(1,Math.ceil(H*k));const x=e.getContext('2d');x.scale(k,k);x.translate(W/2,H/2);return[e,x]};
+const text=(x,style)=>{const L=lines(l),lh=l.z*1.25,al=l.al||'c',ox=al==='l'?-l.w/2+4:al==='r'?l.w/2-4:0;x.font=fnt(l);try{x.letterSpacing=(l.ls||0)+'px'}catch(e){}x.textAlign=al==='l'?'left':al==='r'?'right':'center';x.textBaseline='middle';x.fillStyle=style;L.forEach((t,i)=>x.fillText(t,ox,(i-(L.length-1)/2)*lh))};
+const img=x=>{const b=BM[l.src],a=l.c0||0,t=l.c1||0,e=l.c2||0,d=l.c3||0;x.save();if(l.cr&&x.roundRect){x.beginPath();x.roundRect(-l.w/2,-l.h/2,l.w,l.h,Math.min(l.cr,l.w/2,l.h/2));x.clip()}x.drawImage(b,a*b.width,t*b.height,b.width*(1-a-e),b.height*(1-t-d),-l.w/2,-l.h/2,l.w,l.h);x.restore()};
+const[M,mx]=mk();txt?text(mx,'#000'):img(mx);const[A,ax]=mk(),f=fs(ax,l);
+if(txt){if(f)text(ax,f)}else{img(ax);if(f){ax.globalCompositeOperation='source-atop';ax.fillStyle=f;ax.fillRect(-W/2,-H/2,W,H)}}
+const[O,ox]=mk();if(sw){const[B,bx]=mk();bx.setTransform(1,0,0,1,0,0);for(let i=0;i<48;i++){const q=i*Math.PI/24;bx.drawImage(M,Math.cos(q)*sw*k,Math.sin(q)*sw*k)}bx.globalCompositeOperation='source-in';bx.setTransform(k,0,0,k,B.width/2,B.height/2);bx.fillStyle=l.scg?gradFill(bx,l.scg,l.w+2*sw,l.h+2*sw):l.sc;bx.fillRect(-W/2,-H/2,W,H);bx.globalCompositeOperation='destination-out';bx.drawImage(M,-W/2,-H/2,W,H);ox.globalAlpha=l.sa??1;ox.drawImage(B,-W/2,-H/2,W,H);ox.globalAlpha=1}
+ox.drawImage(A,-W/2,-H/2,W,H);c.globalAlpha=l.o;c.drawImage(O,-W/2,-H/2,W,H)}
 function dbody(c,l,op){if(l.t==='img'&&!BM[l.src])return;c.save();c.translate(l.x,l.y);c.rotate(l.r);c.scale(l.s,l.s);c.globalCompositeOperation=op||l.bm||'source-over';
 if(l.t!=='img'&&(l.c0||l.c1||l.c2||l.c3)){const M=2000,a=l.c0||0,b=l.c1||0,e=l.c2||0,d=l.c3||0,x0=a?l.w*(a-.5):-l.w/2-M,y0=b?l.h*(b-.5):-l.h/2-M,x1=e?l.w*(.5-e):l.w/2+M,y1=d?l.h*(.5-d):l.h/2+M;c.beginPath();c.rect(x0,y0,Math.max(0,x1-x0),Math.max(0,y1-y0));c.clip()}
-if(l.t==='img'){c.globalAlpha=l.o;const m=BM[l.src],a=l.c0||0,b=l.c1||0,e=l.c2||0,d=l.c3||0;if(a||b||e||d)c.drawImage(m,a*m.width,b*m.height,m.width*(1-a-e),m.height*(1-b-d),-l.w/2,-l.h/2,l.w,l.h);else c.drawImage(m,-l.w/2,-l.h/2,l.w,l.h)}
-else if(l.t==='shape'){sp(c,l);const f=fs(c,l);if(f&&l.fa!==0){c.globalAlpha=l.o*(l.fa??1);c.fillStyle=f;c.fill()}if(l.sc&&l.sw>0){c.globalAlpha=l.o*(l.sa??1);c.lineWidth=l.sw;c.strokeStyle=l.sc;c.lineJoin='round';c.stroke()}}
+if((l.t==='img'&&(l.f||l.fg||l.cr||((l.sc||l.scg)&&l.sw>0)))||(l.t==='text'&&(l.sc||l.scg)&&l.sw>0))styled(c,l);
+else if(l.t==='img'){c.globalAlpha=l.o;const m=BM[l.src],a=l.c0||0,b=l.c1||0,e=l.c2||0,d=l.c3||0;if(a||b||e||d)c.drawImage(m,a*m.width,b*m.height,m.width*(1-a-e),m.height*(1-b-d),-l.w/2,-l.h/2,l.w,l.h);else c.drawImage(m,-l.w/2,-l.h/2,l.w,l.h)}
+else if(l.t==='shape'){sp(c,l);const f=fs(c,l);if(f&&l.fa!==0){c.globalAlpha=l.o*(l.fa??1);c.fillStyle=f;c.fill()}if((l.sc||l.scg)&&l.sw>0){c.globalAlpha=l.o*(l.sa??1);c.lineWidth=l.sw;c.strokeStyle=l.scg?gradFill(c,l.scg,l.w,l.h):l.sc;c.lineJoin='round';c.stroke()}}
 else{const f=fs(c,l);if(f){const L=lines(l),lh=l.z*1.25,al=l.al||'c';c.globalAlpha=l.o;c.fillStyle=f;c.font=fnt(l);try{c.letterSpacing=(l.ls||0)+'px'}catch(e){}c.textAlign=al==='l'?'left':al==='r'?'right':'center';c.textBaseline='middle';const ox=al==='l'?-l.w/2+4:al==='r'?l.w/2-4:0;L.forEach((t,i)=>c.fillText(t,ox,(i-(L.length-1)/2)*lh))}}
 c.restore()}
 const alp=h=>h&&h.length===9?parseInt(h.slice(7),16)/255:1;
@@ -260,10 +273,10 @@ const swb=(t,c,g)=>t[g]?cssg(t[g]):t[c]?t[c]:CHKC;
 const getObj=o=>o==='l'?cur_():o==='p'?P:o==='f'?((cur_()||{}).fx||{})[fxk]:NPo;const tgt=()=>CT?getObj(CT.o):null;
 const swRow=(o,c,g,lb)=>{const t=getObj(o)||{};return`<div class="cr" style="padding:0"><button class="sw ${!t[g]?'on':''}" data-a="col:${o}:${c}:${g||''}:s" aria-label="${lb}"><i style="background:${t[c]||CHKC}"></i></button>${g?`<button class="sw g ${t[g]?'on':''}" data-a="col:${o}:${c}:${g}:g" aria-label="Gradient"><i style="background:${t[g]?cssg(t[g]):'linear-gradient(90deg,#fff,#555)'}"></i><span style="position:relative">Gradient</span></button>`:''}<button class="sw n" data-a="none:${o}:${c}:${g||''}" aria-label="No colour">${ic('x',18)}</button></div>`};
 const sl=(l,p,lb,mn,mx,k=1,d=0,u='',o='')=>{const v=Math.round((d?l[p]*180/Math.PI:(l[p]??(p==='fa'||p==='sa'?1:0)))*k);return`<div class="sl"><span class="lb">${lb} : <b id="sv_${p}">${v}${u}</b></span><div class="sr"><button data-a="stp:${p}:-1:${k}:${d}:${mn}:${mx}" aria-label="Less">−</button><input type="range" data-p="${p}" data-k="${k}" data-d="${d}" data-u="${u}" data-o="${o}" min="${mn}" max="${mx}" value="${v}"><button data-a="stp:${p}:1:${k}:${d}:${mn}:${mx}" aria-label="More">+</button></div></div>`};
-const CATS={shape:[['fill','Fill'],['out','Outline'],['oa','Outline opacity'],['shp','Shape'],['cr','Corner'],['wd','Width'],['ht','Height'],['rot','Rotate'],['op','Opacity']],text:[['fill','Fill'],['sz','Size'],['ls','Spacing'],['al','Align'],['rot','Rotate'],['op','Opacity']],img:[['rot','Rotate'],['op','Opacity']],crop:[['c0','Left'],['c1','Top'],['c2','Right'],['c3','Bottom']]};
+const CATS={shape:[['fill','Fill'],['out','Outline'],['oa','Outline opacity'],['shp','Shape'],['cr','Corner'],['wd','Width'],['ht','Height'],['rot','Rotate'],['op','Opacity']],text:[['fill','Fill'],['out','Outline'],['oa','Outline opacity'],['sz','Size'],['ls','Spacing'],['al','Align'],['rot','Rotate'],['op','Opacity']],img:[['fill','Fill'],['out','Outline'],['oa','Outline opacity'],['cr','Corner'],['wd','Width'],['ht','Height'],['rot','Rotate'],['op','Opacity']],crop:[['c0','Left'],['c1','Top'],['c2','Right'],['c3','Bottom']]};
 function ctl(l){const k=cur==='crop'?'crop':l.t==='shape'?'shape':l.t==='text'?'text':'img',cs=CATS[k];if(!cs.some(c=>c[0]===cat))cat=cs[0][0];let h='';
 if(cat==='fill')h=swRow('l','f','fg','Fill');
-else if(cat==='out')h=swRow('l','sc',null,'Outline')+sl(l,'sw','width',0,80,1,0,'px');
+else if(cat==='out')h=swRow('l','sc','scg','Outline')+sl(l,'sw','width',0,80,1,0,'px');
 else if(cat==='oa')h=sl(l,'sa','opacity',0,100,100,0,'%');
 else if(cat==='shp')h=`<div class="gr" style="flex:1;grid-template-columns:repeat(6,1fr);gap:6px">${Object.keys(SHN).map(s=>`<button class="tl sm ${l.sh===s?'on':''}" data-a="shp:${s}" aria-label="${SHN[s]}" style="min-height:40px;padding:0">${ic(s,18)}</button>`).join('')}</div>`;
 else if(cat==='cr')h=(l.sh==='ell'||l.sh==='semi')?'<p class="mu" style="margin:0">A circle has no corners to round.</p>':sl(l,'cr','curve',0,Math.max(4,Math.floor(Math.min(l.w,l.h)/2)),1,0,'px');
@@ -311,7 +324,7 @@ function ringDraw(){const e=$('#ring');if(!e)return;const c=e.getContext('2d'),S
 const q=r*.5;c.fillStyle=`hsl(${PK.h},100%,50%)`;c.fillRect(r-q,r-q,2*q,2*q);let g=c.createLinearGradient(r-q,0,r+q,0);g.addColorStop(0,'#fff');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(r-q,r-q,2*q,2*q);g=c.createLinearGradient(0,r-q,0,r+q);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'#000');c.fillStyle=g;c.fillRect(r-q,r-q,2*q,2*q);
 const ha=(PK.h-90)*Math.PI/180;c.lineWidth=4;c.strokeStyle='#fff';c.beginPath();c.arc(r+Math.cos(ha)*r*.86,r+Math.sin(ha)*r*.86,S*.06,0,7);c.stroke();c.beginPath();c.arc(r-q+PK.s*2*q,r-q+(1-PK.v)*2*q,S*.04,0,7);c.stroke()}
 function gbarDraw(){const b=$('#gbar'),t=tgt();if(!b||!t||!t[CT.g])return;const g=t[CT.g];b.style.background=cssg({...g,t:'lin',a:0});b.innerHTML=g.s.map((s,i)=>`<b class="${i===gi?'on':''}" data-i="${i}" style="left:${s.p*100}%;background:${s.c}"></b>`).join('')}
-function applyCol(hx,fin,full){const t=tgt();if(!t)return;if(!full)hx=hx.slice(0,7)+curHex().slice(7);if(cm==='g'&&t[CT.g]){t[CT.g].s[gi].c=hx;gbarDraw()}else{t[CT.c]=hx;if(CT.g)t[CT.g]=null}const h=$('#hx');if(h&&document.activeElement!==h)h.value=hx.slice(0,7);if(CT.o==='l'||CT.o==='p'||CT.o==='f'){rq();if(fin){commit();const rc_=rcl().filter(c=>c!==hx);rc_.unshift(hx);localStorage.g_rc=JSON.stringify(rc_.slice(0,8))}}}
+function applyCol(hx,fin,full){const t=tgt();if(!t)return;if(!full)hx=hx.slice(0,7)+curHex().slice(7);if(CT.c==='sc'&&!t.sw)t.sw=Math.max(2,Math.round(Math.min(t.w,t.h)*.03));if(cm==='g'&&t[CT.g]){t[CT.g].s[gi].c=hx;gbarDraw()}else{t[CT.c]=hx;if(CT.g)t[CT.g]=null}const h=$('#hx');if(h&&document.activeElement!==h)h.value=hx.slice(0,7);if(CT.o==='l'||CT.o==='p'||CT.o==='f'){rq();if(fin){commit();const rc_=rcl().filter(c=>c!==hx);rc_.unshift(hx);localStorage.g_rc=JSON.stringify(rc_.slice(0,8))}}}
 function show(s){document.documentElement.dataset.scr=s;$('#home').style.display=s==='home'?'block':'none';$('#ed').style.display=s==='ed'?'grid':'none'}
 async function home(){const a=(await all('p')).sort((x,y)=>y.upd-x.upd);$('#rl').innerHTML=a.length?a.map(p=>`<div class="pr" data-a="proj:${p.id}"><img alt="" src="${p.th||''}"><div><b>${esc(p.name)}</b><small>${p.W} × ${p.H}${p.n>1?', '+p.n+' pages':''}, ${new Date(p.upd).toLocaleDateString()}</small></div><button class="ib" data-a="pm:${p.id}" aria-label="Project options">${ic('dots',20)}</button></div>`).join(''):'<p class="mu">Nothing here yet. Tap New project to start.</p>';$('#stb').innerHTML=ic('gear');th();
 $('#tq').innerHTML=[['rbg','Remove BG',1],['enh','Enhance',1],['ecol','Erase Colour',0],['heal','Heal',1]].map(([k,n,ai])=>`<div class="tt" data-a="soonh:${n}"><div class="art">${ai?'<span class="ai">AI</span>':''}${ART[k]}</div>${n}</div>`).join('')}
@@ -368,7 +381,7 @@ case'pmd':if(confirm('Delete this project? This cannot be undone.')){const p=awa
 case'back':await flush();if(rc){clearInterval(rc.iv);try{rc.mr.stop()}catch(e){}rc=null}P=null;cur=null;lpOn=false;sheet();show('home');home();break;
 case'undo':if(hi>0){hi--;rest()}break;case'redo':if(hi<Hs.length-1){hi++;rest()}break;
 case'name':{const n=prompt('Project name',P.name);if(n){P.name=n.slice(0,40);$('#nm').textContent=P.name;save()}break}
-case'tab':if(x==='layers'){lpOn=!lpOn;if(lpOn)cur=null;sheet()}else{if(x==='canvas'){sel=null;ms=[]}cur=cur===x?null:x;if(cur==='crop'){const t=cur_();if(t&&t.t==='img')cropOpen(t);else if(t){st0=snap();cat='c0'}}if(cur==='style'){st0=snap();const t=cur_();cat=t?(t.t==='img'?'rot':'fill'):'fill'}sheet(cur,1)}ui();render();break;
+case'tab':if(x==='layers'){lpOn=!lpOn;if(lpOn)cur=null;sheet()}else{if(x==='canvas'){sel=null;ms=[]}cur=cur===x?null:x;if(cur==='crop'){const t=cur_();if(t&&t.t==='img')cropOpen(t);else if(t){st0=snap();cat='c0'}}if(cur==='style'){st0=snap();const t=cur_();cat=t?('fill'):'fill'}sheet(cur,1)}ui();render();break;
 case'zoom':zm=!zm;cur=null;sheet();if(!tablet())lpOn=false;ui();render();toast(zm?'Zoom on. Pinch to zoom, drag to move. Nothing can be edited.':'Zoom off. Your view stays as it is.');break;
 case'zfit':fit();render();break;case'zz':setZoom(+x);break;
 case'grid':cur=cur==='gd'?null:'gd';sheet('gd',1);ui();break;
@@ -389,7 +402,7 @@ case'bm':if(l){l.bm=x;commit()}break;
 case'font':if(l&&l.t==='text'){l.fam=x;Object.assign(l,txtM(l));commit()}else toast('Select a text layer first');break;
 case'addf':$('#ff').click();break;case'fdel':{await rm('f',x);cust=cust.filter(n=>n!==x);fams=fams.filter(n=>n!==x);P.layers.forEach(q=>{if(q.fam===x){q.fam='Poppins Bold';Object.assign(q,txtM(q))}});commit();break}
 case'mk':if(l){l.mk=x;commit()}break;case'rmk':{const t=P.layers.find(q=>q.id===x)||l;if(t){t.mk=null;commit()}break}
-case'col':{CT={o:x,c:y,g:z2||null};const t=tgt();cm=z2&&(d2==='g'||t[z2])?'g':'s';if(cm==='g'&&!t[z2]){t[z2]=DEFG(t[y]);gi=0}else gi=0;cur='color';sheet('color',1);break}
+case'col':{CT={o:x,c:y,g:z2||null};const t=tgt();cm=z2&&(d2==='g'||t[z2])?'g':'s';if(y==='sc'&&!t.sw)t.sw=Math.max(2,Math.round(Math.min(t.w,t.h)*.03));if(cm==='g'&&!t[z2]){t[z2]=DEFG(t[y]);gi=0}else gi=0;cur='color';sheet('color',1);break}
 case'cm':{const t=tgt();cm=x;if(x==='g'&&!t[CT.g])t[CT.g]=DEFG(t[CT.c]||'#FE03CD');if(x==='s')t[CT.g]=null;gi=0;sheet('color',1);if(CT.o!=='n'){rq();commit()}break}
 case'none':{const o=getObj(x);o[y]=null;if(z2)o[z2]=null;if(cur==='color')sheet('color',1);else if(cur==='style')sheet('style',1);else sheet(cur,1);if(x!=='n')commit();break}
 case'pc':applyCol(x,1);document.querySelectorAll('.swg button').forEach(q=>q.classList.toggle('on',q===b));hsvInit();ringDraw();break;case'pickc':pick=true;cur=null;sheet();toast('Tap the page to pick a colour');break;
