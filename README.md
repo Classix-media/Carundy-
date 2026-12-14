@@ -1,5 +1,7 @@
 # Carundy, build m55 (Draw fill on/off)
 
+m56: fill appears on lift, live strokes recorded, Pen, shape correction, photo mask for drawings.
+
 Upload every file in this zip to the top level of your repository, replacing the old ones. No folders.
 You can delete the old files `mj-bg.png`, `mj-new.png` and `flower.jpg`, which are no longer used.
 
