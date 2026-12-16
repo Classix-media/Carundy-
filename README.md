@@ -1,4 +1,6 @@
-# Carundy, build m71 (Transform strip tidied)
+# Carundy, build m72 (FX illustrations redrawn)
+
+m72: the 20 FX tile pictures are redrawn as detailed 2D scenes (potted plant, lily pond, lighthouse, glowing butterfly, neon peaks and more). Only the tile art changed.
 
 m71: Transform now uses the same tabs and slider rows as Style and Crop. Move, Perspective and Mesh each have X, Y and Z (Rotate) sliders with − and + buttons.
 
