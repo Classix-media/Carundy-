@@ -1,4 +1,6 @@
-# Carundy, build m73 (Glow and Long shadow unlocked)
+# Carundy, build m74 (Long shadow can be much longer)
+
+m74: Long shadow length now goes up to the full page diagonal (about 1500 px on a 1080 page).
 
 m73: FX Glow (colour, size, strength, opacity) and Long shadow (colour, length, angle, fade, opacity) now work on text, shapes and images.
 
