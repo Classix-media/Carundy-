@@ -887,7 +887,14 @@ function revive(){if(!P||document.documentElement.dataset.scr!=='ed')return;cons
 new ResizeObserver(()=>requestAnimationFrame(revive)).observe(stage);
 cv.addEventListener('contextlost',e=>e.preventDefault());
 cv.addEventListener('contextrestored',()=>{FXC.clear();revive()});
-addEventListener('pageshow',revive);document.addEventListener('visibilitychange',()=>{if(!document.hidden)revive()});
+addEventListener('pageshow',revive);
+function fitHome(){const h=$('#home');if(h.style.display!=='none'&&innerHeight>0)h.style.height=innerHeight+'px'}
+const fitSoon=()=>[0,250,800].forEach(t=>setTimeout(fitHome,t));
+for(const n of['resize','pageshow','focusout','orientationchange','pointerup'])addEventListener(n,fitSoon);
+visualViewport&&visualViewport.addEventListener('resize',fitSoon);
+document.addEventListener('visibilitychange',fitSoon);
+new MutationObserver(fitSoon).observe(document.documentElement,{attributes:true,attributeFilter:['data-scr']});
+fitSoon();document.addEventListener('visibilitychange',()=>{if(!document.hidden)revive()});
 addEventListener('pointermove',e=>{if(e.buttons&&(e.target===cv||e.target.type==='range'))LITE=true},true);
 for(const n of['pointerup','pointercancel','change'])addEventListener(n,()=>{if(LITE){LITE=false;if(P)rq()}},true);
 $('#tabs').innerHTML=TABS.map(([k,i,n,s])=>`<button data-a="${s?'tab:'+k:'tab:'+k}" data-k="${k}" class="${s?'soon':''}">${s===2?'<span class="ai">AI</span>':''}${ic(i)}${n}</button>`).join('');
