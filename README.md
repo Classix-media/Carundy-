@@ -2,6 +2,8 @@
 
 m56: fill appears on lift, live strokes recorded, Pen, shape correction, photo mask for drawings.
 m57: editable Pen points and handles, compact Pen strip.
+m62: + button adds to a magic selection, Hide outline keeps your layer, lock and mask icons no longer move.
+m63: Pen tool picker fits the side panel, Canvas buttons tidied into two rows.
 
 Upload every file in this zip to the top level of your repository, replacing the old ones. No folders.
 You can delete the old files `mj-bg.png`, `mj-new.png` and `flower.jpg`, which are no longer used.
