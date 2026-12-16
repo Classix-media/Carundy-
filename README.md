@@ -1,5 +1,7 @@
-# Carundy, build m75 (Neon and Light rays)
+# Carundy, build m76 (Light rays as lens flare)
 
+
+m76: Light rays is now a lens flare (bright core, rainbow streaks, ring arcs, ghost lights) you can move anywhere with Move X and Move Y. New Neon and Light rays tile pictures.
 m75: FX Neon (colour, size, strength, opacity) and Light rays (colour, length, rays, angle, opacity) now work on text, shapes and images.
 
 m74: Long shadow length now goes up to the full page diagonal (about 1500 px on a 1080 page).
