@@ -1,4 +1,6 @@
-# Carundy, build m72 (FX illustrations redrawn)
+# Carundy, build m73 (Glow and Long shadow unlocked)
+
+m73: FX Glow (colour, size, strength, opacity) and Long shadow (colour, length, angle, fade, opacity) now work on text, shapes and images.
 
 m72: the 20 FX tile pictures are redrawn as detailed 2D scenes (potted plant, lily pond, lighthouse, glowing butterfly, neon peaks and more). Only the tile art changed.
 
