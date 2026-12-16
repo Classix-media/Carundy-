@@ -477,38 +477,61 @@ function rbl(){if(!RBL){RBL=new Uint8Array(768);for(let i=0;i<256;i++)for(let j=
 function hgt(S,W,H,r){let A=new Float32Array(W*H),B=new Float32Array(W*H);for(let i=0;i<W*H;i++)A[i]=S[i*4+3]/255;r=Math.max(1,Math.round(r));
 const pass=(a,b,n,len,st,ln)=>{for(let j=0;j<n;j++){const o=j*ln;let m=0;for(let i=0;i<r&&i<len;i++)m+=a[o+i*st];for(let i=0;i<len;i++){if(i+r<len)m+=a[o+(i+r)*st];if(i-r-1>=0)m-=a[o+(i-r-1)*st];b[o+i*st]=m/(2*r+1)}}};
 for(let k=0;k<2;k++){pass(A,B,H,W,1,W);pass(B,A,W,H,W,1)}return A}
-function liquid(b,m,W,H,z,s){const R=Math.max(2,s.dp*z*.5),h=hgt(m.getContext('2d').getImageData(0,0,W,H).data,W,H,R),S=b.getContext('2d').getImageData(0,0,W,H).data,o=cnv(W,H),x=o.getContext('2d'),im=x.createImageData(W,H),D=im.data,L=rbl(),bd=s.bd/100*R*2.2,v=s.hl/100,rb=s.rb/100;
-const at=(u,w)=>{u=u<0?0:u>=W?W-1:u|0;w=w<0?0:w>=H?H-1:w|0;return(w*W+u)*4};
-for(let y=0,i=0,p=0;y<H;y++)for(let X=0;X<W;X++,i+=4,p++){const gx=((X<W-1?h[p+1]:0)-(X?h[p-1]:0))*R,gy=((y<H-1?h[p+W]:0)-(y?h[p-W]:0))*R,mg=Math.min(1,Math.hypot(gx,gy)),dx=-gx*bd,dy=-gy*bd,d=1+rb*.25,j=at(X+dx,y+dy),jr=at(X+dx*d,y+dy*d),jb=at(X+dx/d,y+dy/d),li=(gx+gy)*.7,sp=v*(li>0?li*li*420:li*li*200)+v*mg*24;
-D[i]=S[jr]+sp;D[i+1]=S[j+1]+sp;D[i+2]=S[jb+2]+sp;D[i+3]=S[j+3];
-if(rb&&mg>.03){const a=rb*Math.min(1,mg*1.6)*.7,q=(((Math.atan2(gy,gx)*81+(X+y)/z*.4)|0)&255)*3;for(let c=0;c<3;c++)D[i+c]+=(L[q+c]-D[i+c])*a}}
+const cl01=v=>v<0?0:v>1?1:v;
+function bev(S,W,H,R){const N=W*H,d=new Float32Array(N),a=1,b=1.414;for(let i=0;i<N;i++)d[i]=S[i*4+3]>127?1e6:0;
+const at=(x,y)=>x<0||y<0||x>=W||y>=H?0:d[y*W+x];
+for(let y=0,i=0;y<H;y++)for(let x=0;x<W;x++,i++)if(d[i])d[i]=Math.min(d[i],at(x-1,y)+a,at(x,y-1)+a,at(x-1,y-1)+b,at(x+1,y-1)+b);
+for(let y=H-1,i=N-1;y>=0;y--)for(let x=W-1;x>=0;x--,i--)if(d[i])d[i]=Math.min(d[i],at(x+1,y)+a,at(x,y+1)+a,at(x+1,y+1)+b,at(x-1,y+1)+b);
+let z=new Float32Array(N),t=new Float32Array(N);for(let i=0;i<N;i++){const q=Math.min(1,d[i]/R);z[i]=Math.sqrt(q*(2-q))*R}
+const r=Math.max(1,Math.round(R*.14));
+for(let k=0;k<2;k++){for(const[n,len,st,ln]of[[H,W,1,W],[W,H,W,1]]){for(let j=0;j<n;j++){const o=j*ln;let m=0;for(let i=-r;i<=r;i++)m+=z[o+Math.min(len-1,Math.max(0,i))*st];for(let i=0;i<len;i++){t[o+i*st]=m/(2*r+1);m+=z[o+Math.min(len-1,i+r+1)*st]-z[o+Math.max(0,i-r)*st]}}[z,t]=[t,z]}}
+const nx=new Float32Array(N),ny=new Float32Array(N);for(let y=0,i=0;y<H;y++)for(let x=0;x<W;x++,i++){const gx=((x<W-1?z[i+1]:0)-(x?z[i-1]:0))/2,gy=((y<H-1?z[i+W]:0)-(y?z[i-W]:0))/2,l=Math.hypot(gx,gy,1);nx[i]=-gx/l;ny[i]=-gy/l}
+return{d,nx,ny}}
+function liquid(b,m,W,H,z,s,fl=0){const R=Math.max(3,s.dp*z*1.6),{d,nx,ny}=bev(m.getContext('2d').getImageData(0,0,W,H).data,W,H,R),S=b.getContext('2d').getImageData(0,0,W,H).data,o=cnv(W,H),x=o.getContext('2d'),im=x.createImageData(W,H),D=im.data,L=rbl(),off=R*s.bd/100*1.3,v=s.hl/100,rb=s.rb/100,f=1/(R*2.4),px=Math.max(1,1.6*z);
+for(let y=0,i=0,p=0;y<H;y++)for(let X=0;X<W;X++,i+=4,p++){const u=nx[p],w=ny[p],mg=Math.min(1,Math.hypot(u,w)),o1=off*mg*(1+(fl?0:.22*Math.sin(X*f+2*Math.sin(y*f*.7))));
+for(let c=0;c<3;c++){const k=o1*(1+(c-1)*rb*.3),a=Math.min(W-1,Math.max(0,(X-u*k)|0)),e=Math.min(H-1,Math.max(0,(y-w*k)|0));D[i+c]=S[(e*W+a)*4+c]}
+D[i+3]=S[i+3];if(mg<.02&&d[p]>px)continue;
+const lit=mg?(-u*.6-w*.8)/mg:0,hi=Math.max(0,lit),lo=Math.max(0,-lit),m3=mg*mg*mg,line=d[p]<=px?1:0;
+const add=v*(mg*mg*(hi*hi*230+lo*lo*140)+m3*60+Math.pow(Math.max(0,1-Math.abs(mg-.45)*6),2)*(hi*90-lo*30)+line*(70+170*Math.abs(lit)))-mg*mg*(1-Math.abs(lit))*38;
+for(let c=0;c<3;c++)D[i+c]+=add;
+if(rb&&mg>.25){const g=fl?Math.pow(Math.max(0,(u*.7-w*.7)/mg),5)*mg*mg:Math.pow(mg,4)*(.5+.5*Math.sin(lit*5+X*f*.6))*.45;const a=cl01(g*rb*(fl?1.8:1)),q=(((mg*520+lit*40)|0)&255)*3;for(let c=0;c<3;c++)D[i+c]+=(L[q+c]-D[i+c])*a}}
 x.putImageData(im,0,0);return o}
-function chrome(c,l,s,k0){const[ex,ey]=aabb(l),p=(l.sw||0)*l.s+6,w=2*(ex+p),h=2*(ey+p),k=Math.min(k0,900/Math.max(w,h)),{o:_o,...sp}=s,
+function chrome(c,l,s,k0){const[ex,ey]=aabb(l),p=(l.sw||0)*l.s+6,w=2*(ex+p),h=2*(ey+p),k=Math.min(k0,(c.canvas===cv?900:2048)/Math.max(w,h)),{o:_o,...sp}=s,
 t=fxCache(fxKey(l,sp,k,'c'),()=>{const W=Math.max(1,Math.ceil(w*k)),H=Math.max(1,Math.ceil(h*k)),m=cnv(W,H),x=m.getContext('2d');x.scale(k,k);x.translate(w/2,h/2);dbody(x,{...l,x:0,y:0,o:1,bm:'source-over',fx:null});
-const im=x.getImageData(0,0,W,H),D=im.data,R=Math.max(2,s.dp*k*.5),g=hgt(D,W,H,R),L=rbl(),a=s.a*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),T=hex2(s.c),ti=s.t/100,rb=s.rb/100,bn=1+s.bn/100*4;
-for(let y=0,i=0,q=0;y<H;y++)for(let X=0;X<W;X++,i+=4,q++){if(!D[i+3])continue;const gx=((X<W-1?g[q+1]:0)-(X?g[q-1]:0))*R,gy=((y<H-1?g[q+W]:0)-(y?g[q-W]:0))*R,lum=(D[i]*.3+D[i+1]*.59+D[i+2]*.11)/255,u=((X-W/2)*ca+(y-H/2)*sa)/Math.max(W,H),n=(gx*ca+gy*sa)*1.5+u+(lum-.5)*.7;
-let e=.5+.5*Math.cos(n*bn*3.1416);e=e*e*(3-2*e);let val=22+228*e+Math.max(0,gx+gy)*90;const hi=(((n*190+(gx-gy)*120)|0)&255)*3;
-for(let j=0;j<3;j++){let C=val*(1-ti+ti*T[j]/255);if(rb)C+=(L[hi+j]*(.35+.65*e)-C)*rb*.75;D[i+j]=C}}
+const S=x.getImageData(0,0,W,H).data,im=x.createImageData(W,H),D=im.data,R=Math.max(3,s.dp*k*2),{nx,ny}=bev(S,W,H,R),an=(s.a-90)*Math.PI/180,ca=Math.cos(an),sa=Math.sin(an),T=hex2(s.c),ti=s.t/100,disp=.025+s.rb/100*.1,bn=s.bn/100,img=l.t==='img';
+const box=(q,c,w)=>cl01((w-Math.abs(q-c))*14+.5),env=(a,b)=>{const u=a*ca+b*sa,v=b*ca-a*sa;return cl01(box(u,-.6,.14)+box(u,.8,.09)*.9+box(v,-.84,.08)*.75+box(v,.55,.05)*.5+bn*.45*Math.max(0,Math.cos(u*11+v*4)-.5)*cl01(Math.hypot(a,b)*2))};
+const E=[0,0,0];for(let y=0,i=0,q=0;y<H;y++)for(let X=0;X<W;X++,i+=4,q++){if(!S[i+3])continue;const u=nx[q],v=ny[q],mg=Math.min(1,Math.hypot(u,v));let mx=0;for(let j=0;j<3;j++){const d=1+(j-1)*disp;E[j]=env(u*d,v*d);if(E[j]>mx)mx=E[j]}
+const sr=S[i],sg=S[i+1],sb=S[i+2],ch=(Math.max(sr,sg,sb)-Math.min(sr,sg,sb))/255,g=Math.max(ch>.12?ch:0,ti),mix=ti?ti:0,sheen=Math.max(0,-u*.6-v*.8)*mg*90+Math.max(0,u*.6+v*.8)*mg*45,edge=mg*mg*mg;
+for(let j=0;j<3;j++){const col=(S[i+j]*(1-mix)+T[j]*mix)/255;let C;
+if(img){const off=R*.7,a=Math.min(W-1,Math.max(0,(X-u*off*(1+(j-1)*disp))|0)),e=Math.min(H-1,Math.max(0,(y-v*off*(1+(j-1)*disp))|0)),B=S[(e*W+a)*4+j]*(1-mix+mix*T[j]/255)*(1-edge*.5);C=B+(255-B)*E[j]*.9+sheen}
+else{C=255*E[j]+(1-E[j])*(16+44*(1-mg)+sheen);if(g)C=C*(1-g)+g*(col*(150+70*(1-edge))+E[j]*col*120+Math.max(0,E[j]-.6)*200)}
+D[i+j]=C}
+const al=img?1:cl01(.09+edge*.6+mx*.92+sheen/200+g*.42);D[i+3]=S[i+3]*al}
 x.setTransform(1,0,0,1,0,0);x.putImageData(im,0,0);return m});
 c.save();c.globalAlpha=l.o*s.o/100;c.globalCompositeOperation=l.bm||'source-over';c.drawImage(t,l.x-w/2,l.y-h/2,w,h);c.restore()}
 let GN;
 function frost(b,W,H,z,depth,tz=100,rb=0){if(!GN){const N=256,f=new Float32Array(N*N);let e=11;const rn=()=>(e=e*16807%2147483647)/2147483647;for(const[cell,amp]of[[8,1],[4,.35]]){const n=N/cell,v=Array.from({length:n*n},rn);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const X=x/cell,Y=y/cell,i=X|0,j=Y|0,u=X-i,t=Y-j,U=u*u*(3-2*u),T=t*t*(3-2*t),q=(p,r)=>v[((r%n)*n)+(p%n)];f[y*N+x]+=amp*((q(i,j)*(1-U)+q(i+1,j)*U)*(1-T)+(q(i,j+1)*(1-U)+q(i+1,j+1)*U)*T)}}
 GN=new Float32Array(N*N*2);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x;GN[2*i]=f[y*N+(x+1)%N]-f[y*N+(x+255)%N];GN[2*i+1]=f[((y+1)%N)*N+x]-f[((y+255)%N)*N+x]}}
 const S=b.getContext('2d').getImageData(0,0,W,H).data,o=cnv(W,H),x=o.getContext('2d'),im=x.createImageData(W,H),D=im.data,off=depth*z*.6*Math.sqrt(tz/100),iz=100/(Math.max(z,.25)*tz),L2=rbl(),ra=rb/100*.6;
-for(let y=0,i=0;y<H;y++){const ty=((y*iz)&255)*256;for(let X=0;X<W;X++,i+=4){const n=2*(ty+((X*iz)&255)),nx=GN[n],ny=GN[n+1];let u=(X+nx*off)|0,v=(y+ny*off)|0;u=u<0?0:u>=W?W-1:u;v=v<0?0:v>=H?H-1:v;const j=(v*W+u)*4,li=-(nx+ny)*depth*1.3,sp=li>14?(li-14)*1.6:0,L=li+sp;D[i]=S[j]+L;D[i+1]=S[j+1]+L;D[i+2]=S[j+2]+L;D[i+3]=S[j+3];if(ra){const q=((((X+y*.7)/z*.45+(nx-ny)*60)|0)&255)*3;for(let c=0;c<3;c++)D[i+c]+=(L2[q+c]-D[i+c])*ra}}}
+for(let y=0,i=0;y<H;y++){const ty=((y*iz)&255)*256;for(let X=0;X<W;X++,i+=4){const n=2*(ty+((X*iz)&255)),nx=GN[n],ny=GN[n+1];let u=(X+nx*off)|0,v=(y+ny*off)|0;u=u<0?0:u>=W?W-1:u;v=v<0?0:v>=H?H-1:v;const j=(v*W+u)*4,li=-(nx+ny)*depth*1.3,sp=li>14?(li-14)*1.6:0,L=li+sp;D[i]=S[j]+L;D[i+1]=S[j+1]+L;D[i+2]=S[j+2]+L;D[i+3]=S[j+3];}}
 x.putImageData(im,0,0);return o}
-function flute(b,W,H,z,s){const D=Math.ceil(Math.hypot(W,H)),a=s.a*Math.PI/180,step=Math.max(6,s.sp*z,D/120),K=s.rf/100*3,v=s.hl/100,A=cnv(D,D),ax=A.getContext('2d'),B=cnv(D,D),x=B.getContext('2d');
-ax.drawImage(b,0,0,D,D);ax.translate(D/2,D/2);ax.rotate(-a);ax.drawImage(b,-W/2,-H/2);
-for(let u=0;u<D;u+=step){const mid=u+step/2,at=p=>{const t=(p-mid)/step*2;return mid+step/2*t*(1+K*t*t)};for(let p=u;p<u+step;p+=2){let p0=at(p),p1=at(Math.min(p+2,u+step));const w=Math.max(.5,Math.abs(p1-p0));x.drawImage(A,Math.max(0,Math.min(D-w,Math.min(p0,p1))),0,w,D,p,0,2.6,D)}
-const g=x.createLinearGradient(u,0,u+step,0),C=(q,c,o)=>g.addColorStop(q,`rgba(${c},${c,o*v})`),w='255,255,255',k='0,0,0';C(0,k,.6);C(.07,w,.95);C(.16,w,.12);C(.34,w,.42);C(.5,w,0);C(.8,k,.12);C(.95,k,.55);C(1,w,.5);x.fillStyle=g;x.fillRect(u,0,step+.5,D);const rv=(s.rb||0)/100;if(rv){const r=x.createLinearGradient(u,0,u+step,0),H7=[0,30,55,130,190,225,275];for(const[q0,dq,m]of[[.03,.045,.95],[.66,.04,.7]]){r.addColorStop(q0,'hsla(0,100%,55%,0)');H7.forEach((h,i)=>r.addColorStop(q0+dq*(i+.6),`hsla(${h},100%,56%,${rv*m})`));r.addColorStop(q0+dq*7.6,'hsla(290,100%,60%,0)')}x.fillStyle=r;x.fillRect(u,0,step+.5,D)}}
-const o=cnv(W,H),ox=o.getContext('2d');ox.translate(W/2,H/2);ox.rotate(a);ox.drawImage(B,-D/2,-D/2);ox.setTransform(1,0,0,1,0,0);return o}
+function flute(b,W,H,z,s){const D=Math.ceil(Math.hypot(W,H)),an=s.a*Math.PI/180,step=Math.max(6,s.sp*z,D/120),K=s.rf/100,v=s.hl/100,rb=(s.rb||0)/100,A=cnv(D,D),ax=A.getContext('2d');
+ax.drawImage(b,0,0,D,D);ax.translate(D/2,D/2);ax.rotate(-an);ax.drawImage(b,-W/2,-H/2);
+const S=ax.getImageData(0,0,D,D).data,B=cnv(D,D),x=B.getContext('2d'),im=x.createImageData(D,D),O=im.data,L=rbl(),cm=q=>q<0?0:q>D-1?D-1:q|0;
+for(let y=0,i=0;y<D;y++){const Y=y/step;for(let X=0;X<D;X++,i+=4){const col=(X/step)|0,t=(X/step-col)*2-1,mid=(col+.5)*step,a=Math.abs(t),w=Math.sin(Y*1.3+col*.9+2*Math.sin(Y*.47+col*.37)),w2=Math.sin(Y*.8+col*1.9+t*1.5),
+vy=cm(y+K*step*.8*w*t),base=step*.5*t*(1+K*2.4*t*t),wx=K*step*.35*w2;
+for(let c=0;c<3;c++)O[i+c]=S[(vy*D+cm(mid+base*(1+(c-1)*rb*.3*a)+wx))*4+c];O[i+3]=S[(vy*D+cm(mid+base+wx))*4+3];
+let add=0;if(t<-.93)add=130;else if(t<-.8)add=55*w*w;else if(t>.94)add=90;add+=38*Math.max(0,1-Math.abs(t+.38+.12*w)*5);if(t>.72&&t<=.94)add-=80*(t-.72)/.22;add*=v*1.3;
+for(let c=0;c<3;c++)O[i+c]+=add;
+if(rb){const g=Math.sin(Y*.9+col*2.3+1.8*Math.sin(Y*.31+col)+t)-.45;if(g>0&&a>.4){const q=(((t*330+Y*55+w*60)|0)&255)*3,m=cl01(g*1.8)*cl01((a-.4)*2.5)*rb*.8;for(let c=0;c<3;c++)O[i+c]+=(L[q+c]-O[i+c])*m}}}}
+x.putImageData(im,0,0);const o=cnv(W,H),ox=o.getContext('2d');ox.translate(W/2,H/2);ox.rotate(an);ox.drawImage(B,-D/2,-D/2);ox.setTransform(1,0,0,1,0,0);return o}
 function glass(c,l,k,s){const M=c.getTransform(),[ex,ey]=aabb(l),pt=[[-ex,-ey],[ex,-ey],[ex,ey],[-ex,ey]].map(([u,v])=>M.transformPoint({x:l.x+u,y:l.y+v})),X=Math.floor(Math.min(...pt.map(p=>p.x))),Y=Math.floor(Math.min(...pt.map(p=>p.y))),bw=Math.ceil(Math.max(...pt.map(p=>p.x)))-X,bh=Math.ceil(Math.max(...pt.map(p=>p.y)))-Y;if(bw<1||bh<1)return;
-const q=Math.min(1,(k==='st'?1024:768)/Math.max(bw,bh)),W=Math.max(1,Math.round(bw*q)),H=Math.max(1,Math.round(bh*q)),z=Math.hypot(M.a,M.b)*q,d=Math.max(1,s.b*z/2.5);
+const q=Math.min(1,(c.canvas!==cv?2048:k==='st'?1024:768)/Math.max(bw,bh)),W=Math.max(1,Math.round(bw*q)),H=Math.max(1,Math.round(bh*q)),z=Math.hypot(M.a,M.b)*q,d=Math.max(1,s.b*z/2.5);
 let b=cnv(W,H);b.getContext('2d').drawImage(c.canvas,X,Y,bw,bh,0,0,W,H);
 const to=(a,w,h)=>{const n=cnv(w,h),x=n.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(a,0,0,w,h);return n};
 if(d>1){const n=cnv(W,H),nx=n.getContext('2d');if('filter' in nx){nx.drawImage(b,0,0);nx.filter=`blur(${d/2}px)`;nx.drawImage(b,0,0);b=n}else{let t=to(b,Math.ceil(W/d),Math.ceil(H/d));b=to(to(t,Math.ceil(W/2),Math.ceil(H/2)),W,H)}}
 const m=cnv(W,H),mx=m.getContext('2d');mx.setTransform(M.a*q,M.b*q,M.c*q,M.d*q,(M.e-X)*q,(M.f-Y)*q);dbody(mx,{...l,o:1,bm:'source-over',fx:null});
-const g=k==='st'?flute(b,W,H,z,s):k==='lq'?liquid(b,m,W,H,z,s):frost(b,W,H,z,s.gn??20,s.tz??100,s.rb??0),x=g.getContext('2d');
+const g=k==='st'?flute(b,W,H,z,s):k==='lq'?liquid(b,m,W,H,z,s):liquid(frost(b,W,H,z,s.gn??20,s.tz??100),m,W,H,z,{dp:18,bd:75,hl:45,rb:s.rb??0},1),x=g.getContext('2d');
 x.fillStyle=rgba(s.c,s.t/100);x.fillRect(0,0,W,H);
 x.globalCompositeOperation='destination-in';x.drawImage(m,0,0);
 c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=l.o*s.o/100;c.globalCompositeOperation=l.bm||'source-over';c.drawImage(g,X,Y,bw,bh);c.restore()}
@@ -602,7 +625,7 @@ const FXL=[
 ['ne','Neon','Light',1,FXART['ne']],
 ['ry','Light rays','Light',1,FXART['ry']],
 ['fr','Frosted glass','Glass',1,FXART['fr']],
-['st','Stripe glass','Glass',1,FXART['st']],
+['st','Stripe glass','Glass',1,stArt()],
 ['lq','Liquid glass','Glass',1,FXART['lq']],
 ['ch','Chrome','Material',1,FXART['ch']],
 ['gd','Gold','Material',0,FXART['gd']],
@@ -616,8 +639,11 @@ const FXL=[
 ['rb','Radial blur','Blur',0,FXART['rb']],
 ['cs','Chromatic split','Blur',0,FXART['cs']]
 ];
+function stArt(){const bl='<rect width="160" height="160" fill="#0c0c10"/><circle cx="112" cy="58" r="40" fill="#f4f4f6"/><ellipse cx="62" cy="92" rx="46" ry="26" fill="#cfd0d6"/><ellipse cx="88" cy="128" rx="40" ry="22" fill="#08080a" stroke="#eee" stroke-width="5"/><circle cx="34" cy="36" r="18" fill="#8d8f98"/>';
+let h='<svg viewBox="0 0 160 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="stg"><stop stop-color="#000" stop-opacity=".7"/><stop offset=".08" stop-color="#fff" stop-opacity=".9"/><stop offset=".25" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".65"/></linearGradient><g id="stb">'+bl+'</g></defs>'+bl;
+for(let i=0;i<8;i++){const x=20+i*15,m=x+7.5,dy=[5,-7,9,-4,7,-9,4,-6][i];h+=`<clipPath id="stc${i}"><rect x="${x}" y="18" width="15" height="124" rx="6"/></clipPath><g clip-path="url(#stc${i})"><use href="#stb" transform="translate(${m} ${80+dy}) scale(2.1 1.04) translate(${-m} -80)"/><rect x="${x}" y="18" width="15" height="124" fill="url(#stg)"/><ellipse cx="${x+(i%2?2.5:12.5)}" cy="${40+i*29%90}" rx="1.6" ry="9" fill="${['#3ad0ff','#ffb13a','#ff4fd8','#6dff9a'][i%4]}" opacity=".9"/></g>`}return h+'</svg>'}
 const FXT=[['c','Colour'],['b','Blur'],['o','Opacity'],['x','Move X'],['y','Move Y']];
-const FXD={os:{c:'#000000',b:24,x:0,y:14,o:55},is:{c:'#000000',b:18,x:0,y:10,o:55},gl:{c:'#FF4FD8',b:42,s:60,o:100},lg:{c:'#000000',len:120,a:45,f:60,o:45},ne:{c:'#00E5FF',b:30,s:70,o:100},ry:{c:'#FFB27A',len:260,s:60,a:20,o:100},lq:{c:'#FFFFFF',b:2,t:6,bd:55,dp:40,hl:55,rb:25,o:100},ch:{c:'#FFFFFF',t:0,dp:30,bn:40,a:90,rb:0,o:100},fr:{c:'#FFFFFF',b:30,t:18,gn:20,tz:100,rb:0,o:100},st:{rb:0,c:'#FFFFFF',b:6,a:0,sp:40,rf:45,hl:50,t:8,o:100}};
+const FXD={os:{c:'#000000',b:24,x:0,y:14,o:55},is:{c:'#000000',b:18,x:0,y:10,o:55},gl:{c:'#FF4FD8',b:42,s:60,o:100},lg:{c:'#000000',len:120,a:45,f:60,o:45},ne:{c:'#00E5FF',b:30,s:70,o:100},ry:{c:'#FFB27A',len:260,s:60,a:20,o:100},lq:{c:'#FFFFFF',b:2,t:6,bd:55,dp:40,hl:55,rb:25,o:100},ch:{c:'#FFFFFF',t:0,dp:30,bn:40,a:90,rb:55,o:100},fr:{c:'#FFFFFF',b:18,t:14,gn:6,tz:100,rb:60,o:100},st:{rb:55,c:'#FFFFFF',b:6,a:0,sp:40,rf:45,hl:50,t:8,o:100}};
 const FXTS={lq:[['c','Tint'],['bd','Bend'],['dp','Depth'],['hl','Highlights'],['rb','Rainbow'],['b','Blur'],['t','Amount'],['o','Opacity']],ch:[['c','Colour'],['dp','Depth'],['bn','Bands'],['a','Angle'],['t','Amount'],['rb','Rainbow'],['o','Opacity']],ne:[['c','Colour'],['b','Size'],['s','Strength'],['o','Opacity']],ry:[['c','Colour'],['len','Size'],['s','Streaks'],['a','Angle'],['o','Opacity']],fr:[['b','Blur'],['c','Tint'],['t','Amount'],['gn','Texture'],['tz','Texture size'],['rb','Rainbow'],['o','Opacity']],st:[['sp','Spacing'],['a','Angle'],['rf','Refraction'],['hl','Highlights'],['rb','Rainbow'],['b','Blur'],['c','Tint'],['t','Amount'],['o','Opacity']],gl:[['c','Colour'],['b','Size'],['s','Strength'],['o','Opacity']],lg:[['c','Colour'],['len','Length'],['a','Angle'],['f','Fade'],['o','Opacity']]};
 const fxObj=(l,k)=>{l.fx=l.fx||{};const v=l.fx[k]=l.fx[k]||{on:0};for(const p in FXD[k])v[p]??=FXD[k][p];return v};
 function fxView(l){
@@ -694,7 +720,8 @@ function recFrame(){if(!rc||!rc.c||!P||rc.pa)return;const x=rc.c.getContext('2d'
 function cropOpen(l){const a=l.c0||0,b=l.c1||0,e=l.c2||0,d=l.c3||0;l.w0=l.w/(1-a-e);l.h0=l.h/(1-b-d);const co=Math.cos(l.r),si=Math.sin(l.r),ox=(a-e)/2*l.w0*l.s,oy=(b-d)/2*l.h0*l.s;l.fx0=l.x-(ox*co-oy*si);l.fy0=l.y-(ox*si+oy*co);st0=snap();cat='c0'}
 function applyCrop(l){const a=Math.min(.9,l.c0||0),b=Math.min(.9,l.c1||0),e=Math.min(.9-a,l.c2||0),d=Math.min(.9-b,l.c3||0);l.w=l.w0*(1-a-e);l.h=l.h0*(1-b-d);const co=Math.cos(l.r),si=Math.sin(l.r),ox=(a-e)/2*l.w0*l.s,oy=(b-d)/2*l.h0*l.s;l.x=l.fx0+ox*co-oy*si;l.y=l.fy0+ox*si+oy*co}
 async function toSmart(){const cl=cur_(),mem=ms.length>1?P.layers.filter(q=>ms.includes(q.id)):(cl&&P.layers.some(q=>q.mk===cl.id)?[cl,...P.layers.filter(q=>q.mk===cl.id)]:cl&&cl.gid?P.layers.filter(q=>q.gid===cl.gid):[]);if(mem.length<2)return toast('Select two or more layers first');let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;mem.forEach(l=>{const[ex,ey]=aabb(l);x0=Math.min(x0,l.x-ex);x1=Math.max(x1,l.x+ex);y0=Math.min(y0,l.y-ey);y1=Math.max(y1,l.y+ey)});
-const w=x1-x0,h=y1-y0,k=Math.min(1,2048/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.ceil(w*k);c.height=Math.ceil(h*k);const x=c.getContext('2d');x.scale(k,k);x.translate(-x0,-y0);x.imageSmoothingQuality='high';mem.forEach(l=>{if(!l.v||mem.some(q=>q.id===l.mk))return;const k=mem.filter(q=>q.mk===l.id);x.save();k.length?dm(x,l,k):dl(x,l);x.restore()});const b=await new Promise(r=>c.toBlob(r,'image/png')),id=uid();BM[id]=await createImageBitmap(b);BL[id]=b;await put('b',P.id+':'+id,b);const idx=Math.max(...mem.map(l=>P.layers.indexOf(l))),orig=mem.map(l=>({...l,gid:null}));P.layers=P.layers.filter(l=>!mem.includes(l));const so={id:uid(),t:'img',nm:'Smart object',src:id,mt:'image/png',w,h,x:(x0+x1)/2,y:(y0+y1)/2,s:1,r:0,o:1,v:1,so:orig};P.layers.splice(Math.min(idx-mem.length+1,P.layers.length),0,so);sel=so.id;ms=[];msm=false;commit()}
+const w=x1-x0,h=y1-y0,k=Math.min(2,2048/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.ceil(w*k);c.height=Math.ceil(h*k);const x=c.getContext('2d');x.scale(k,k);x.translate(-x0,-y0);x.imageSmoothingQuality='high';mem.forEach(l=>{if(!l.v||mem.some(q=>q.id===l.mk))return;const k=mem.filter(q=>q.mk===l.id);x.save();k.length?dm(x,l,k):dl(x,l);x.restore()});if(mem.some(l=>l.v&&l.fx&&['fr','st','lq'].some(g=>l.fx[g]&&l.fx[g].on))){const g=document.createElement('canvas');g.width=c.width;g.height=c.height;const y=g.getContext('2d');y.scale(k,k);y.translate(-x0,-y0);y.imageSmoothingQuality='high';const top=Math.max(...mem.map(l=>P.layers.indexOf(l)));bgFill(y,P.W*P.n,P.H);P.layers.slice(0,top+1).forEach(l=>{if(!l.v||l.mk)return;const q=P.layers.filter(m=>m.mk===l.id);y.save();q.length?dm(y,l,q):dl(y,l);y.restore()});const mc=document.createElement('canvas');mc.width=c.width;mc.height=c.height;const u=mc.getContext('2d');u.scale(k,k);u.translate(-x0,-y0);mem.forEach(l=>{if(!l.v||mem.some(q=>q.id===l.mk))return;const f={...(l.fx||{})};delete f.fr;delete f.st;delete f.lq;u.save();dl(u,{...l,fx:f});u.restore()});y.setTransform(1,0,0,1,0,0);y.globalCompositeOperation='destination-in';y.drawImage(mc,0,0);x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.drawImage(g,0,0)}
+const b=await new Promise(r=>c.toBlob(r,'image/png')),id=uid();BM[id]=await createImageBitmap(b);BL[id]=b;await put('b',P.id+':'+id,b);const idx=Math.max(...mem.map(l=>P.layers.indexOf(l))),orig=mem.map(l=>({...l,gid:null}));P.layers=P.layers.filter(l=>!mem.includes(l));const so={id:uid(),t:'img',nm:'Smart object',src:id,mt:'image/png',w,h,x:(x0+x1)/2,y:(y0+y1)/2,s:1,r:0,o:1,v:1,so:orig};P.layers.splice(Math.min(idx-mem.length+1,P.layers.length),0,so);sel=so.id;ms=[];msm=false;commit()}
 function sqDraw(){const e=$('#sqv');if(!e)return;e.width=e.clientWidth*2;e.height=e.clientHeight*2;const c=e.getContext('2d'),W=e.width,H=e.height;c.fillStyle=`hsl(${PK.h},100%,50%)`;c.fillRect(0,0,W,H);let g=c.createLinearGradient(0,0,W,0);g.addColorStop(0,'#fff');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,W,H);g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'#000');c.fillStyle=g;c.fillRect(0,0,W,H);c.lineWidth=5;c.strokeStyle='#fff';c.beginPath();c.arc(PK.s*W,(1-PK.v)*H,14,0,7);c.stroke()}
 function sqPt(e){const c=$('#sqv'),r=c.getBoundingClientRect();PK.s=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));PK.v=Math.max(0,Math.min(1,1-(e.clientY-r.top)/r.height));sqDraw();applyCol(hsv2hex(PK.h,PK.s,PK.v),0)}
 document.addEventListener('pointerdown',e=>{if(e.target.id==='sqv'){e.target.setPointerCapture(e.pointerId);sqPt(e)}});

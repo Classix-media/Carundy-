@@ -1,5 +1,6 @@
-# Carundy, build m76 (Light rays as lens flare)
+# Carundy, build m79 (Liquid glass and Chrome)
 
+m79: new FX Liquid glass and Chrome. Stripe glass has a Rainbow slider and a detailed tile picture. Frosted glass has Rainbow and Texture size.
 
 m76: Light rays is now a lens flare (bright core, rainbow streaks, ring arcs, ghost lights) you can move anywhere with Move X and Move Y. New Neon and Light rays tile pictures.
 m75: FX Neon (colour, size, strength, opacity) and Light rays (colour, length, rays, angle, opacity) now work on text, shapes and images.
