@@ -1,4 +1,6 @@
-# Carundy, build m74 (Long shadow can be much longer)
+# Carundy, build m75 (Neon and Light rays)
+
+m75: FX Neon (colour, size, strength, opacity) and Light rays (colour, length, rays, angle, opacity) now work on text, shapes and images.
 
 m74: Long shadow length now goes up to the full page diagonal (about 1500 px on a 1080 page).
 

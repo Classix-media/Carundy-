@@ -455,8 +455,12 @@ const Lk=L*k,u=1.5,J=Math.max(0,Math.ceil(Math.log2(Math.max(1,Lk/u))));for(let 
 const e=(Math.abs(dx)*ex+Math.abs(dy)*ey)*k,sx=-x0*k+dx*e,sy=-y0*k+dy*e,gr=mx.createLinearGradient(sx,sy,sx+dx*Math.max(1,Lk),sy+dy*Math.max(1,Lk));gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.985,`rgba(0,0,0,${1-(s.f??60)/100})`);gr.addColorStop(1,'rgba(0,0,0,0)');
 mx.globalCompositeOperation='destination-in';mx.fillStyle=gr;mx.fillRect(0,0,W,H);return m});
 c.save();c.globalAlpha=l.o*s.o/100;c.globalCompositeOperation=l.bm||'source-over';c.drawImage(t,l.x+x0,l.y+y0,w,h);c.restore()}
-function dl(c,l,op){const f=l.fx;if(!f||(!(f.os&&f.os.on)&&!(f.is&&f.is.on)&&!(f.gl&&f.gl.on)&&!(f.lg&&f.lg.on))){dbody(c,l,op);return}const k0=c.getTransform().a;
-if(!op){if(f.lg&&f.lg.on)longsh(c,l,f.lg,k0);if(f.gl&&f.gl.on)glow(c,l,f.gl,k0)}
+function neon(c,l,s,k0){const[r,g,b]=hex2(s.c),h='#'+[r,g,b].map(v=>Math.round((v+255*2)/3).toString(16).padStart(2,'0')).join('');glow(c,l,{c:s.c,b:s.b,s:s.s,o:s.o},k0);glow(c,l,{c:h,b:Math.max(2,s.b/4),s:100,o:s.o},k0)}
+function rays(c,l,s,k0){const[ex,ey]=aabb(l),R=Math.hypot(ex,ey)+Math.max(20,s.len||0),k=Math.min(k0,1024/(2*R)),{o:_o,...sp}=s,
+t=fxCache(fxKey(l,sp,k,'y'),()=>{const S=Math.max(2,Math.ceil(2*R*k)),m=cnv(S,S),x=m.getContext('2d'),n=4+Math.round((s.s??50)/100*28),Rk=R*k,gr=x.createRadialGradient(0,0,0,0,0,Rk);gr.addColorStop(0,rgba(s.c,1));gr.addColorStop(1,rgba(s.c,0));x.translate(S/2,S/2);x.rotate((s.a||0)*Math.PI/180);x.fillStyle=gr;x.beginPath();for(let i=0;i<n;i++){const a=i*2*Math.PI/n;x.moveTo(0,0);x.arc(0,0,Rk,a,a+Math.PI/n)}x.fill();return m});
+c.save();c.globalAlpha=l.o*s.o/100;c.globalCompositeOperation=l.bm||'source-over';c.drawImage(t,l.x-R,l.y-R,2*R,2*R);c.restore()}
+function dl(c,l,op){const f=l.fx;if(!f||(!(f.os&&f.os.on)&&!(f.is&&f.is.on)&&!(f.gl&&f.gl.on)&&!(f.lg&&f.lg.on)&&!(f.ne&&f.ne.on)&&!(f.ry&&f.ry.on))){dbody(c,l,op);return}const k0=c.getTransform().a;
+if(!op){if(f.lg&&f.lg.on)longsh(c,l,f.lg,k0);if(f.ry&&f.ry.on)rays(c,l,f.ry,k0);if(f.gl&&f.gl.on)glow(c,l,f.gl,k0);if(f.ne&&f.ne.on)neon(c,l,f.ne,k0)}
 if(f.os&&f.os.on){const s=f.os;c.save();c.shadowColor=rgba(s.c,s.o/100);c.shadowBlur=s.b*k0;c.shadowOffsetX=s.x*k0;c.shadowOffsetY=s.y*k0;dbody(c,l,op);c.restore()}else dbody(c,l,op);
 if(f.is&&f.is.on&&!op)inner(c,l,f.is,k0)}
 function aabb(l){const c=Math.abs(Math.cos(l.r)),s=Math.abs(Math.sin(l.r)),w=l.w*l.s,h=l.h*l.s;return[(w*c+h*s)/2,(w*s+h*c)/2]}
@@ -541,8 +545,8 @@ const FXL=[
 ['is','Inner shadow','Shadow',1,FXART['is']],
 ['lg','Long shadow','Shadow',1,FXART['lg']],
 ['gl','Glow','Light',1,FXART['gl']],
-['ne','Neon','Light',0,FXART['ne']],
-['ry','Light rays','Light',0,FXART['ry']],
+['ne','Neon','Light',1,FXART['ne']],
+['ry','Light rays','Light',1,FXART['ry']],
 ['fr','Frosted glass','Glass',0,FXART['fr']],
 ['st','Stripe glass','Glass',0,FXART['st']],
 ['lq','Liquid glass','Glass',0,FXART['lq']],
@@ -559,13 +563,13 @@ const FXL=[
 ['cs','Chromatic split','Blur',0,FXART['cs']]
 ];
 const FXT=[['c','Colour'],['b','Blur'],['o','Opacity'],['x','Move X'],['y','Move Y']];
-const FXD={os:{c:'#000000',b:24,x:0,y:14,o:55},is:{c:'#000000',b:18,x:0,y:10,o:55},gl:{c:'#FF4FD8',b:42,s:60,o:100},lg:{c:'#000000',len:120,a:45,f:60,o:45}};
-const FXTS={gl:[['c','Colour'],['b','Size'],['s','Strength'],['o','Opacity']],lg:[['c','Colour'],['len','Length'],['a','Angle'],['f','Fade'],['o','Opacity']]};
+const FXD={os:{c:'#000000',b:24,x:0,y:14,o:55},is:{c:'#000000',b:18,x:0,y:10,o:55},gl:{c:'#FF4FD8',b:42,s:60,o:100},lg:{c:'#000000',len:120,a:45,f:60,o:45},ne:{c:'#00E5FF',b:30,s:70,o:100},ry:{c:'#FFE08A',len:300,s:50,a:0,o:70}};
+const FXTS={ne:[['c','Colour'],['b','Size'],['s','Strength'],['o','Opacity']],ry:[['c','Colour'],['len','Length'],['s','Rays'],['a','Angle'],['o','Opacity']],gl:[['c','Colour'],['b','Size'],['s','Strength'],['o','Opacity']],lg:[['c','Colour'],['len','Length'],['a','Angle'],['f','Fade'],['o','Opacity']]};
 const fxObj=(l,k)=>{l.fx=l.fx||{};return l.fx[k]=l.fx[k]||{on:0,...FXD[k]}};
 function fxView(l){
 if(!fxo){const cats=['All',...new Set(FXL.map(a=>a[2]))];return`<div class="gh"></div>`+HD('FX','fx')+`<div class="ct">${cats.map(c=>`<button class="${c===fxc?'on':''}" data-fc="${c}">${c}</button>`).join('')}</div><div class="fxg">${FXL.filter(a=>fxc==='All'||a[2]===fxc).map(([k,n,,u,art])=>{const on=u&&l.fx&&l.fx[k]&&l.fx[k].on;return`<button class="fxt ${u?'':'lk'} ${on?'on':''}" data-fxo="${k}"><i>${art}</i><span>${n}</span></button>`}).join('')}</div>`}
 const k=fxk,o=fxObj(l,k),nm=FXL.find(a=>a[0]===k)[1];
-const h=fxt==='c'?`<div class="fxc"><button class="sw" data-a="col:f:c" aria-label="Effect colour"><i style="background:${o.c}"></i></button><span class="mu">${o.c.toUpperCase()}</span></div>`:fxt==='b'?sl(o,'b',k==='gl'?'size':'blur',0,100,1,0,'px','fx'):fxt==='o'?sl(o,'o','opacity',0,100,1,0,'%','fx'):fxt==='s'?sl(o,'s','strength',0,100,1,0,'%','fx'):fxt==='len'?sl(o,'len','length',0,Math.max(o.len||0,Math.round(Math.hypot(P.W*P.n,P.H))),1,0,'px','fx'):fxt==='a'?sl(o,'a','angle',0,360,1,0,'°','fx'):fxt==='f'?sl(o,'f','fade',0,100,1,0,'%','fx'):sl(o,fxt,'move '+fxt.toUpperCase(),-100,100,1,0,'px','fx');
+const h=fxt==='c'?`<div class="fxc"><button class="sw" data-a="col:f:c" aria-label="Effect colour"><i style="background:${o.c}"></i></button><span class="mu">${o.c.toUpperCase()}</span></div>`:fxt==='b'?sl(o,'b',k==='gl'||k==='ne'?'size':'blur',0,100,1,0,'px','fx'):fxt==='o'?sl(o,'o','opacity',0,100,1,0,'%','fx'):fxt==='s'?sl(o,'s',k==='ry'?'rays':'strength',0,100,1,0,'%','fx'):fxt==='len'?sl(o,'len','length',0,Math.max(o.len||0,Math.round(Math.hypot(P.W*P.n,P.H))),1,0,'px','fx'):fxt==='a'?sl(o,'a','angle',0,360,1,0,'°','fx'):fxt==='f'?sl(o,'f','fade',0,100,1,0,'%','fx'):sl(o,fxt,'move '+fxt.toUpperCase(),-100,100,1,0,'px','fx');
 return`<div class="sk"><div class="fxh"><button class="pl" data-fxb="1" aria-label="Back to effects">${ic('back',18)}</button><b>${nm}</b><button class="chip ${o.on?'on':''}" data-a="fxon">${o.on?'On':'Off'}</button></div><div class="ct">${(FXTS[k]||FXT).map(([a,n])=>`<button class="${a===fxt?'on':''}" data-fxt="${a}">${n}</button>`).join('')}</div><div class="cr">${h}</div></div><div class="ok"><button data-a="sok" aria-label="Keep">${ic('chk',26)}</button><button data-a="undo" aria-label="Undo" ${hi<1?'disabled':''}>${ic('undo',22)}</button><button data-a="sno" aria-label="Cancel">${ic('x',24)}</button></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fxo],[data-fxb],[data-fc],[data-fxt]');if(!b)return;e.stopPropagation();const d=b.dataset,l=cur_();if(!l)return;
 if(d.fc)fxc=d.fc;if(d.fxt)fxt=d.fxt;if(d.fxb){fxo=false;commit()}
