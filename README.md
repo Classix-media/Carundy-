@@ -1,4 +1,6 @@
-# Carundy, build m55 (Draw fill on/off)
+# Carundy, build m68 (Transform strip tidied)
+
+m68: Transform now uses the same tabs and slider rows as Style and Crop. Move, Perspective and Mesh each have X, Y and Z (Rotate) sliders with − and + buttons.
 
 m56: fill appears on lift, live strokes recorded, Pen, shape correction, photo mask for drawings.
 m57: editable Pen points and handles, compact Pen strip.
