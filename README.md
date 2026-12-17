@@ -1,4 +1,6 @@
-# Carundy, build m88 (Gold and Emboss)
+# Carundy, build m89 (3D edges, text toolbar, tab spacing)
+
+m89: new FX 3D edges (edge colour, depth, rotate X/Y/Z, shade, opacity) for text, shapes and photos; it stacks with every other effect. The text editing bar was redrawn: Bold, Italic, Underline and Double line buttons light up when active, and one colour swatch opens the normal colour sheet (Ring, Square, Swatches, hex, eyedropper) for the selected letters. The bottom tabs have a little more space.
 
 m88: new FX Gold (tone, depth, shine, bands, angle, sparkle, opacity) and Emboss (depth, height, detail, angle, opacity). Change Gold's Tone for rose gold or silver. Emboss height below zero presses the shape in; Detail adds relief from a photo. Gold replaces Chrome and the glass effects; Emboss stacks with anything. Gold shows in Reflection too.
 
