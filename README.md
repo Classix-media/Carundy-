@@ -1,4 +1,6 @@
-# Carundy, build m90 (Stripe glass, Frosted glass, 3D edges)
+# Carundy, build m91 (real reeded glass, glass chrome, gold, emboss, 3D edges)
+
+m91: Stripe glass rebuilt as true reeded glass (inverted refraction per rib, hairline inner seams, rainbow top-right only). Chrome is now prismatic glass chrome (white streaks, thin rainbow fringes). Gold follows a classic gold-text gradient with a horizon, no sparkles. Emboss makes a raised rim with a recessed centre (new Rim slider). 3D edges sides are shaded as real faces (plain, solid colour, Chrome or Gold). Frosted glass untouched.
 
 m90: Stripe glass is now straight (Twist slider, default 0, brings the wave back), with round-bar shading, even highlights, Seams (inner lines) and Rainbow that only shows in the top-right (Rainbow area slider). Frosted glass keeps dark backgrounds dark; texture no longer adds whitish haze. 3D edges now matches the layer by default (its fill, Chrome, Gold, Emboss or photo); pick an Edge colour to override, tap Auto to go back.
 
