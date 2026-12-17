@@ -486,7 +486,7 @@ let RBL;
 function rbl(){if(!RBL){RBL=new Uint8Array(768);for(let i=0;i<256;i++)for(let j=0;j<3;j++)RBL[i*3+j]=Math.round(150+105*Math.cos(6.2832*(i/256-j/3)))}return RBL}
 function hgt(S,W,H,r){let A=new Float32Array(W*H),B=new Float32Array(W*H);for(let i=0;i<W*H;i++)A[i]=S[i*4+3]/255;r=Math.max(1,Math.round(r));
 const pass=(a,b,n,len,st,ln)=>{for(let j=0;j<n;j++){const o=j*ln;let m=0;for(let i=0;i<r&&i<len;i++)m+=a[o+i*st];for(let i=0;i<len;i++){if(i+r<len)m+=a[o+(i+r)*st];if(i-r-1>=0)m-=a[o+(i-r-1)*st];b[o+i*st]=m/(2*r+1)}}};
-for(let k=0;k<2;k++){pass(A,B,H,W,1,W);pass(B,A,W,H,W,1)}return A}
+for(let k=0;k<3;k++){pass(A,B,H,W,1,W);pass(B,A,W,H,W,1)}return A}
 const cl01=v=>v<0?0:v>1?1:v;
 function bev(S,W,H,R){const N=W*H,d=new Float32Array(N),a=1,b=1.414;for(let i=0;i<N;i++)d[i]=S[i*4+3]>127?1e6:0;
 const at=(x,y)=>x<0||y<0||x>=W||y>=H?0:d[y*W+x];
@@ -527,8 +527,8 @@ t=fxCache(fxKey(l,sp,k,'d'),()=>{const W=Math.max(1,Math.ceil(w*k)),H=Math.max(1
 const S=x.getImageData(0,0,W,H).data,im=x.createImageData(W,H),D=im.data,R=Math.max(2,s.dp*k*.8),{d:dd,nx,ny}=bev(S,W,H,R),an=s.a*Math.PI/180,Lx=Math.sin(an),Ly=-Math.cos(an),T=hex2(s.c),sh=s.sh/100,bn=s.bn/100,img=l.t==='img',M=Math.max(W,H),LUT=goldLUT(T),ss=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
 let y0=H,y1=0;for(let y=0,i=3;y<H;y++)for(let X=0;X<W;X++,i+=4)if(S[i]>127){if(y<y0)y0=y;if(y>y1)y1=y}const hh=Math.max(1,y1-y0),px=Math.max(1,Math.min(W,H)/260);
 for(let y=0,i=0,q=0;y<H;y++)for(let X=0;X<W;X++,i+=4,q++){const a=S[i+3];if(!a)continue;const u=nx[q],v=ny[q],mg=Math.min(1,Math.hypot(u,v)),pp=u*Lx+v*Ly,tv=cl01((y-y0)/hh);
-let L=.7+.07*Math.sin((X/M*1.3+tv)*4.2)+(hz_(X,y)-.5)*.07+(hz_(X>>2,y>>2)-.5)*.04;
-L+=mg*pp*.55*(.5+sh*.7)+Math.pow(Math.max(0,pp)*mg,6)*.35;const dq=dd[q];if(dq<px*1.15)L*=.5;else if(dq<px*3.4)L+=.2*(pp>0?1:.45)*(1-(dq-px*1.15)/(px*2.25));
+let L=.7+.07*Math.sin((X/M*1.3+tv)*4.2);
+L+=mg*pp*.55*(.5+sh*.7)+Math.pow(Math.max(0,pp)*mg,6)*.35;const dq=dd[q];if(dq<px*3.4)L+=.2*(pp>0?1:.45)*(1-dq/(px*3.4));
 L=.5+(L-.5)*(.7+.6*sh);
 if(img){const lum=(S[i]*.3+S[i+1]*.59+S[i+2]*.11)/255;L=L*.5+(lum-.5)*.85+.25}
 L=Math.max(.54,cl01(L));const ix=(L*255|0)*3;D[i]=LUT[ix];D[i+1]=LUT[ix+1];D[i+2]=LUT[ix+2];D[i+3]=a}
@@ -536,12 +536,12 @@ x.setTransform(1,0,0,1,0,0);x.putImageData(im,0,0);return m});
 c.save();c.globalAlpha=l.o*s.o/100;c.globalCompositeOperation=l.bm||'source-over';c.drawImage(t,l.x-w/2,l.y-h/2,w,h);c.restore()}
 function emboss(c,l,s,k0){const[ex,ey]=aabb(l),p=(l.sw||0)*l.s+4,w=2*(ex+p),h=2*(ey+p),k=Math.min(k0,(c.canvas===cv?900:2048)/Math.max(w,h)),{o:_o,...sp}=s,
 t=fxCache(fxKey(l,sp,k,'e'),()=>{const W=Math.max(1,Math.ceil(w*k)),Ht=Math.max(1,Math.ceil(h*k)),m=cnv(W,Ht),x=m.getContext('2d',{willReadFrequently:true});x.scale(k,k);x.translate(w/2,h/2);dbody(x,{...l,x:0,y:0,o:1,bm:'source-over',fx:null});
-const S=x.getImageData(0,0,W,Ht).data,N=W*Ht,r1=Math.max(1,s.dp*k*.45),r2=Math.max(2,s.dp*k*1.7),A1=hgt(S,W,Ht,r1),A2=hgt(S,W,Ht,r2),rm=(s.rm??70)/100*.6,hs=s.h/100,ah=Math.abs(hs),sg=hs<0?-1:1,dt=s.dt/100,an=s.a*Math.PI/180,
+const S=x.getImageData(0,0,W,Ht).data,N=W*Ht,mn=Math.min(W,Ht),r1=Math.max(1,Math.min(s.dp*k*.45,mn*.07)),r2=Math.max(2,Math.min(s.dp*k*1.7,mn*.16)),A1=hgt(S,W,Ht,r1),A2=hgt(S,W,Ht,r2),rm=(s.rm??70)/100*.25,hs=s.h/100,ah=Math.abs(hs),sg=hs<0?-1:1,dt=s.dt/100,an=s.a*Math.PI/180,
 lx0=Math.sin(an)*.62,ly0=-Math.cos(an)*.62,lz0=.78,ln=Math.hypot(lx0,ly0,lz0),lx=lx0/ln,ly=ly0/ln,lz=lz0/ln,hx=lx,hy=ly,hzz=lz+1,hn=Math.hypot(hx,hy,hzz),Hf=new Float32Array(N);
 for(let i=0;i<N;i++){Hf[i]=A1[i]-rm*A2[i];if(dt>0)Hf[i]+=dt*.32*((S[i*4]*.3+S[i*4+1]*.59+S[i*4+2]*.11)/255)*(S[i*4+3]/255)}
 const im=x.createImageData(W,Ht),D=im.data,gain=Math.max(1,r1)*2.6*ah*sg;
 for(let y=0,i=0;y<Ht;y++)for(let X=0;X<W;X++,i++){const a=S[i*4+3];if(!a)continue;const gx=((X<W-1?Hf[i+1]:Hf[i])-(X?Hf[i-1]:Hf[i]))/2*gain,gy=((y<Ht-1?Hf[i+W]:Hf[i])-(y?Hf[i-W]:Hf[i]))/2*gain,il=1/Math.hypot(gx,gy,1),nX=-gx*il,nY=-gy*il,nZ=il,dif=nX*lx+nY*ly+nZ*lz-lz,sp_=Math.pow(Math.max(0,(nX*hx+nY*hy+nZ*hzz)/hn),38)*ah;
-const aw=cl01(Math.max(0,dif)*3.4+sp_*.95),ab=cl01(Math.max(0,-dif)*2.8),wh=aw>=ab;D[i*4]=D[i*4+1]=D[i*4+2]=wh?255:0;D[i*4+3]=(wh?aw:ab)*a}
+const aw=cl01(Math.max(0,dif)*3.4+sp_*.95),ab=cl01(Math.max(0,-dif)*1.8)*.75,wh=aw>=ab;D[i*4]=D[i*4+1]=D[i*4+2]=wh?255:0;D[i*4+3]=(wh?aw:ab)*a}
 x.setTransform(1,0,0,1,0,0);x.putImageData(im,0,0);return m});
 c.save();c.globalAlpha=l.o*s.o/100;c.globalCompositeOperation='source-over';c.drawImage(t,l.x-w/2,l.y-h/2,w,h);c.restore()}
 function extrude(c,l,s,k0){const[ex,ey]=aabb(l),D=Math.max(0,s.dp),ax=s.ax*Math.PI/180,ay=s.ay*Math.PI/180,az=s.az*Math.PI/180,v0=Math.sin(ay),v1=-Math.cos(ay)*Math.sin(ax),vx=v0*Math.cos(az)-v1*Math.sin(az),vy=v0*Math.sin(az)+v1*Math.cos(az),ox=vx*D,oy=vy*D,p=3,x0=-ex-p+Math.min(0,ox),y0=-ey-p+Math.min(0,oy),w=2*(ex+p)+Math.abs(ox),h=2*(ey+p)+Math.abs(oy),k=Math.min(k0,1400/Math.max(w,h)),{o:_o,...sp}=s,f0=l.fx||{},mat=s.c?'solid':f0.ch&&f0.ch.on?'chrome':f0.gd&&f0.gd.on?'gold':'plain',mk=mat==='chrome'?f0.ch.rb:0,gc=mat==='gold'?f0.gd.c:'#FFC63A',
@@ -549,17 +549,17 @@ t=fxCache(fxKey(l,[sp,mat,mk,gc],k,'x'),()=>{const W=Math.max(1,Math.ceil(w*k)),
 const S=mx.getImageData(0,0,W,H),Sd=S.data,{nx,ny}=bev(Sd,W,H,Math.max(7,18*Math.min(1,k))),len=Math.hypot(ox,oy),Lk=Math.round(len*k),ux=len?ox/len:0,uy=len?oy/len:0;
 const NC=cnv(W,H),nxc=NC.getContext('2d'),NI=nxc.createImageData(W,H),ND=NI.data,CC=cnv(W,H),cxc=CC.getContext('2d'),CI=cxc.createImageData(W,H),CD=CI.data;
 for(let i=0,q=0;q<W*H;i+=4,q++)if(Sd[i+3]>127){ND[i]=(nx[q]*.5+.5)*255;ND[i+1]=(ny[q]*.5+.5)*255;ND[i+2]=0;ND[i+3]=255;CD[i]=Sd[i];CD[i+1]=Sd[i+1];CD[i+2]=Sd[i+2];CD[i+3]=255}
-nxc.putImageData(NI,0,0);{const t2=cnv(W,H);t2.getContext('2d').drawImage(NC,0,0);nxc.filter='blur('+Math.max(1.5,3*k)+'px)';nxc.drawImage(t2,0,0);nxc.filter='none'}cxc.putImageData(CI,0,0);
+nxc.putImageData(NI,0,0);{const t2=cnv(W,H);t2.getContext('2d').drawImage(NC,0,0);nxc.filter='blur('+Math.max(4,9*k)+'px)';nxc.drawImage(t2,0,0);nxc.filter='none'}cxc.putImageData(CI,0,0);
 const smear=cv=>{const g=cv.getContext('2d');g.globalCompositeOperation='destination-over';if(Lk>0){const J=Math.floor(Math.log2(Lk+1));for(let j=0;j<J;j++){const d=2**j;g.drawImage(cv,ux*d,uy*d)}const r=Lk-(2**J-1);if(r>0)g.drawImage(cv,ux*r,uy*r)}};
 smear(NC);if(mat==='plain')smear(CC);
 const Nd=nxc.getImageData(0,0,W,H).data,Cd=mat==='plain'?cxc.getImageData(0,0,W,H).data:null,out=mx.createImageData(W,H),O=out.data,fct=s.sd/100,pe=(Math.abs(ux)*ex+Math.abs(uy)*ey)*k,sx=-x0*k+ux*pe,sy=-y0*k+uy*pe,Lx2=-.6,Ly2=-.8,hx=Lx2,hy=Ly2,LUT=mat==='gold'?goldLUT(hex2(gc)):null,sol=mat==='solid'?hex2(s.c):null,rb=mk/100,bn=mat==='gold'?f0.gd.bn/100:.4,PI=Math.PI,
 band=(f,f0_,w)=>{let d=((f-f0_+PI)%(2*PI)+2*PI)%(2*PI)-PI;const q=cl01(1-Math.abs(d)/(w*1.8));return q*q*(3-2*q)};
 for(let y=0,i=0,q=0;y<H;y++)for(let X=0;X<W;X++,i+=4,q++){if(Nd[i+3]<128)continue;const a=Nd[i]/255*2-1,b=Nd[i+1]/255*2-1,mg=Math.hypot(a,b);if(mg<.02){O[i+3]=0;continue}const ca=a/mg,sa=b/mg,sn=cl01(((X-sx)*ux+(y-sy)*uy)/Math.max(1,Lk)),dif=Math.max(0,ca*Lx2+sa*Ly2),sp_=Math.pow(Math.max(0,(ca*hx+sa*hy)/Math.hypot(hx,hy)),9),dk=fct>=0?1-fct*.6*sn:1+(-fct)*.45*sn;let r,g,bl;
-if(mat==='chrome'){const ph=Math.atan2(sa,ca)+Math.sin(sn*3.1)*.22,dsp=.05+rb*.11,hard=(f,c,w)=>{const d=((f-c+PI)%(2*PI)+2*PI)%(2*PI)-PI;return cl01((w-Math.abs(d))*9+.5)};const E=[0,1,2].map(j=>{const f=ph+(j-1)*dsp;return cl01(hard(f,-2.3,.5)+hard(f,.55,.32)*.95+hard(f,2.55,.16)*.85+hard(f,-.55,.09)*.8+band(f,-2.3,.8)*.2+band(f,.55,.9)*.16)});r=238*E[0]+18;g=238*E[1]+20;bl=238*E[2]+26;const sk=.75+.25*dk;r*=sk;g*=sk;bl*=sk}
-else if(mat==='gold'){const L=cl01(.6+.22*dif+.45*sp_+(hz_(X,y)-.5)*.07),ix=(Math.max(.52,cl01(L*(.85+.15*dk)))*255|0)*3;r=LUT[ix];g=LUT[ix+1];bl=LUT[ix+2]}
+if(mat==='chrome'){const ph=Math.atan2(sa,ca)+Math.sin(sn*3.1)*.22,dsp=.03+rb*.07,hard=(f,c,w)=>{const d=((f-c+PI)%(2*PI)+2*PI)%(2*PI)-PI;return cl01((w-Math.abs(d))*9+.5)};const E=[0,1,2].map(j=>{const f=ph+(j-1)*dsp;return cl01(band(f,-2.3,.9)*.85+band(f,.55,.7)*.7+band(f,2.55,.5)*.35)});r=238*E[0]+18;g=238*E[1]+20;bl=238*E[2]+26;const sk=.75+.25*dk;r*=sk;g*=sk;bl*=sk}
+else if(mat==='gold'){const L=cl01(.6+.22*dif+.45*sp_),ix=(Math.max(.52,cl01(L*(.85+.15*dk)))*255|0)*3;r=LUT[ix];g=LUT[ix+1];bl=LUT[ix+2]}
 else{const base=sol||[Cd[i],Cd[i+1],Cd[i+2]],Lm=(.3+.72*dif)*dk;r=base[0]*Lm*1.12+sp_*60;g=base[1]*Lm*1.12+sp_*60;bl=base[2]*Lm*1.12+sp_*60}
 O[i]=r;O[i+1]=g;O[i+2]=bl;O[i+3]=255}
-mx.putImageData(out,0,0);mx.globalCompositeOperation='destination-out';mx.translate(0,0);const sil=cnv(W,H),sx_=sil.getContext('2d');sx_.putImageData(S,0,0);mx.drawImage(sil,0,0);return m});
+mx.putImageData(out,0,0);mx.globalCompositeOperation='destination-out';mx.translate(0,0);const sil=cnv(W,H),sx_=sil.getContext('2d');sx_.putImageData(S,0,0);if(mat==='chrome')mx.drawImage(sil,0,0);return m});
 c.save();c.globalAlpha=l.o*s.o/100;c.globalCompositeOperation=l.bm||'source-over';c.drawImage(t,l.x+x0,l.y+y0,w,h);c.restore()}
 let GN;
 function frost(b,W,H,z,depth,tz=100,rb=0){if(!GN){const N=256,f=new Float32Array(N*N);let e=11;const rn=()=>(e=e*16807%2147483647)/2147483647;for(const[cell,amp]of[[8,1],[4,.35]]){const n=N/cell,v=Array.from({length:n*n},rn);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const X=x/cell,Y=y/cell,i=X|0,j=Y|0,u=X-i,t=Y-j,U=u*u*(3-2*u),T=t*t*(3-2*t),q=(p,r)=>v[((r%n)*n)+(p%n)];f[y*N+x]+=amp*((q(i,j)*(1-U)+q(i+1,j)*U)*(1-T)+(q(i,j+1)*(1-U)+q(i+1,j+1)*U)*T)}}
@@ -572,7 +572,7 @@ function fmap(D,step,K,v,rb,W,H,an){const key=[D,step,K,v,rb,W,H,an].join();let 
 for(let y=0,i=0;y<D;y++)for(let X=0;X<D;X++,i++){const col=(X/step)|0,t=(X/step-col)*2-1,mid=(col+.5)*step,a=Math.abs(t),vy=y*D,
 dx=X-D/2,dy=y-D/2,nx=(dx*ca-dy*sa)/W+.5,ny=(dx*sa+dy*ca)/H+.5,c0=cl01(1-Math.hypot(nx,ny)/.65),wt=rb*c0*c0*(3-2*c0),cs=wt*step*.14*a,ek=cl01((.5-Math.abs(nx-.5))*W/step-.5),xs=mid+step*.5*t*(1+ek*K*2.6*t*t);
 for(let c=0;c<3;c++)p[i*4+c]=(vy+cm(xs+(c-1)*cs))*4+c;p[i*4+3]=(vy+cm(xs))*4+3;
-let h=t<-.93?85:t>.95?40:0;h+=42*Math.max(0,1-Math.abs(t+.4)*4.5);if(t>.6&&t<=.95)h-=95*(t-.6)/.35;if(t>-.93&&t<-.72)h-=40;AD[i]=h*v*1.5;
+let h=t<-.93?28:0;h+=42*Math.max(0,1-Math.abs(t+.4)*4.5);if(t>.6&&t<=.95)h-=55*(t-.6)/.35*(t>.95?cl01((1-t)*20):1);if(t>-.93&&t<-.72)h-=18;AD[i]=h*v*1.5;
 if(wt>.02){const g=cl01((a-.55)/.4)+cl01(1-Math.abs(t+.45)*4)*.6;if(g>0){Q[i]=(((t*300+col*47+y/step*30)|0)&255)*3;MM[i]=cl01(g*wt*1.3)*200}}}
 FLM.set(key,M);if(FLM.size>2)FLM.delete(FLM.keys().next().value);return M}
 function flute(b,W,H,z,s){const D=Math.ceil(Math.hypot(W,H)),an=s.a*Math.PI/180,step=Math.max(6,s.sp*z,D/120),A=cnv(D,D),ax=A.getContext('2d',{willReadFrequently:true});
@@ -586,7 +586,7 @@ let b=cnv(W,H);b.getContext('2d').drawImage(c.canvas,X,Y,bw,bh,0,0,W,H);
 const to=(a,w,h)=>{const n=cnv(w,h),x=n.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(a,0,0,w,h);return n};
 if(d>1){const n=cnv(W,H),nx=n.getContext('2d');if('filter' in nx){nx.drawImage(b,0,0);nx.filter=`blur(${d/2}px)`;nx.drawImage(b,0,0);b=n}else{let t=to(b,Math.ceil(W/d),Math.ceil(H/d));b=to(to(t,Math.ceil(W/2),Math.ceil(H/2)),W,H)}}
 const m=cnv(W,H),mx=m.getContext('2d');mx.setTransform(M.a*q,M.b*q,M.c*q,M.d*q,(M.e-X)*q,(M.f-Y)*q);dbody(mx,{...l,o:1,bm:'source-over',fx:null});
-const g=k==='st'?flute(b,W,H,z,s):k==='lq'?liquid(b,m,W,H,z,s):liquid(frost(b,W,H,z,s.gn??20,s.tz??100),m,W,H,z,{dp:18,bd:75,hl:45,ln:.15,ks:.3,rb:s.rb??0},1),x=g.getContext('2d');
+const g=k==='st'?flute(b,W,H,z,s):k==='lq'?liquid(b,m,W,H,z,s):liquid(frost(b,W,H,z,s.gn??20,s.tz??100),m,W,H,z,{dp:18,bd:12,hl:45,ln:0,ks:0,rb:s.rb??0},1),x=g.getContext('2d');
 x.globalCompositeOperation=k==='fr'?'overlay':'source-over';x.fillStyle=rgba(s.c,s.t/100);x.fillRect(0,0,W,H);
 x.globalCompositeOperation='destination-in';x.drawImage(m,0,0);
 c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=l.o*s.o/100;c.globalCompositeOperation=l.bm||'source-over';c.drawImage(g,X,Y,bw,bh);c.restore()}
