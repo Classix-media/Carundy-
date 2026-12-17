@@ -1,4 +1,6 @@
-# Carundy, build m96 (rounder real-glass Chrome)
+# Carundy, build m97 (united Chrome and Gold edges)
+
+m97: 3D edges on Chrome now use the same rainbow glass as the face (same light angle, bands, rainbow and tint), so edges flow with the shape. Gold edges use the same gold as the face until you pick an Edge colour.
 
 
 m96: Chrome edges are now smooth and rounded on squares, triangles, circles, wide shapes, text and photos (no more picture-frame corners), and glass shapes get soft bent reflections inside like real glass. Photos keep their picture.
