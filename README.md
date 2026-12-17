@@ -1,4 +1,6 @@
-# Carundy, build m89 (3D edges, text toolbar, tab spacing)
+# Carundy, build m90 (Stripe glass, Frosted glass, 3D edges)
+
+m90: Stripe glass is now straight (Twist slider, default 0, brings the wave back), with round-bar shading, even highlights, Seams (inner lines) and Rainbow that only shows in the top-right (Rainbow area slider). Frosted glass keeps dark backgrounds dark; texture no longer adds whitish haze. 3D edges now matches the layer by default (its fill, Chrome, Gold, Emboss or photo); pick an Edge colour to override, tap Auto to go back.
 
 m89: new FX 3D edges (edge colour, depth, rotate X/Y/Z, shade, opacity) for text, shapes and photos; it stacks with every other effect. The text editing bar was redrawn: Bold, Italic, Underline and Double line buttons light up when active, and one colour swatch opens the normal colour sheet (Ring, Square, Swatches, hex, eyedropper) for the selected letters. The bottom tabs have a little more space.
 
