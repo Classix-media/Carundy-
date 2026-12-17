@@ -1,4 +1,6 @@
-# Carundy, build m79 (Liquid glass and Chrome)
+# Carundy, build m88 (Gold and Emboss)
+
+m88: new FX Gold (tone, depth, shine, bands, angle, sparkle, opacity) and Emboss (depth, height, detail, angle, opacity). Change Gold's Tone for rose gold or silver. Emboss height below zero presses the shape in; Detail adds relief from a photo. Gold replaces Chrome and the glass effects; Emboss stacks with anything. Gold shows in Reflection too.
 
 m79: new FX Liquid glass and Chrome. Stripe glass has a Rainbow slider and a detailed tile picture. Frosted glass has Rainbow and Texture size.
 
