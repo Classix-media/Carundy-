@@ -1,4 +1,8 @@
-# Carundy, build m108 (Paper curl 3D shading)
+# Carundy, build m116 (Paper curl rebuilt)
+
+m116: Paper curl is new. The paper now really rolls around a cylinder, so the front, the back of the flap and the roll each get their own light and shade, with a soft shadow on the page and on the surface under it. It curls from any direction (Direction slider snaps to up, down, left, right and the four corners). Sliders: Direction, Curl size, Roll (flat fold to a tight scroll), Curve (bows the fold so the page edge flows into the curl), Shading, Shadow, Back (White or Mirror, or any colour), Silver (silver back like a foil corner), Opposite (a second curl on the opposite side), Opacity. Torn edge was removed from Paper curl.
+
+m108 (Paper curl 3D shading)
 
 m108: Paper curl now has a real silver gradient on the flap, a bright highlight along the roll, and soft anti-aliased edges, so it no longer looks like a flat white cut-out.
 
