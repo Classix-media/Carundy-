@@ -1,6 +1,4 @@
-# Carundy, build m118 (Paper curl bends the image)
-
-m118: Paper curl now folds the real image: the folded part shows the image itself (mirrored, with shading), not a white flap. Back has White or Mirror (Mirror is the default, also for older layers). Direction is a slider again (snaps to the sides and corners); the arrow buttons moved to a new Corners tab.
+# Carundy, build m117 (Paper curl polish, torn edge back)
 
 m117: Torn edge is back in Paper curl (Torn edge, Tear size, Torn rim, new Rim colour) and tears the flap too. Direction is now 8 arrow buttons (sides and corners) with a Tilt slider for in-between angles, so every curl starts clean. The curled paper is kept inside the layer, so no white tip sticks out past the picture. The roll edge is smoothed (no dotted line). The bowed Curve and the white back are unchanged. Paper curl opens on the Direction tab.
 
