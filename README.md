@@ -1,3 +1,5 @@
+# Carundy m126 — Paper Curl: thinner roll, deeper layered shadow under the lifted paper (on page and background).
+
 # Carundy m125 — Paper Curl self-intersection and depth-order repair
 
 m125 changes the Paper Curl surface mapping itself, rather than only changing its lighting. The previous renderer measured the curl cross-section along the page's global axis even when the fold line was curved. That meant the cylinder did not stay perpendicular to the curved fold line, so its mouth and inner/outer branches could drift relative to one another.
