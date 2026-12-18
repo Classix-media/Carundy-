@@ -1,3 +1,18 @@
+# Carundy m125 — Paper Curl self-intersection and depth-order repair
+
+m125 changes the Paper Curl surface mapping itself, rather than only changing its lighting. The previous renderer measured the curl cross-section along the page's global axis even when the fold line was curved. That meant the cylinder did not stay perpendicular to the curved fold line, so its mouth and inner/outer branches could drift relative to one another.
+
+Changes:
+- Find the nearest point on the curved fold line and measure curl distance along its local normal.
+- Map the reverse flap and cylinder from the same local fold frame, so the flap-to-cylinder material coordinate is continuous at the seam.
+- Composite the two cylinder branches by depth: the outer/viewer-facing branch is in front; the inner branch only contributes through real transparency. The old renderer took the maximum alpha of both branches but always painted the outer branch's colour, which could create false coverage and a phantom overlapping sheet.
+- Preserve the Roll control, Curve control, Curl Size, direction, back colour/silver, shadow and the Opposite option.
+- Keep the rest of Carundy unchanged; service-worker cache bumped to `carundy-m125`.
+
+Validation performed: JavaScript syntax checks, source-level continuity checks for the flap/cylinder seam and the cylinder's inner/outer branch meeting point, plus ZIP integrity. A live visual run inside the user's mobile browser is still required to confirm the final appearance on the same artwork and settings.
+
+---
+
 # Carundy m124 — Paper Curl seam-continuity repair
 
 m124 targets the actual junction that produced the apparent extra fold. In the previous renderer, the reverse flap's normal began almost 90° away from the cylindrical section's normal at their shared boundary. This created a hard lighting/tangent break that looked like a second fold even when the roll radius was made constant.
