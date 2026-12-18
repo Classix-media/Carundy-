@@ -1,3 +1,7 @@
+m122 (Paper curl mouth stability fix)
+
+m122: Reduced the excessive bow and edge pinching in the Paper curl fold line. The curl mouth now stays more evenly open across the page, with a gentler roll taper and less cross-width twist. This targets the inward-pushed/secondary-fold appearance at large Curl size, high Curve and diagonal directions. All other tools, artwork, layer data and project behaviour are unchanged. Cache bumped to m122.
+
 # Carundy, build m121 (Paper curl realism refinement)
 
 m121: Paper curl now has a more pronounced bowed fold line and a tapered roll across its width. Reverse-flap lighting accounts for both fold curvature and curl cross-section, with a dimensional softbox highlight, tighter roll sheen and deeper contact crease. Image-facing artwork pixels remain unchanged. Service-worker cache bumped to m121.
