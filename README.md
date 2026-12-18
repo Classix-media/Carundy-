@@ -1,4 +1,8 @@
-# Carundy, build m98 (Grain, Paper, round edges)
+# Carundy, build m105 (smooth Paper curl)
+
+m105: Paper curl rebuilt as one smooth bend. The page lifts gradually into a round roll, so the picture or text on the front bends with it. The back is white and never shows the image.
+
+m104: Paper curl now rolls like a real page: the curl tapers to a point and its edge is curved, the roll is rounder, and the back of the paper is white by default (pick a Colour to change it).
 
 m98: Paper is now Paper curl: a real corner curl that leaves the layer's picture, colour or texture untouched (works on images, shapes, text and smart objects). Sliders: Direction (which corner), Curl size, Curl, Shading, Shadow, Back colour (or Mirror to show the layer on the back), Opacity. Torn edge is an option inside it: Torn edge, Tear size, Torn rim. Grain now works on subjects and on the canvas background: select a layer and tap Grain to grain it, or tap Grain with nothing selected to grain the page background (it is saved with the project, and the same sliders apply). 3D edges has a Round edges slider (100 soft, 0 sharp).
 
