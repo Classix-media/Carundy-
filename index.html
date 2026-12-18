@@ -582,8 +582,9 @@ if(vis===4){
  const u=cl01(pos),bend=1-u,ang=(.10+.88*bend)*Math.PI*.5;
  // The fold line bows across the sheet. Include that second curvature in
  // the surface normal instead of lighting the underside as a flat strip.
- const ds=bd*PP*(.5-.8*(2*cl01(acrossPos)-1))/(2*Mx);
- const across=Math.max(-.42,Math.min(.42,-ds*.45))*Math.sin(ang);
+ // Keep the curl axis from twisting across the sheet: the fold line may
+ // bow gently in its own plane, but its cross-section stays cylindrical.
+ const across=0;
  const nn=Math.hypot(Math.sin(ang)*.72,across,Math.cos(ang));
  ndd=Math.sin(ang)*.72/nn;nda=across/nn;ndz=Math.cos(ang)/nn;
  const crease=Math.exp(-Math.pow(u/.075,2)),sheen=Math.exp(-Math.pow((u-.34)/.24,2));
@@ -606,7 +607,7 @@ const silver=cl01(.67+.24*ndz+.09*ndl)*255;
 const cr=bc[0]*(1-mt)+silver*.985*mt,cg=bc[1]*(1-mt)+silver*mt,cb=bc[2]*(1-mt)+silver*1.01*mt;
 const crease=vis===4?(.88+.12*ss(0,.18,pos)):1;
 return[Math.min(255,(cr*dif+(spc+softbox+rim)*255)*ambient*edge*crease),Math.min(255,(cg*dif+(spc+softbox+rim)*255)*ambient*edge*crease),Math.min(255,(cb*dif+(spc+softbox+rim)*255)*ambient*edge*crease)]};
-for(let Y=0;Y<H;Y++)for(let X=0;X<W;X++){const i=(Y*W+X)*4,px=X-cx,py=Y-cy,xi=px*dx+py*dy,mu=px*nx+py*ny,mn=cl01((mu+Mx)/(2*Mx)),bow=1-(2*mn-1)*(2*mn-1),s0=s0c+bd*PP*.38*(bow-.6667),r=Math.max(2,r0*(1-.38*bd*(1-mn)));
+for(let Y=0;Y<H;Y++)for(let X=0;X<W;X++){const i=(Y*W+X)*4,px=X-cx,py=Y-cy,xi=px*dx+py*dy,mu=px*nx+py*ny,mn=cl01((mu+Mx)/(2*Mx)),bow=1-(2*mn-1)*(2*mn-1),s0=s0c+bd*PP*.22*(bow-.6667),r=r0;
 const a0=S[i+3];if(a0&&xi<s0+.5){page[i]=S[i];page[i+1]=S[i+1];page[i+2]=S[i+2];page[i+3]=a0*cl01(s0-xi+.5)}
 let R=0,G=0,B=0,A=0;
 if(xi<=s0){const f=PI*r+(s0-xi),xs=s0+f;smp(cx+xs*dx+mu*nx,cy+xs*dy+mu*ny);if(sa>6){const c=shade(4,0,(s0-xi)/Math.max(1,PP-PI*r),mn);R=c[0];G=c[1];B=c[2];A=sa}}
