@@ -1,8 +1,6 @@
 # Carundy, build m98 (Grain, Paper, round edges)
 
-m98: new FX Grain (amount, size, roughness, colour, opacity) and Paper (relief, texture size, fibres, crumple, light angle, paper tint, opacity). 3D edges has a new Round edges slider: 100 keeps the soft curved edges, 0 gives sharp edges.
-
-
+m98: Paper is now Paper curl: a real corner curl that leaves the layer's picture, colour or texture untouched (works on images, shapes, text and smart objects). Sliders: Direction (which corner), Curl size, Curl, Shading, Shadow, Back colour (or Mirror to show the layer on the back), Opacity. Torn edge is an option inside it: Torn edge, Tear size, Torn rim. Grain now works on subjects and on the canvas background: select a layer and tap Grain to grain it, or tap Grain with nothing selected to grain the page background (it is saved with the project, and the same sliders apply). 3D edges has a Round edges slider (100 soft, 0 sharp).
 
 m97: 3D edges on Chrome now use the same rainbow glass as the face (same light angle, bands, rainbow and tint), so edges flow with the shape. Gold edges use the same gold as the face until you pick an Edge colour.
 
