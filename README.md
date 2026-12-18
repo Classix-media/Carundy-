@@ -1,4 +1,6 @@
-# Carundy, build m116 (Paper curl rebuilt)
+# Carundy, build m117 (Paper curl polish, torn edge back)
+
+m117: Torn edge is back in Paper curl (Torn edge, Tear size, Torn rim, new Rim colour) and tears the flap too. Direction is now 8 arrow buttons (sides and corners) with a Tilt slider for in-between angles, so every curl starts clean. The curled paper is kept inside the layer, so no white tip sticks out past the picture. The roll edge is smoothed (no dotted line). The bowed Curve and the white back are unchanged. Paper curl opens on the Direction tab.
 
 m116: Paper curl is new. The paper now really rolls around a cylinder, so the front, the back of the flap and the roll each get their own light and shade, with a soft shadow on the page and on the surface under it. It curls from any direction (Direction slider snaps to up, down, left, right and the four corners). Sliders: Direction, Curl size, Roll (flat fold to a tight scroll), Curve (bows the fold so the page edge flows into the curl), Shading, Shadow, Back (White or Mirror, or any colour), Silver (silver back like a foil corner), Opposite (a second curl on the opposite side), Opacity. Torn edge was removed from Paper curl.
 
