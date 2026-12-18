@@ -1,4 +1,6 @@
-# Carundy, build m117 (Paper curl polish, torn edge back)
+# Carundy, build m118 (Paper curl realism fix)
+
+m118: Paper curl now folds like a real page. The roll no longer swallows the whole curl (at the default Roll it used up about 105% of the paper, so you only saw a fat tube). The flap now lies back over the page and shows the back of the paper (white, silver or your colour) with soft shading, and the fold edge is smooth instead of jagged. Roll still goes from a flat fold to a tight scroll. Nothing else changed.
 
 m117: Torn edge is back in Paper curl (Torn edge, Tear size, Torn rim, new Rim colour) and tears the flap too. Direction is now 8 arrow buttons (sides and corners) with a Tilt slider for in-between angles, so every curl starts clean. The curled paper is kept inside the layer, so no white tip sticks out past the picture. The roll edge is smoothed (no dotted line). The bowed Curve and the white back are unchanged. Paper curl opens on the Direction tab.
 
