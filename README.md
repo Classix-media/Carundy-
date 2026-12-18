@@ -1,4 +1,6 @@
-# Carundy, build m107 (connected Paper curl)
+# Carundy, build m108 (Paper curl 3D shading)
+
+m108: Paper curl now has a real silver gradient on the flap, a bright highlight along the roll, and soft anti-aliased edges, so it no longer looks like a flat white cut-out.
 
 m107: Paper curl fold is now a smooth curve, so the front paper flows into the roll and flap with no hard cut. Softer shading, white back.
 
