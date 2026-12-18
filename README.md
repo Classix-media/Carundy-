@@ -1,3 +1,19 @@
+# Carundy m124 — Paper Curl seam-continuity repair
+
+m124 targets the actual junction that produced the apparent extra fold. In the previous renderer, the reverse flap's normal began almost 90° away from the cylindrical section's normal at their shared boundary. This created a hard lighting/tangent break that looked like a second fold even when the roll radius was made constant.
+
+Changes in this build:
+- Preserve the Roll control and its intentional inward/outward curl-mouth movement.
+- Make the reverse flap normal meet the cylinder at the same flat tangent at the mouth.
+- Use one exact derivative of the bowed fold line for both flap and cylinder normals, instead of omitting the axis curvature on one surface.
+- Keep only a subtle flap bow and restrained contact crease so the seam does not read as another fold.
+- Preserve the m123 constant-radius and Curve geometry, all other effects, tools, assets and project data.
+- Service-worker cache bumped to `carundy-m124`.
+
+The geometry was also exercised in isolated raster tests with rectangle, ellipse, triangle and star silhouettes. These tests are useful regression checks, but the build should still be checked in the actual browser/device before treating it as fully verified.
+
+---
+
 m122 (Paper curl mouth stability fix)
 
 m122: Reduced the excessive bow and edge pinching in the Paper curl fold line. The curl mouth now stays more evenly open across the page, with a gentler roll taper and less cross-width twist. This targets the inward-pushed/secondary-fold appearance at large Curl size, high Curve and diagonal directions. All other tools, artwork, layer data and project behaviour are unchanged. Cache bumped to m122.

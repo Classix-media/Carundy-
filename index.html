@@ -573,26 +573,32 @@ c.save();c.globalAlpha=l.o*s.o/100;c.globalCompositeOperation='source-over';c.dr
 function curlPass(S,W,H,bwk,bhk,s,an,sz){const dx=Math.cos(an),dy=Math.sin(an),nx=-dy,ny=dx,Dm=Math.abs(dx)*bwk/2+Math.abs(dy)*bhk/2,Mx=Math.max(1,Math.abs(nx)*bwk/2+Math.abs(ny)*bhk/2),PP=Math.max(2,sz/100*1.4*Dm),s0c=Dm-PP,cu=s.cu/100,bd=s.bd/100,sh=s.sh/100,mt=cl01((s.mt??100)/100),bc=s.c?hex2(s.c):[250,250,247],r0=Math.max(2,PP/Math.PI*(.1+.34*cu)),cx=W/2,cy=H/2,PI=Math.PI,
 ss=(a,b,v)=>{const q=cl01((v-a)/(b-a));return q*q*(3-2*q)},lx=-.45,ly=-.55,lz=.7,Ld=lx*dx+ly*dy,Hl=Math.hypot(lx,ly,lz+1),Hd=(lx*dx+ly*dy)/Hl,Hz=(lz+1)/Hl,page=new Uint8ClampedArray(W*H*4),lift=new Uint8ClampedArray(W*H*4);let sr=0,sg=0,sb=0,sa=0;
 const smp=(x,y)=>{if(x<0||y<0||x>W-1||y>H-1){sa=0;sr=sg=sb=0;return}const x0=x|0,y0=y|0,fx=x-x0,fy=y-y0,x1=x0<W-1?x0+1:x0,y1=y0<H-1?y0+1:y0,a=(y0*W+x0)*4,b=(y0*W+x1)*4,c=(y1*W+x0)*4,d=(y1*W+x1)*4,blend=(ch)=>((S[a+ch]*(1-fx)+S[b+ch]*fx)*(1-fy)+(S[c+ch]*(1-fx)+S[d+ch]*fx)*fy);sa=blend(3);sr=blend(0);sg=blend(1);sb=blend(2)},
+// Exact derivative of the bowed fold line s0(mu). Both the flap and
+// cylinder use this same local axis tangent, so their normals meet cleanly.
+foldSlope=(mn)=>-.44*bd*PP*(2*cl01(mn)-1)/Mx,
 shade=(vis,th,pos,acrossPos=0)=>{
 // The reverse flap is a gently bowed sheet, not a flat mirrored polygon.
 // Its normal rolls continuously from the tight fold into the relaxed free edge.
 let ndd,ndz,edge=1,ambient=1;
 let nda=0;
 if(vis===4){
- const u=cl01(pos),bend=1-u,ang=(.10+.88*bend)*Math.PI*.5;
- // The fold line bows across the sheet. Include that second curvature in
- // the surface normal instead of lighting the underside as a flat strip.
- // Keep the curl axis from twisting across the sheet: the fold line may
- // bow gently in its own plane, but its cross-section stays cylindrical.
- const across=0;
- const nn=Math.hypot(Math.sin(ang)*.72,across,Math.cos(ang));
- ndd=Math.sin(ang)*.72/nn;nda=across/nn;ndz=Math.cos(ang)/nn;
+ // The reverse flap meets the cylinder at pos=0. Its normal must therefore
+ // start at the cylinder's flat tangent (0,0,1), not turn almost 90 degrees
+ // at the seam. A small zero-at-both-ends bow keeps the flap softly organic.
+ const u=cl01(pos),ang=.12*Math.sin(Math.PI*u),baseD=Math.sin(ang)*.72;
+ const across=-foldSlope(acrossPos)*baseD,nn=Math.hypot(baseD,across,Math.cos(ang));
+ ndd=baseD/nn;nda=across/nn;ndz=Math.cos(ang)/nn;
  const crease=Math.exp(-Math.pow(u/.075,2)),sheen=Math.exp(-Math.pow((u-.34)/.24,2));
- ambient=.91+.09*ss(0,.78,u)-.19*crease;
+ // Keep a restrained contact shadow; a heavy crease here reads as a second fold.
+ ambient=.96+.04*ss(0,.78,u)-.07*crease;
  edge=.93+.07*ss(.72,1,u);
- th=sheen*.62+crease*.22;
+ th=sheen*.62+crease*.10;
 }else{
- ndd=vis===2?Math.sin(th):-Math.sin(th);ndz=vis===2?-Math.cos(th):Math.cos(th);
+ const baseD=vis===2?Math.sin(th):-Math.sin(th),baseZ=vis===2?-Math.cos(th):Math.cos(th);
+ // Apply the same bowed-axis tangent to the cylindrical section. This makes
+ // the cylinder and reverse flap share one continuous surface normal.
+ const across=vis===2?-foldSlope(acrossPos)*baseD:0,nn=Math.hypot(baseD,across,baseZ);
+ ndd=baseD/nn;nda=across/nn;ndz=baseZ/nn;
 }
 // Keep artwork pixels unlit on the image-facing surface.
 if(vis===1||vis===3)return[sr,sg,sb];
@@ -616,7 +622,7 @@ else if(xi<s0+r){const u=(xi-s0)/r,as=Math.asin(u>1?1:u),t2=r*(PI-as),t1=r*as;
 // only for silhouette coverage; never use its RGB as a fallback for the
 // reverse material. This prevents bright/transparent source regions from
 // making the artwork appear on the white/silver underside.
-smp(cx+(s0+t2)*dx+mu*nx,cy+(s0+t2)*dy+mu*ny);const a2=sa>6?sa:0,c2=shade(2,PI-as,0);
+smp(cx+(s0+t2)*dx+mu*nx,cy+(s0+t2)*dy+mu*ny);const a2=sa>6?sa:0,c2=shade(2,PI-as,0,mn);
 smp(cx+(s0+t1)*dx+mu*nx,cy+(s0+t1)*dy+mu*ny);const a3=sa>6?sa:0;
 const cover=Math.max(a2,a3);if(cover>6){R=c2[0];G=c2[1];B=c2[2];A=cover}
 A*=cl01((r-(xi-s0))+.5)}
