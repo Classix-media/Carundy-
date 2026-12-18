@@ -1,4 +1,6 @@
-# Carundy, build m106 (Paper curl refined)
+# Carundy, build m107 (connected Paper curl)
+
+m107: Paper curl fold is now a smooth curve, so the front paper flows into the roll and flap with no hard cut. Softer shading, white back.
 
 m106: Paper curl keeps its silver curl but is rounder, tapers to a curved edge, bends the picture or text more into the roll (stronger perspective), and the back is plain white by default.
 
