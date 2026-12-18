@@ -594,7 +594,7 @@ else{const a_=Math.min(.9999,(sp_-s0m)/RRm),th2=Math.asin(a_),r2=at(s0m+RRm*th2,
 if(r2!==-1){hit=r2;front=true;lum=1-shd*.3*a_*a_+shd*.06*(1-a_);shn=shd*70*Math.pow(Math.sin(PI_*Math.min(.999,a_)),3)}
 else{const th=PI_-th2,u=RRm*th,zz=RRm*(1-Math.cos(th)),r_=at(s0m+u,mp/(1+zz*kp));if(r_!==-1){hit=r_;lum=1-shd*.36*Math.pow(1-a_,1.5)+shd*.14*Math.pow(a_,6)}}}
 if(hit){const j=hit[0],Ls=Math.pow((S[j]*.3+S[j+1]*.59+S[j+2]*.11)/255,.6),pm=s.c?.84+.16*Ls:1,b0=front?[S[j],S[j+1],S[j+2]]:[back[0]*pm,back[1]*pm,back[2]*pm];F[i]=Math.min(255,b0[0]*lum+shn);F[i+1]=Math.min(255,b0[1]*lum+shn);F[i+2]=Math.min(255,b0[2]*lum+shn);F[i+3]=255*hit[1]}}
-if(sp_<=s0m||PPm<=1){const Lb=Math.max(8,PP*.4),gq=s0m-sp_,qb=PPm>1&&gq<Lb?1-(gq<=0?0:(t_=>t_*t_*(3-2*t_))(gq/Lb)):0,r0=at(sp_+qb*(1-qb)*Lb*.55*s.cu/100,mp);if(r0!==-1){const j=r0[0],lq=1-shd*.3*qb*qb;O[i]=S[j]*lq;O[i+1]=S[j+1]*lq;O[i+2]=S[j+2]*lq;O[i+3]=255*r0[1]}}}
+if(sp_<=s0m||PPm<=1){const Lb=Math.max(8,PP*.4),gq=s0m-sp_,qb=PPm>1&&gq<Lb?1-(gq<=0?0:(t_=>t_*t_*(3-2*t_))(gq/Lb)):0,r0=at(sp_,mp);if(r0!==-1){const Dd=Lb*.1*(.4+.6*s.cu/100)*(1-qb),r1=qb<1?at(sp_-Dd,mp):r0,j=(r1===-1?r0:r1)[0],lq=1-shd*.3*qb*qb;O[i]=S[j]*lq;O[i+1]=S[j+1]*lq;O[i+2]=S[j+2]*lq;O[i+3]=255*r0[1]}}}
 const P_=cnv(W,H),FL=cnv(W,H),R=cnv(W,H);P_.getContext('2d').putImageData(OUT,0,0);FL.getContext('2d').putImageData(FLI,0,0);
 const rx=R.getContext('2d'),sh=cnv(W,H),sx=sh.getContext('2d'),off=Math.min(10,RR*.12+2)*k,bl=Math.max(3,(RR*.3+10)*k*(.5+ws));
 sx.filter='blur('+bl+'px)';sx.drawImage(FL,-dx*off,-dy*off);sx.filter='none';sx.globalCompositeOperation='source-in';sx.fillStyle='#000';sx.fillRect(0,0,W,H);sx.globalCompositeOperation='destination-in';sx.drawImage(P_,0,0);
