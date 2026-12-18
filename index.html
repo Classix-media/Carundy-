@@ -589,23 +589,19 @@ sp=p=>p[0]*dx+p[1]*dy,rect=[[-hx,-hy],[hx,-hy],[hx,hy],[-hx,hy]],
 clip=(P,kp)=>{const o=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],fa=kp*(sp(a)-s0),fb=kp*(sp(b)-s0);if(fa>=0)o.push(a);if((fa>=0)!==(fb>=0)){const t=fa/(fa-fb);o.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}return o},
 Pg=clip(rect,-1),Q=clip(rect,1),
 sub=P=>{const o=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];for(let j=0;j<24;j++){const t=j/24;o.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}return o},
-Fp=Q.length>2?sub(Q).map(p=>{const g=sp(p)-s0,mm=p[0]*ux+p[1]*uy,q=g/PP,g2=g*(1-.3*cu*q),m2=mm+cu*.3*PP*q*q;return{p:[(s0-g2)*dx+m2*ux,(s0-g2)*dy+m2*uy],g:g2,m:m2}}):[],
+Qs=Q.length>2?sub(Q):[],gM=Math.max(1,...Qs.map(sp).map(v=>v-s0)),mR=Math.max(...Qs.filter(p=>sp(p)-s0<1e-4).map(p=>p[0]*ux+p[1]*uy),-1e9),
+Fp=Qs.map(p=>{const g=Math.max(0,sp(p)-s0),mm=p[0]*ux+p[1]*uy,q=g/gM,g2=g*(1-(.4+.3*cu)*q),m2=mm+(mR-mm)*(.7+.25*cu)*Math.pow(q,1.5);return{p:[Math.max(-hx,Math.min(hx,(s0+g2)*dx+m2*ux)),Math.max(-hy,Math.min(hy,(s0+g2)*dy+m2*uy))],g:g2,m:m2}}),
 R=cnv(W,H),rx=R.getContext('2d'),path=(c,P)=>{c.beginPath();P.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath()},
 lite=v=>v<=1?'rgb('+bc.map(c=>c*v|0)+')':'rgb('+bc.map(c=>Math.min(255,c+(255-c)*(v-1))|0)+')';
 rx.setTransform(k,0,0,k,W/2,H/2);
 if(Fp.length<3||PP<3){rx.drawImage(m,-w/2,-h/2,w,h)}else{
-const FP=Fp.map(f=>f.p),tip=Fp.reduce((a,b)=>b.g>a.g?b:a),gt=tip.g,Lb=PP*.5;
+const FP=Fp.map(f=>f.p),tip=Fp.reduce((a,b)=>b.g>a.g?b:a),gt=tip.g,Lb=PP*.85;
 rx.save();path(rx,Pg);rx.clip();rx.drawImage(m,-w/2,-h/2,w,h);
-let g=rx.createLinearGradient((s0-Lb)*dx,(s0-Lb)*dy,s0*dx,s0*dy);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,'+.24*shd+')');rx.fillStyle=g;rx.fillRect(-w,-h,2*w,2*h);
-rx.filter='blur('+Math.max(.6,PP*.035*(.4+ws)*k)+'px)';rx.translate(PP*.025,PP*.05);path(rx,FP);rx.fillStyle='rgba(0,0,0,'+.42*(.35+ws)+')';rx.fill();rx.restore();rx.filter='none';
+let g=rx.createLinearGradient((s0-Lb)*dx,(s0-Lb)*dy,s0*dx,s0*dy);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.55,'rgba(0,0,0,'+.1*shd+')');g.addColorStop(.85,'rgba(0,0,0,'+.34*shd+')');g.addColorStop(1,'rgba(0,0,0,'+.62*shd+')');rx.fillStyle=g;rx.fillRect(-w,-h,2*w,2*h);rx.restore();
 rx.save();path(rx,FP);rx.clip();
-g=rx.createLinearGradient(s0*dx,s0*dy,(s0-gt)*dx,(s0-gt)*dy);[[0,1-.62*shd],[.2,1-.3*shd],[.5,1+.5*shd],[.72,1-.12*shd],[1,1-.38*shd]].forEach(([o,v])=>g.addColorStop(o,lite(v)));rx.fillStyle=g;rx.fillRect(-w,-h,2*w,2*h);
+g=rx.createLinearGradient(s0*dx,s0*dy,(s0+gt)*dx,(s0+gt)*dy);[[0,1-.6*shd],[.3,1-.26*shd],[.65,1-.04*shd],[1,1+.18*shd]].forEach(([o,v])=>g.addColorStop(o,lite(v)));rx.fillStyle=g;rx.fillRect(-w,-h,2*w,2*h);
 const ms=Fp.map(f=>f.m),m0=Math.min(...ms),m1=Math.max(...ms);g=rx.createLinearGradient(m0*ux,m0*uy,m1*ux,m1*uy);g.addColorStop(0,'rgba(0,0,0,'+.22*shd+')');g.addColorStop(.3,'rgba(0,0,0,0)');g.addColorStop(.7,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,'+.3*shd+')');rx.fillStyle=g;rx.fillRect(-w,-h,2*w,2*h);rx.restore();
-const pts=Fp.filter(f=>f.m>=tip.m-1e-3&&f.g>1e-3).sort((a,b)=>a.g-b.g).map(f=>f.p);
-if(pts.length>2){const RR=Math.max(2.5,PP*(.03+.06*cu)),pa=pts[0],pb=pts[pts.length-1],ex=pb[0]-pa[0],ey=pb[1]-pa[1],el=Math.hypot(ex,ey)||1,nx=-ey/el,ny=ex/el,cx=(pa[0]+pb[0])/2,cy=(pa[1]+pb[1])/2;
-g=rx.createLinearGradient(cx-nx*RR,cy-ny*RR,cx+nx*RR,cy+ny*RR);[[0,.5],[.3,1.55],[.55,1.1],[1,.35]].forEach(([o,v])=>g.addColorStop(o,lite(1+(v-1)*Math.max(.35,shd)*(v>1?1:1))));
-rx.lineCap='round';rx.strokeStyle=g;const gs=Fp.filter(f=>f.m>=tip.m-1e-3&&f.g>1e-3).sort((a,b)=>a.g-b.g).map(f=>f.g);for(let i=1;i<pts.length;i++){rx.lineWidth=Math.max(1,2*RR*(.12+.88*Math.pow(1-gs[i]/gt,.8)));rx.beginPath();rx.moveTo(pts[i-1][0],pts[i-1][1]);rx.lineTo(pts[i][0],pts[i][1]);rx.stroke()}}
-rx.lineWidth=Math.max(.6,1/k);rx.strokeStyle='rgba(255,255,255,.4)';path(rx,FP);rx.stroke()}
+}
 rx.setTransform(1,0,0,1,0,0);return R});
 c.save();c.translate(l.x,l.y);c.rotate(l.r);c.globalAlpha=l.o*s.o/100;c.globalCompositeOperation=l.bm||'source-over';c.drawImage(t,-w/2,-h/2,w,h);c.restore()}
 let GN;
