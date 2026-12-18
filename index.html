@@ -674,6 +674,7 @@ function curlPass(S,W,H,bwk,bhk,s,an,sz){
     B=(c2[2]*a2+c3[2]*back)/cover;
     A=cover;
    }
+   const wf=1-ss(.1,.7,u);if(a3>6&&wf>.01){const m=A>6?wf*a3/255:1,fk=1-.55*Math.pow(u,1.5);R=R*(1-m)+c3[0]*fk*m;G=G*(1-m)+c3[1]*fk*m;B=B*(1-m)+c3[2]*fk*m;A=Math.max(A,a3*wf)}
    A*=cl01(r-d+.5);
   }
   if(!A)continue;

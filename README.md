@@ -1,3 +1,5 @@
+# Carundy m129 — Paper Curl: the photo now visibly rolls into the curl, squeezing and darkening toward the crest.
+
 # Carundy m128 — Paper Curl: pink edge line removed, curl is now conical (thicker at one end) and the flap lifts at an angle so the page shows beneath it.
 
 # Carundy m127 — Paper Curl: straighter fold (Curve bows less), flap can hang past the page edge instead of being cropped.
