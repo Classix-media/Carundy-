@@ -1,6 +1,6 @@
-# Carundy, build m105 (smooth Paper curl)
+# Carundy, build m106 (Paper curl refined)
 
-m105: Paper curl rebuilt as one smooth bend. The page lifts gradually into a round roll, so the picture or text on the front bends with it. The back is white and never shows the image.
+m106: Paper curl keeps its silver curl but is rounder, tapers to a curved edge, bends the picture or text more into the roll (stronger perspective), and the back is plain white by default.
 
 m104: Paper curl now rolls like a real page: the curl tapers to a point and its edge is curved, the roll is rounder, and the back of the paper is white by default (pick a Colour to change it).
 
