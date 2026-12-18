@@ -1,4 +1,8 @@
-# Carundy, build m97 (united Chrome and Gold edges)
+# Carundy, build m98 (Grain, Paper, round edges)
+
+m98: new FX Grain (amount, size, roughness, colour, opacity) and Paper (relief, texture size, fibres, crumple, light angle, paper tint, opacity). 3D edges has a new Round edges slider: 100 keeps the soft curved edges, 0 gives sharp edges.
+
+
 
 m97: 3D edges on Chrome now use the same rainbow glass as the face (same light angle, bands, rainbow and tint), so edges flow with the shape. Gold edges use the same gold as the face until you pick an Edge colour.
 
