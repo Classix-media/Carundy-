@@ -596,13 +596,13 @@ function curlPass(S,W,H,bwk,bhk,s,an,sz){
  const foldAt=q=>{
   const z=q/Mx,bow=1-z*z;
   return {
-   s:s0c+bd*PP*.22*(bow-.6667),
-   slope:-.44*bd*PP*z/Mx,
-   curve:-.44*bd*PP/(Mx*Mx),
+   s:s0c+bd*PP*.1*(bow-.6667),
+   slope:-.2*bd*PP*z/Mx,
+   curve:-.2*bd*PP/(Mx*Mx),
    mn:cl01((q+Mx)/(2*Mx))
   };
  };
- const foldSlope=mn=>-.44*bd*PP*(2*cl01(mn)-1)/Mx;
+ const foldSlope=mn=>-.2*bd*PP*(2*cl01(mn)-1)/Mx;
  const shade=(vis,th,pos,acrossPos=0)=>{
   let ndd,ndz,edge=1,ambient=1,nda=0;
   if(vis===4){
@@ -677,12 +677,11 @@ function curlPass(S,W,H,bwk,bhk,s,an,sz){
    A*=cl01(r-d+.5);
   }
   if(!A)continue;
-  A*=cl01(bwk/2+.5-Math.abs(px))*cl01(bhk/2+.5-Math.abs(py));
-  lift[i]=R;lift[i+1]=G;lift[i+2]=B;lift[i+3]=Math.min(255,A);
+    lift[i]=R;lift[i+1]=G;lift[i+2]=B;lift[i+3]=Math.min(255,A);
  }
  return{page,lift,r0};
 }
-function paperCurl(c,l,s0_,k0){const s={...FXD.pa,...s0_},bw=l.w*l.s,bh=l.h*l.s,pad=Math.max(24,.24*Math.max(bw,bh))+(l.sw||0)*l.s,w=bw+2*pad,h=bh+2*pad,k=Math.min(k0,(c.canvas===cv?900:2048)/Math.max(w,h)),{o:_o,...sp}=s,
+function paperCurl(c,l,s0_,k0){const s={...FXD.pa,...s0_},bw=l.w*l.s,bh=l.h*l.s,pad=Math.max(24,.34*Math.max(bw,bh))+(l.sw||0)*l.s,w=bw+2*pad,h=bh+2*pad,k=Math.min(k0,(c.canvas===cv?900:2048)/Math.max(w,h)),{o:_o,...sp}=s,
 t=fxCache(fxKey(l,sp,k,'pc'),()=>{const W=Math.max(1,Math.ceil(w*k)),H=Math.max(1,Math.ceil(h*k)),m=cnv(W,H),x=m.getContext('2d',{willReadFrequently:true});x.scale(k,k);x.translate(w/2,h/2);const px=(s.px||0)*Math.PI/180,py=(s.py||0)*Math.PI/180,shx=Math.tan(px)*.42,shy=Math.tan(py)*.42,scx=Math.max(.35,Math.cos(py)),scy=Math.max(.35,Math.cos(px));x.transform(scx,shy,shx,scy,0,0);dbody(x,{...l,x:0,y:0,r:0,o:1,bm:'source-over',fx:null});x.setTransform(1,0,0,1,0,0);
 const IM=x.getImageData(0,0,W,H),S=IM.data,tn=s.tn/100;
 if(tn>0){const amp=tn*Math.min(46,Math.min(bw,bh)*.16)*k,rim=s.tr/100*Math.max(2,amp*.5),sc=Math.max(6,(14+s.td/100*50)*k),tcol=s.c?hex2(s.c):[250,250,247],N=W*H,dist=new Float32Array(N).fill(1e9),NX=new Int16Array(N),NY=new Int16Array(N);

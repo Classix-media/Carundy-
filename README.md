@@ -1,3 +1,5 @@
+# Carundy m127 — Paper Curl: straighter fold (Curve bows less), flap can hang past the page edge instead of being cropped.
+
 # Carundy m126 — Paper Curl: thinner roll, deeper layered shadow under the lifted paper (on page and background).
 
 # Carundy m125 — Paper Curl self-intersection and depth-order repair
