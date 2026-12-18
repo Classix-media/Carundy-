@@ -1,4 +1,8 @@
-# Carundy, build m119 (Paper curl, richer shading)
+# Carundy, build m121 (Paper curl realism refinement)
+
+m121: Paper curl now has a more pronounced bowed fold line and a tapered roll across its width. Reverse-flap lighting accounts for both fold curvature and curl cross-section, with a dimensional softbox highlight, tighter roll sheen and deeper contact crease. Image-facing artwork pixels remain unchanged. Service-worker cache bumped to m121.
+
+m120: Paper curl reverse flap now has a continuous curved light response, a softer fold crease, a broad satin highlight and more natural silver/colour shading. Image-facing artwork remains unchanged. Service-worker cache bumped to m120 so the updated editor is installed.
 
 m119: Paper curl flap has richer light: a soft dark crease beside the roll, a gentle bright sheen across the flap and a slight fall-off toward its free edge. The roll is a little smaller at every Roll setting, so a high Roll stays a neat curl instead of a fat tube. Nothing else changed.
 
