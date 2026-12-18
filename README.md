@@ -1,4 +1,8 @@
-# Carundy, build m118 (Paper curl realism fix)
+# Carundy, build m119 (Paper curl, richer shading)
+
+m119: Paper curl flap has richer light: a soft dark crease beside the roll, a gentle bright sheen across the flap and a slight fall-off toward its free edge. The roll is a little smaller at every Roll setting, so a high Roll stays a neat curl instead of a fat tube. Nothing else changed.
+
+m118 (Paper curl realism fix)
 
 m118: Paper curl now folds like a real page. The roll no longer swallows the whole curl (at the default Roll it used up about 105% of the paper, so you only saw a fat tube). The flap now lies back over the page and shows the back of the paper (white, silver or your colour) with soft shading, and the fold edge is smooth instead of jagged. Roll still goes from a flat fold to a tight scroll. Nothing else changed.
 
