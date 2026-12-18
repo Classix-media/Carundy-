@@ -617,7 +617,7 @@ function curlPass(S,W,H,bwk,bhk,s,an,sz){
    const across=vis===2?-foldSlope(acrossPos)*baseD:0,nn=Math.hypot(baseD,across,baseZ);
    ndd=baseD/nn;nda=across/nn;ndz=baseZ/nn;
   }
-  if(vis===1||vis===3)return[sr,sg,sb];
+  if(vis===1)return[sr,sg,sb];
   const La=lx*nx+ly*ny,ndl=Math.max(0,ndd*Ld+nda*La+ndz*lz),dif=.66+.34*ndl;
   const hh=Math.max(0,ndd*Hd+nda*((lx*nx+ly*ny)/Hl)+ndz*Hz);
   const spc=(Math.pow(hh,18)*.19+Math.pow(hh,5)*.055)*sh*(.35+.65*mt);
