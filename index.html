@@ -646,7 +646,7 @@ function curlPass(S,W,H,bwk,bhk,s,an,sz){
    if(Math.abs(Fp)>.2)q=Math.max(-Mx,Math.min(Mx,q-F/Fp));
   }
   f=foldAt(q);
-  const den=Math.hypot(1,f.slope),r=r0*(.6+.8*f.mn),fc=.8;
+  const den=Math.hypot(1,f.slope),r=r0*(.6+.8*f.mn),fc=.8*(1+.45*(2*f.mn-1));
   const d=((xi-f.s)-f.slope*(mu-q))/den;
   const a0=S[i+3];
   if(a0&&d<.5){page[i]=S[i];page[i+1]=S[i+1];page[i+2]=S[i+2];page[i+3]=a0*cl01(.5-d)}
@@ -658,17 +658,17 @@ function curlPass(S,W,H,bwk,bhk,s,an,sz){
   if(d<=0){
    const t=PI*r-d/fc;
    sampleAlong(t);
-   if(sa>6){const c=shade(4,0,(-d)/Math.max(1,fc*(PP-PI*r)),f.mn);R=c[0];G=c[1];B=c[2];A=sa}
+   if(sa>1){const c=shade(4,0,(-d)/Math.max(1,fc*(PP-PI*r)),f.mn);R=c[0];G=c[1];B=c[2];A=sa}
   }else if(d<r){
-   const u=cl01(d/r),as=Math.asin(u),t2=r*(PI-as),t1=r*as;
+   const u=cl01(d/r),as=Math.asin(Math.min(u,.94)),t2=r*(PI-as),t1=r*as;
    // The t2 branch is the outer, viewer-facing side of the roll. The t1
    // branch is the inner side. Composite by depth: outer first, inner only
    // through genuine transparency. Do not union their masks and paint both
    // with the outer branch's colour (the old source of false double paper).
-   sampleAlong(t2);const a2=sa>6?sa:0,c2=shade(2,PI-as,0,f.mn);
-   sampleAlong(t1);const a3=sa>6?sa:0,c3=shade(3,as,0,f.mn);
+   sampleAlong(t2);const a2=sa>1?sa:0,c2=shade(2,PI-as,0,f.mn);
+   sampleAlong(t1);const a3=sa>1?sa:0,c3=shade(3,as,0,f.mn);
    const back=a3*(1-a2/255),cover=a2+back;
-   if(cover>6){
+   if(cover>1){
     R=(c2[0]*a2+c3[0]*back)/cover;
     G=(c2[1]*a2+c3[1]*back)/cover;
     B=(c2[2]*a2+c3[2]*back)/cover;
