@@ -646,7 +646,7 @@ function curlPass(S,W,H,bwk,bhk,s,an,sz){
    if(Math.abs(Fp)>.2)q=Math.max(-Mx,Math.min(Mx,q-F/Fp));
   }
   f=foldAt(q);
-  const den=Math.hypot(1,f.slope);
+  const den=Math.hypot(1,f.slope),r=r0*(.6+.8*f.mn),fc=.8;
   const d=((xi-f.s)-f.slope*(mu-q))/den;
   const a0=S[i+3];
   if(a0&&d<.5){page[i]=S[i];page[i+1]=S[i+1];page[i+2]=S[i+2];page[i+3]=a0*cl01(.5-d)}
@@ -656,9 +656,9 @@ function curlPass(S,W,H,bwk,bhk,s,an,sz){
   const sampleAlong=t=>smp(cx+(f.s+t/den)*dx+(q-f.slope*t/den)*nx,
                             cy+(f.s+t/den)*dy+(q-f.slope*t/den)*ny);
   if(d<=0){
-   const t=PI*r-d;
+   const t=PI*r-d/fc;
    sampleAlong(t);
-   if(sa>6){const c=shade(4,0,(-d)/Math.max(1,PP-PI*r),f.mn);R=c[0];G=c[1];B=c[2];A=sa}
+   if(sa>6){const c=shade(4,0,(-d)/Math.max(1,fc*(PP-PI*r)),f.mn);R=c[0];G=c[1];B=c[2];A=sa}
   }else if(d<r){
    const u=cl01(d/r),as=Math.asin(u),t2=r*(PI-as),t1=r*as;
    // The t2 branch is the outer, viewer-facing side of the roll. The t1
@@ -677,7 +677,8 @@ function curlPass(S,W,H,bwk,bhk,s,an,sz){
    A*=cl01(r-d+.5);
   }
   if(!A)continue;
-    lift[i]=R;lift[i+1]=G;lift[i+2]=B;lift[i+3]=Math.min(255,A);
+    A*=cl01(Mx+.5-Math.abs(mu));
+  lift[i]=R;lift[i+1]=G;lift[i+2]=B;lift[i+3]=Math.min(255,A);
  }
  return{page,lift,r0};
 }
