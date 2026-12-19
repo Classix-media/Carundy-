@@ -1,3 +1,5 @@
+# Carundy m135 — Paper Curl: the line on the fold is gone. The fold is now a clean edge that shows only the flap's soft gradient (no roll tube, no dark crease, no bright rim). Nothing else changed.
+
 # Carundy m129 — Paper Curl: the photo now visibly rolls into the curl, squeezing and darkening toward the crest.
 
 # Carundy m128 — Paper Curl: pink edge line removed, curl is now conical (thicker at one end) and the flap lifts at an angle so the page shows beneath it.
