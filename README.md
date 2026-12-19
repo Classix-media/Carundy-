@@ -1,3 +1,5 @@
+# Carundy m137 — Paper curl: truly curved. The fold is now a smooth bowed curve with a rounded roll and one continuous silver gradient (no line, no straight blocky edge, no flat triangle). New controls on the Paper curl panel: Curve (how much the fold bows), Opposite (a second curl on the opposite corner, off at 0 until you raise it), Width and Length (sheet size in px), and Size (A4 portrait, A4 landscape, Square, Swap). Paper curl now starts straight from FX with nothing selected. Direction snaps to 45 degree steps only within 3 degrees (was 7). The curl is cached, so dragging stays light on low-end phones.
+
 # Carundy m136 — Paper curl layer (FX > Paper curl): the line on the fold is gone for real. This is the renderer used by the Paper curl layer; it no longer draws the roll tube, the bright highlight band or the dark crease at the fold. The fold is a clean, anti-aliased edge showing only the flap's soft gradient. Roll no longer changes the look. (The image Paper curl renderer was already fixed in m135.) Nothing else changed.
 
 # Carundy m129 — Paper Curl: the photo now visibly rolls into the curl, squeezing and darkening toward the crest.
