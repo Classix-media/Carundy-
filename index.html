@@ -702,16 +702,16 @@ dl(fx,{...l,sh:'rect',fx:null,o:1,bm:'source-over'});ks.forEach(q=>q.v&&dl(fx,q)
 const IMF=fx.getImageData(0,0,Wf,Hf),S=IMF.data;if(on&&(s.tn||0)>0)tearEdge(S,Wf,Hf,k,w,h,s,s.tn/100);const Wc=Math.ceil((w+2*pad)*k),Hc=Math.ceil((h+2*pad)*k),O=cnv(Wc,Hc),ox=O.getContext('2d'),FL=cnv(Wc,Hc),fl=FL.getContext('2d'),PG=cnv(Wc,Hc),pg=PG.getContext('2d'),
 OI=pg.createImageData(Wc,Hc),OD=OI.data,FI=fl.createImageData(Wc,Hc),FD=FI.data;
 const an=(s.a??45)*Math.PI/180,dx=Math.cos(an),dy=Math.sin(an),ux=-dy,uy=dx,Dm=Math.abs(dx)*hx+Math.abs(dy)*hy,PP=on?Math.max(0,(s.sz??42)/100*1.7*Dm):0,s0=Dm-PP,PI_=Math.PI,
-RR=Math.max(2,Math.min(PP/PI_*.98,(s.cu??40)/100*PP*.2+PP*.03)),shd=(s.sh??75)/100,ws=(s.ws??55)/100,bc=s.c?hex2(s.c):[224,228,238],X0=w/2+pad,Y0=h/2+pad;
+RR=.02,shd=(s.sh??75)/100,ws=(s.ws??55)/100,bc=s.c?hex2(s.c):[224,228,238],X0=w/2+pad,Y0=h/2+pad;
 const at=(sv,mv)=>{const qx=sv*dx+mv*ux,qy=sv*dy+mv*uy,sd=Math.min(hx-Math.abs(qx),hy-Math.abs(qy));if(sd<-1/k)return null;const a_=Math.min(Wf-1,Math.max(0,((qx+hx+pf)*k)|0)),b_=Math.min(Hf-1,Math.max(0,((qy+hy+pf)*k)|0)),j=(b_*Wf+a_)*4,cv=cl01(sd*k+1.4)*S[j+3]/255;return cv>0?[j,cv]:null},
 mtl=(L,sp)=>{const v=cl01(L);return[bc[0]*v+255*sp,bc[1]*v+255*sp,bc[2]*v+255*sp]};
 for(let y=0,q=0;y<Hc;y++)for(let X=0;X<Wc;X++,q++){const i=q*4,px=X/k-X0,py=y/k-Y0,sp_=px*dx+py*dy,mp=px*ux+py*uy;
 if(PP>1&&sp_<=s0+RR){let col=null,al=0;
-if(sp_<=s0){const g0=s0-sp_,Lf0=Math.max(1,PP-PI_*RR),r_=at(2*s0+PI_*RR-sp_,mp/(1-.22*cl01(g0/Lf0)));if(r_){const g=s0-sp_,Lf=Math.max(1,PP-PI_*RR),t=cl01(g/Lf),L=pmix(.5+.5*shd,.62+.2*(1-shd),t)+shd*.3*Math.exp(-Math.pow((g-RR*2.4)/(RR*1.6),2))-shd*.08*Math.exp(-g/(RR*1.2));col=mtl(L,Math.max(0,L-.86)*.8);al=r_[1]}}
+if(sp_<=s0){const g0=s0-sp_,Lf0=Math.max(1,PP-PI_*RR),r_=at(2*s0+PI_*RR-sp_,mp/(1-.22*cl01(g0/Lf0)));if(r_){const g=s0-sp_,Lf=Math.max(1,PP-PI_*RR),t=cl01(g/Lf),L=pmix(.5+.5*shd,.62+.2*(1-shd),t);col=mtl(L,Math.max(0,L-.86)*.8);al=r_[1]}}
 else{const a_=Math.min(.9999,(sp_-s0)/RR),th=PI_-Math.asin(a_),r_=at(s0+RR*th,mp);if(r_){const L=pmix(.58,1,Math.pow(Math.min(1,a_*1.1),.6))-.06*shd*Math.exp(-Math.pow((a_-.7)/.25,2));col=mtl(L,Math.max(0,L-.86)*.7);al=r_[1]}
 else{const r2=at(s0+RR*Math.asin(a_),mp);if(r2){const j=r2[0],f=1-shd*.5*a_*a_;col=[S[j]*f,S[j+1]*f,S[j+2]*f];al=r2[1]}}}
-if(col&&al>0){FD[i]=col[0];FD[i+1]=col[1];FD[i+2]=col[2];FD[i+3]=255*al}}
-if(sp_<=s0||PP<=1){const r0=at(sp_,mp);if(r0){const j=r0[0];OD[i]=S[j];OD[i+1]=S[j+1];OD[i+2]=S[j+2];OD[i+3]=255*r0[1]}}}
+if(col&&sp_<=s0)al*=cl01((s0-sp_)*k+.5);if(col&&al>0){FD[i]=col[0];FD[i+1]=col[1];FD[i+2]=col[2];FD[i+3]=255*al}}
+if(sp_<=s0||PP<=1){const r0=at(sp_,mp);if(r0){const j=r0[0];OD[i]=S[j];OD[i+1]=S[j+1];OD[i+2]=S[j+2];OD[i+3]=255*r0[1]*(PP>1?cl01((s0-sp_)*k+.5):1)}}}
 pg.putImageData(OI,0,0);fl.putImageData(FI,0,0);
 const sh=cnv(Wc,Hc),sx=sh.getContext('2d'),off=Math.max(2,Math.min(h,w)*.012)*k,bl=Math.max(2,Math.min(w,h)*.03*(.4+ws))*k;
 if(PP>1&&ws>0){sx.filter='blur('+bl+'px)';sx.drawImage(FL,-dx*off*3,-dy*off*3);sx.filter='none';sx.globalCompositeOperation='destination-in';sx.drawImage(PG,0,0);sx.globalCompositeOperation='source-in';sx.fillStyle='#000';sx.fillRect(0,0,Wc,Hc);ox.globalAlpha=Math.min(.55,ws*.5)}

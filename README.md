@@ -1,4 +1,4 @@
-# Carundy m135 — Paper Curl: the line on the fold is gone. The fold is now a clean edge that shows only the flap's soft gradient (no roll tube, no dark crease, no bright rim). Nothing else changed.
+# Carundy m136 — Paper curl layer (FX > Paper curl): the line on the fold is gone for real. This is the renderer used by the Paper curl layer; it no longer draws the roll tube, the bright highlight band or the dark crease at the fold. The fold is a clean, anti-aliased edge showing only the flap's soft gradient. Roll no longer changes the look. (The image Paper curl renderer was already fixed in m135.) Nothing else changed.
 
 # Carundy m129 — Paper Curl: the photo now visibly rolls into the curl, squeezing and darkening toward the crest.
 
