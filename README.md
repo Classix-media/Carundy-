@@ -1,3 +1,5 @@
+# Carundy m156. Magic lasso shows options after selecting; the chosen object stays chosen in Pen.
+
 # Carundy m155. Magic lasso now removes the background as soon as you draw, keeping the subject.
 
 # Carundy m154. Original Carundy lettering restored, cleaner Magic lasso edges, new Enhance and Skin icons.
