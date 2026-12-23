@@ -1,3 +1,5 @@
+# Carundy m145. New art: Frosted glass (traffic lamp), Stripe glass (fluted tumbler), Glow (resting butterfly), Heal (serum dropper and aloe). Edit photo tile fixed and smaller. Bin ground reaches the card edges; bin items look like project rows with a dots menu.
+
 # Carundy m144. New artwork for Enhance, Edit photo, Heal, Glow, Neon, Frosted glass (car mirror) and Stripe glass (glass tower and street lamp). New bin animation: lid hinged on the right, ball drops into the bin; more space around the caption.
 
 # Carundy m143. Icons show the whole logo on every shape. Skin: new icons, tidy panel, plastic-skin pore treatment. Adjust tool (light, colour, mix, grading). Edit photo on the home screen. Bin for deleted projects and pages. 3D edges move the whole object. Duplicates are independent. Layer groups readable, each page has its own layers. Texture grain: amount and size only. Blur: Gaussian, Motion, Spin, Zoom, Glow, Sharpen. Magic wand and magic lasso made smarter, thinner outline. Higher image import and export quality. New illustrations.
