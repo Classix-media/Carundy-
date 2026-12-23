@@ -1,3 +1,5 @@
+# Carundy m170. Sharpen rebuilt on the graphics chip: loud high detail, sharp preview while sliding, small photos enlarged cleanly (up to 2x) before sharpening.
+
 # Carundy m169. Sharpen: much higher texture detail (hair, skin, fabric, food).
 
 # Carundy m168. Sharpen: higher micro detail with halo limiting.
