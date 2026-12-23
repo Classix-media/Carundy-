@@ -1,3 +1,5 @@
+# Carundy m173. Sharpen amount now goes up to 130.
+
 # Carundy m172. Sharpen: stronger and cleaner, edges stay thin at every radius.
 
 # Carundy m171. Sharpen is thin and crisp: no glow, no added contrast or colour pop.
