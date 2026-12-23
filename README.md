@@ -1,3 +1,5 @@
+# Carundy m166. Stronger, crisper Sharpen; Colour burn, Overlay, Hard light and Soft light now look distinct.
+
 # Carundy m165. Sharpen added to Adjust: Normal, Lighten, Darken, Hard light, Soft light, Colour burn and Overlay, with Amount and Radius.
 
 # Carundy m164. No layer copy after Erase, fills or Black and white. Magic lasso cuts the whole object cleanly off plain backgrounds.

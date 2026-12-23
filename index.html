@@ -963,15 +963,20 @@ function bgImg(l,k,m){let a=AS.get(l.id);if(!a)AS.set(l.id,a={});const ADN=!!(l.
  return a.c||base()}
 document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.o==='ad')ADFAST=1},true);
 for(const ev of['change','pointerup','pointercancel'])document.addEventListener(ev,()=>{if(ADFAST){ADFAST=0;rq()}},true);
-/* Sharpen: high-pass detail from luminance, applied with the chosen blend mode */
-function sharpF(d,W,H,a){const k=(a.sp||0)/100*2.4;if(!k)return;const m=a.sm||'n',N=W*H,B=new Float32Array(N),r=Math.max(1,Math.round((a.sr??2)*Math.max(W,H)/2400));
- for(let i=0,q=0;q<N;i+=4,q++)B[q]=(d[i]*.3+d[i+1]*.59+d[i+2]*.11)/255;boxBlurF(B,W,H,r);boxBlurF(B,W,H,r);
- for(let i=0,q=0;q<N;i+=4,q++){if(!d[i+3])continue;let x=(d[i]*.3+d[i+1]*.59+d[i+2]*.11)/255-B[q];const ax=x<0?-x:x;if(ax<.004)continue;
-  x*=k*Math.min(1,(ax-.004)/.016)/(1+ax*3);if((m==='l'&&x<0)||((m==='d'||m==='c')&&x>0))continue;x=x<-.5?-.5:x>.5?.5:x;
-  for(let j=i;j<i+3;j++){const b=d[j]/255;let o;
-   if(m==='o')o=b+2*x*(b<.5?b:1-b);else if(m==='h')o=b+2*x*(x<0?b:1-b);else if(m==='s')o=b+2*x*(x<0?b*(1-b):Math.sqrt(b)-b);
-   else if(m==='c')o=1-(1-b)/Math.max(.2,1+x*1.6);else o=b+x;
-   d[j]=o<=0?0:o>=1?255:o*255}}}
+/* Sharpen: fine + mid detail from luminance, then each style's own blend */
+function sharpF(d,W,H,a){const t=(a.sp||0)/100;if(!t)return;const m=a.sm||'n',N=W*H,A=new Float32Array(N),r=Math.max(1,Math.round((a.sr??2)*Math.max(W,H)/2400));
+ for(let i=0,q=0;q<N;i+=4,q++)A[q]=(d[i]*.3+d[i+1]*.59+d[i+2]*.11)/255;const B=new Float32Array(A);boxBlurF(A,W,H,r);const C=new Float32Array(A);boxBlurF(C,W,H,r*3);
+ const k=t*({n:4.2,l:5,d:5,h:6,s:3.4,c:3.4,o:3.6}[m]),lut=new Float32Array(1024);
+ /* tone of the blend mode: the photo blended with itself */
+ for(let n=0;n<1024;n++){const v=n/1023;let o=v;
+  if(m==='o')o=v+((v<.5?2*v*v:1-2*(1-v)*(1-v))-v)*t*.85;
+  else if(m==='s')o=v+((v<.5?v-(1-2*v)*v*(1-v):v+(2*v-1)*(Math.sqrt(v)-v))-v)*t;
+  else if(m==='h')o=v+((v<.5?2*v*v:1-2*(1-v)*(1-v))-v)*t*.3;
+  else if(m==='c')o=v+(Math.max(0,1-(1-v)/(.5+.5*v))-v)*t*.65;
+  lut[n]=o}
+ for(let i=0,q=0;q<N;i+=4,q++){if(!d[i+3])continue;const L=B[q];let x=L-A[q]+(L-C[q])*.4;const ax=x<0?-x:x;
+  x*=k*Math.min(1,ax/.012)/(1+ax*k*.9);if((m==='l'&&x<0)||(m==='d'&&x>0))x=0;
+  for(let j=i;j<i+3;j++){let v=d[j]/255+x;v=v<=0?0:v>=1?1:v;d[j]=lut[v*1023+.5|0]*255}}}
 function adjApply(c,l){const a=l.ad,W0=c.width,H0=c.height,sc=Math.min(1,(ADFAST?2200:4096)/Math.max(W0,H0)),W=Math.max(1,Math.round(W0*sc)),H=Math.max(1,Math.round(H0*sc));let w=c;if(sc<1){w=cnv(W,H);w.getContext('2d').drawImage(c,0,0,W,H)}
  const ctx=w.getContext('2d',{willReadFrequently:true}),S=ctx.getImageData(0,0,W,H),d=S.data,N=W*H,g=k=>(a[k]||0)/100,mx=a.mx||{},gr=a.gr||{},ex=Math.pow(2,g('ex')*1.6),br=g('br')*.25,ct=1+g('ct')*.8,hl=g('hl')*.3,sh=g('sh')*.3,wh=g('wh')*.22,bl=g('bl')*.22,cl=g('cl'),dh=g('dh'),dt=g('dt'),tx=g('tx'),vg=g('vg'),hu=(a.hu||0)/360,sa=g('sa'),vb=g('vb'),tp=g('tp'),tn=g('tn'),gb=(a.gb??50)/50,gl=g('gl')*.3,smx=(x,y,v)=>{const t=Math.max(0,Math.min(1,(v-x)/(y-x)));return t*t*(3-2*t)};
  let B1,B2,Bd;if(cl||tx||dt){const L=new Float32Array(N);for(let i=0,q=0;q<N;i+=4,q++)L[q]=(d[i]*.3+d[i+1]*.59+d[i+2]*.11)/255;B1=new Float32Array(L);B2=new Float32Array(L);Bd=new Float32Array(L);const r1=Math.max(1,Math.round(W/700)),r2=Math.max(3,Math.round(W/45)),r3=Math.max(2,Math.round(W/160));boxBlurF(B1,W,H,r1);boxBlurF(B2,W,H,r2);boxBlurF(B2,W,H,r2);boxBlurF(Bd,W,H,r3);boxBlurF(Bd,W,H,r3)}
