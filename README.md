@@ -1,3 +1,5 @@
+# Carundy m165. Sharpen added to Adjust: Normal, Lighten, Darken, Hard light, Soft light, Colour burn and Overlay, with Amount and Radius.
+
 # Carundy m164. No layer copy after Erase, fills or Black and white. Magic lasso cuts the whole object cleanly off plain backgrounds.
 
 # Carundy m163. Lasso and Magic wand: tick or Layers now keeps the selected object, not the background. Magic lasso is stronger, works with rough scribbles and has a Tolerance slider.
