@@ -1,3 +1,5 @@
+# Carundy m153. Roomier "ca" icon, tighter intro, Skin and Adjust calculate in the background, Lasso has three separate types with a new Magic object finder.
+
 # Carundy m152. Fixed the 3-second shake and blink in Edit photo (class name clash with the blinking-eye animation).
 
 # Carundy m151. Skin and Adjust menus open as full panels like Pen; one render canvas reused while sliding; page bounce off.
