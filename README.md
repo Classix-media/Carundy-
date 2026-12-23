@@ -1,3 +1,5 @@
+# Carundy m168. Sharpen: higher micro detail with halo limiting.
+
 # Carundy m167. Sharpen now lifts fine detail without bold outlines; blend styles are gentler.
 
 # Carundy m166. Stronger, crisper Sharpen; Colour burn, Overlay, Hard light and Soft light now look distinct.
