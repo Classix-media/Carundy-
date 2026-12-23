@@ -1,3 +1,7 @@
+# Carundy m148. The logo mark is now your own image; only the words are coded.
+
+# Carundy m147. New teal theme (#3D8989) and "ca" logo, tagline Create Beyond. New Enhance rose, twinkles removed from quick tools, smaller Glow butterfly.
+
 # Carundy m146. Fixed: project list and bin now update without refreshing (duplicate "rl" id in the Enhance art). Six quick tools (Template and Tutorials not active yet). New Enhance, Glow and Frosted glass art; camera outlines removed; smaller bin dots and button text.
 
 # Carundy m145. New art: Frosted glass (traffic lamp), Stripe glass (fluted tumbler), Glow (resting butterfly), Heal (serum dropper and aloe). Edit photo tile fixed and smaller. Bin ground reaches the card edges; bin items look like project rows with a dots menu.
