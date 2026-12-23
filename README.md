@@ -1,3 +1,7 @@
+# Carundy m152. Fixed the 3-second shake and blink in Edit photo (class name clash with the blinking-eye animation).
+
+# Carundy m151. Skin and Adjust menus open as full panels like Pen; one render canvas reused while sliding; page bounce off.
+
 # Carundy m150. Edit photo is now a standalone photo editor (not saved as a project), less memory use, full resolution adjustments, tidy Skin and Adjust menus.
 
 # Carundy m149. Remove BG and Edit photo colours restored, Enhance on orange, twinkles removed from quick tools.
