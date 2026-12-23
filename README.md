@@ -1,3 +1,5 @@
+# Carundy m149. Remove BG and Edit photo colours restored, Enhance on orange, twinkles removed from quick tools.
+
 # Carundy m148. The logo mark is now your own image; only the words are coded.
 
 # Carundy m147. New teal theme (#3D8989) and "ca" logo, tagline Create Beyond. New Enhance rose, twinkles removed from quick tools, smaller Glow butterfly.
