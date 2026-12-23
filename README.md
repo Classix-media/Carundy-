@@ -1,3 +1,5 @@
+# Carundy m158. Skin and Adjust icons no longer fade and open like Style. Help text one size. Clean grading wheel. Faster, easier grading sliders.
+
 # Carundy m157. Magic lasso only selects; Erase and Fill are manual. New Skin icon. Skin and Adjust need a selected photo and have help. Grading has a smaller wheel with Hue, Saturation and Luminance. Intro logo built in; offline file sw.js included.
 
 # Carundy m156. Magic lasso shows options after selecting; the chosen object stays chosen in Pen.
