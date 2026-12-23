@@ -1,3 +1,5 @@
+# Carundy m163. Lasso and Magic wand: tick or Layers now keeps the selected object, not the background. Magic lasso is stronger, works with rough scribbles and has a Tolerance slider.
+
 # Carundy m162. Clear grading sliders in dark and light. Inner fill, Outer fill and Black and white work on the photo itself, no extra layers.
 
 # Carundy m158. Skin and Adjust icons no longer fade and open like Style. Help text one size. Clean grading wheel. Faster, easier grading sliders.
