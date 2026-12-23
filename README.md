@@ -1,3 +1,5 @@
+# Carundy m150. Edit photo is now a standalone photo editor (not saved as a project), less memory use, full resolution adjustments, tidy Skin and Adjust menus.
+
 # Carundy m149. Remove BG and Edit photo colours restored, Enhance on orange, twinkles removed from quick tools.
 
 # Carundy m148. The logo mark is now your own image; only the words are coded.
