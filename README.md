@@ -1,3 +1,5 @@
+# Carundy m164. No layer copy after Erase, fills or Black and white. Magic lasso cuts the whole object cleanly off plain backgrounds.
+
 # Carundy m163. Lasso and Magic wand: tick or Layers now keeps the selected object, not the background. Magic lasso is stronger, works with rough scribbles and has a Tolerance slider.
 
 # Carundy m162. Clear grading sliders in dark and light. Inner fill, Outer fill and Black and white work on the photo itself, no extra layers.
