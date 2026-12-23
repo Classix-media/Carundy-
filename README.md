@@ -1,3 +1,5 @@
+# Carundy m167. Sharpen now lifts fine detail without bold outlines; blend styles are gentler.
+
 # Carundy m166. Stronger, crisper Sharpen; Colour burn, Overlay, Hard light and Soft light now look distinct.
 
 # Carundy m165. Sharpen added to Adjust: Normal, Lighten, Darken, Hard light, Soft light, Colour burn and Overlay, with Amount and Radius.
