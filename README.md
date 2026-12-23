@@ -1,3 +1,5 @@
+# Carundy m169. Sharpen: much higher texture detail (hair, skin, fabric, food).
+
 # Carundy m168. Sharpen: higher micro detail with halo limiting.
 
 # Carundy m167. Sharpen now lifts fine detail without bold outlines; blend styles are gentler.
