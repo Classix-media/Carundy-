@@ -1,3 +1,7 @@
+# Carundy m155. Magic lasso now removes the background as soon as you draw, keeping the subject.
+
+# Carundy m154. Original Carundy lettering restored, cleaner Magic lasso edges, new Enhance and Skin icons.
+
 # Carundy m153. Roomier "ca" icon, tighter intro, Skin and Adjust calculate in the background, Lasso has three separate types with a new Magic object finder.
 
 # Carundy m152. Fixed the 3-second shake and blink in Edit photo (class name clash with the blinking-eye animation).
