@@ -1,3 +1,5 @@
+# Carundy m146. Fixed: project list and bin now update without refreshing (duplicate "rl" id in the Enhance art). Six quick tools (Template and Tutorials not active yet). New Enhance, Glow and Frosted glass art; camera outlines removed; smaller bin dots and button text.
+
 # Carundy m145. New art: Frosted glass (traffic lamp), Stripe glass (fluted tumbler), Glow (resting butterfly), Heal (serum dropper and aloe). Edit photo tile fixed and smaller. Bin ground reaches the card edges; bin items look like project rows with a dots menu.
 
 # Carundy m144. New artwork for Enhance, Edit photo, Heal, Glow, Neon, Frosted glass (car mirror) and Stripe glass (glass tower and street lamp). New bin animation: lid hinged on the right, ball drops into the bin; more space around the caption.
