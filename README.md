@@ -1,3 +1,5 @@
+# Carundy m172. Sharpen: stronger and cleaner, edges stay thin at every radius.
+
 # Carundy m171. Sharpen is thin and crisp: no glow, no added contrast or colour pop.
 
 # Carundy m170. Sharpen rebuilt on the graphics chip: loud high detail, sharp preview while sliding, small photos enlarged cleanly (up to 2x) before sharpening.

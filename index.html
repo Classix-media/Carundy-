@@ -979,13 +979,16 @@ for(int i=-4;i<=4;i++){float x=float(i)*st,g=exp(-x*x/(2.*sg*sg));s+=texture(a,u
 det:`uniform sampler2D a,b,c;uniform vec2 sz;float u(sampler2D t,vec2 v){vec2 q=texture(t,v).rg;return q.r/max(q.g,.004);}
 void main(){vec2 v=gl_FragCoord.xy/sz;float L=u(a,v),f=u(b,v),m=u(c,v);o=vec4(.5+(L-f)*2.,.5+(f-m)*2.,.5,1);}`,
 mix:`uniform sampler2D a,b;uniform vec2 sz;uniform float t;uniform int md;
-float core(float d){return d*smoothstep(.001,.011,abs(d));}
+float core(float d){return d*smoothstep(.001,.012,abs(d));}
 void main(){vec2 v=gl_FragCoord.xy/sz;v.y=1.-v.y;vec4 c=texture(a,v);vec3 d=texture(b,v).rgb-vec3(128./255.),k=c.rgb/max(c.a,.004);
-float L=dot(k,vec3(.3,.59,.11)),x=core(d.x*.5)*6.8+core(d.y*.5)*1.3;
+float L=dot(k,vec3(.3,.59,.11)),x=core(dot(vec4(texture(b,v+.5/sz).r,texture(b,v-.5/sz).r,texture(b,v+vec2(.5,-.5)/sz).r,texture(b,v+vec2(-.5,.5)/sz).r)-128./255.,vec4(.25))*.5)*16.;
 x*=t*(md==1||md==2?1.2:md==4?.8:1.);
-x=.3*tanh(x/.3);
+x=.42*tanh(x/.42);
 x*=x>0.?1.-.5*smoothstep(.82,1.,L):.4+.6*smoothstep(.02,.18,L);
 if((md==1&&x<0.)||(md==2&&x>0.))x=0.;
+/* stay close to the neighbouring pixels: no white outlines or broken, jagged pixels */
+vec2 px=1./sz;float lo=L,hi=L;for(int j=-1;j<2;j++)for(int i=-1;i<2;i++){vec4 n=texture(a,v+vec2(i,j)*px*1.5);float y=dot(n.rgb/max(n.a,.004),vec3(.3,.59,.11));lo=min(lo,y);hi=max(hi,y);}
+x=clamp(x,lo-L-.24,hi-L+.24);
 /* thin edges only: colour, tone and contrast stay as the photo */
 vec3 r=clamp(k+x,0.,1.);
 if(md==6)r=mix(r,mix(2.*r*r,1.-2.*(1.-r)*(1.-r),step(.5,r)),t*.35);
@@ -1012,7 +1015,7 @@ function hdzBuild(G,b,rad,id){const gl=G.gl;hdzFree(G);const M=Math.max(b.width,
  const z=W/b.width,L=hdzTex(G,W,H),tmp=hdzTex(G,W,H),f=hdzTex(G,W,H),m=hdzTex(G,W,H),D=hdzTex(G,W,H);
  hdzRun(G,'lum',L,W,H,[T]);
  const bl=(from,via,to,w,hh,sg)=>{hdzRun(G,'blur',via,w,hh,[from],{dir:[1/w,0],sg});hdzRun(G,'blur',to,w,hh,[via],{dir:[0,1/hh],sg})};
- bl(L,tmp,f,W,H,z*(.4+.15*rad));bl(L,tmp,m,W,H,z*(.9+.35*rad));
+ bl(L,tmp,f,W,H,z*(.52+.04*rad));bl(L,tmp,m,W,H,z*(.9+.35*rad));
  hdzRun(G,'det',D,W,H,[L,f,m]);for(const x of[L,tmp,f,m])gl.deleteTexture(x.t);
  G.own={id,T,D,W,H}}
 function hdzApply(l,b){const G=hdzGL();if(!G)return null;const a=l.ad,rad=a.sr??2,md={n:0,l:1,d:2,h:3,s:4,c:5,o:6}[a.sm||'n']||0;
