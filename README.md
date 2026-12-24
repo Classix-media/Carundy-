@@ -1,3 +1,11 @@
+# Carundy m210. Gold and silver use the frosted pattern from the reference sheets.
+
+# Carundy m209. Frosted foil gold and silver; droplets preview restored.
+
+Rule for future work: heavy effects must size themselves with c.getTransform().a*DRGK so the SLOWD lag-sensing preview covers them (lighter only while touching, full on release, export untouched).
+
+# Carundy m208. Droplet brush works; finer frosted gold and silver; cleaner bevel; lighter droplets.
+
 # Carundy m207. Fixes the app sticking on the intro (m205 and m206).
 
 # Carundy m206. The 5-second intro now includes loading time; fonts open from the saved copy.
