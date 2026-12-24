@@ -1,3 +1,5 @@
+# Carundy m198. Cleaner stripe glass and edges, no rainbow on stripe or frosted glass, own Carundy folder, two share pills.
+
 # Carundy m197. Gold and silver keep their texture in smart objects, faster conversion; Share project chooser; simpler project menu.
 
 # Carundy m196. Much lighter, faster preview while handling a lagging effect.
