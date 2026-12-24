@@ -1,3 +1,5 @@
+# Carundy m183. Easier text selection; tick on editing panels; canvas recording shows everything on a checker background; no raw photo flash on open; glass keeps curves and outlines; inner shadow stays inside the outline; smoother torn paper; single-corner perspective; skin pinch zoom; Carundy folder, GRB or ZIP projects; portrait only.
+
 # Carundy m173. Sharpen amount now goes up to 130.
 
 # Carundy m172. Sharpen: stronger and cleaner, edges stay thin at every radius.
