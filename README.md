@@ -1,3 +1,5 @@
+# Carundy m211. Original gold/silver gradients; Ultra export up to 3x; crisper frosted detail.
+
 # Carundy m210. Gold and silver use the frosted pattern from the reference sheets.
 
 # Carundy m209. Frosted foil gold and silver; droplets preview restored.
