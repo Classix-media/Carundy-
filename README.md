@@ -1,3 +1,5 @@
+# Carundy m188. Gold and silver back to the m186 look with a clearer foil texture; smart object button works with one layer.
+
 # Carundy m187. Any single layer can become a smart object; sharper, more textured gold and silver; cleaner reflective 3D edges.
 
 # Carundy m186. Gold and silver stay sharp while editing and in smart objects; 3D edges take the face colours; move edges on their own.
