@@ -1,3 +1,5 @@
+# Carundy m206. The 5-second intro now includes loading time; fonts open from the saved copy.
+
 # Carundy m204. Natural droplets, sharp fish eye, roomier tablet rail, 3D edges move without splitting and rotate further.
 
 # Carundy m203. Tablet layout on phones is back to the original look, locked to fit every phone shape.
