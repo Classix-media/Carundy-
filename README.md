@@ -1,3 +1,5 @@
+# Carundy m185. Text bar back to its original buttons; smaller desktop-style selection handles.
+
 # Carundy m184. Easier text selection; tick on editing panels; canvas recording shows everything on a checker background; no raw photo flash on open; glass keeps curves and outlines; inner shadow stays inside the outline; smoother torn paper; single-corner perspective; skin pinch zoom; Carundy folder, GRB or ZIP projects; portrait only; letter buttons; old lasso and magic selections stay cleared after the tick.
 
 # Carundy m173. Sharpen amount now goes up to 130.
