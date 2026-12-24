@@ -1,3 +1,5 @@
+# Carundy m207. Fixes the app sticking on the intro (m205 and m206).
+
 # Carundy m206. The 5-second intro now includes loading time; fonts open from the saved copy.
 
 # Carundy m204. Natural droplets, sharp fish eye, roomier tablet rail, 3D edges move without splitting and rotate further.
