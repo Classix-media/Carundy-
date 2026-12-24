@@ -1,3 +1,5 @@
+# Carundy m203. Tablet layout on phones is back to the original look, locked to fit every phone shape.
+
 # Carundy m202. Layout lock for phones and tablets; tool names stay on one line.
 
 # Carundy m200. Sharpen and Smooth blend now act on grain, halftone and fabric textures.

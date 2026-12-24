@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no,interactive-widget=overlays-content">
 <script>/* every phone draws the same 360-wide layout, scaled to its own screen */
 (function(){var m=document.querySelector('meta[name=viewport]'),base=m.content;
-/* layout lock: phones 360 wide; portrait tablets, and phones set to Tablet layout, 480 wide */
+/* layout lock: phones 360 wide (short phones in Tablet layout get a bit more so it all fits); portrait tablets 480 */
 function fit(){var a=screen.width,b=screen.height,s=Math.min(a,b),t,w=0;try{t=localStorage.g_lay==='t'}catch(e){}
-if(s){if(matchMedia('(orientation:landscape)').matches)w=s<600?Math.round(360*Math.max(a,b)/s):0;else w=s<600?(t?480:360):(t?0:480)}
+if(s){if(matchMedia('(orientation:landscape)').matches)w=s<600?Math.round(360*Math.max(a,b)/s):0;else w=s<600?(t?Math.max(360,Math.round(780*s/Math.max(a,b))):360):(t?0:480)}
 var c=w?base.replace('width=device-width,initial-scale=1','width='+w):base;if(m.content!==c)m.content=c}
 window.vfit=fit;fit();addEventListener('orientationchange',function(){setTimeout(fit,150)})})()</script>
 <style>/* phone font-size settings must not resize the app */
@@ -299,8 +299,6 @@ html.photo-ed #tabs button:is([data-k=layers],[data-k=pen],[data-k=pos],[data-k=
 .d #sp{background:#fff}
 #sp svg{width:min(44%,240px);height:auto}#sp .w{font:700 120px "Nimbus Bold","Helvetica Neue",Arial,sans-serif;fill:#000}#sp .w tspan{fill:#3D8989}#sp .t{font:400 46px Poppins,sans-serif;fill:#000}
 .sk .srow{scrollbar-width:none;min-height:52px}.sk .srow::-webkit-scrollbar{display:none}.sk .srow .cr{flex:none;flex-wrap:nowrap;min-height:0;margin:0;gap:6px}.sk .srow .sw{flex:none;height:34px;min-height:0}
-/* labels stay on one line on every screen */
-.bt,.bt span,.fxt,.fxt span,#tabs button{white-space:nowrap}[data-lay=t] .fxg{grid-template-columns:repeat(3,1fr)}
 </style>
 </head>
 <body>
