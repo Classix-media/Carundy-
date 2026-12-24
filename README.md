@@ -1,3 +1,5 @@
+# Carundy m197. Gold and silver keep their texture in smart objects, faster conversion; Share project chooser; simpler project menu.
+
 # Carundy m196. Much lighter, faster preview while handling a lagging effect.
 
 # Carundy m195. Light preview only for the particular layer and effects that lagged.
