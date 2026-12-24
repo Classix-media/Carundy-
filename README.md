@@ -1,3 +1,5 @@
+# Carundy m202. Layout lock for phones and tablets; tool names stay on one line.
+
 # Carundy m200. Sharpen and Smooth blend now act on grain, halftone and fabric textures.
 
 # Carundy m199. Stripe glass side edges are now real glass thickness, not an outline.

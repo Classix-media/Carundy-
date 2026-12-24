@@ -4,7 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no,interactive-widget=overlays-content">
 <script>/* every phone draws the same 360-wide layout, scaled to its own screen */
-(function(){var m=document.querySelector('meta[name=viewport]'),base=m.content;function fit(){var a=screen.width,b=screen.height,s=Math.min(a,b);if(!s||s>=600){m.content=base;return}var w=matchMedia('(orientation:landscape)').matches?Math.round(360*Math.max(a,b)/s):360;m.content=base.replace('width=device-width,initial-scale=1','width='+w)}fit();addEventListener('orientationchange',function(){setTimeout(fit,150)})})()</script>
+(function(){var m=document.querySelector('meta[name=viewport]'),base=m.content;
+/* layout lock: phones 360 wide; portrait tablets, and phones set to Tablet layout, 480 wide */
+function fit(){var a=screen.width,b=screen.height,s=Math.min(a,b),t,w=0;try{t=localStorage.g_lay==='t'}catch(e){}
+if(s){if(matchMedia('(orientation:landscape)').matches)w=s<600?Math.round(360*Math.max(a,b)/s):0;else w=s<600?(t?480:360):(t?0:480)}
+var c=w?base.replace('width=device-width,initial-scale=1','width='+w):base;if(m.content!==c)m.content=c}
+window.vfit=fit;fit();addEventListener('orientationchange',function(){setTimeout(fit,150)})})()</script>
 <style>/* phone font-size settings must not resize the app */
 html,body{-webkit-text-size-adjust:none;text-size-adjust:none}</style>
 <meta name="theme-color" content="#3D8989">
@@ -294,6 +299,8 @@ html.photo-ed #tabs button:is([data-k=layers],[data-k=pen],[data-k=pos],[data-k=
 .d #sp{background:#fff}
 #sp svg{width:min(44%,240px);height:auto}#sp .w{font:700 120px "Nimbus Bold","Helvetica Neue",Arial,sans-serif;fill:#000}#sp .w tspan{fill:#3D8989}#sp .t{font:400 46px Poppins,sans-serif;fill:#000}
 .sk .srow{scrollbar-width:none;min-height:52px}.sk .srow::-webkit-scrollbar{display:none}.sk .srow .cr{flex:none;flex-wrap:nowrap;min-height:0;margin:0;gap:6px}.sk .srow .sw{flex:none;height:34px;min-height:0}
+/* labels stay on one line on every screen */
+.bt,.bt span,.fxt,.fxt span,#tabs button{white-space:nowrap}[data-lay=t] .fxg{grid-template-columns:repeat(3,1fr)}
 </style>
 </head>
 <body>
@@ -1470,7 +1477,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a=home],[d
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b){if(cur&&!P&&!e.target.closest('#sh')){cur=null;sheet()}return}let[a,x,y,z2,d2,mn,mx]=b.dataset.a.split(':'),l=P&&cur_();if(['pm','eye','ldel','lk','rmk','gcol','geye','glk','gun','front','back','dupL','fdel'].includes(a)&&b.closest('.ly,.pr'))e.stopPropagation();
 switch(a){
 case'theme':localStorage.g_th=isD()?'l':'d';th();break;
-case'settings':cur='settings';sheet('settings',1);break;case'lay':localStorage.g_lay=x;lay();if(P){rs()}sheet('settings',1);break;case'hlp':localStorage.g_hlp=x;lay();sheet('settings',1);break;
+case'settings':cur='settings';sheet('settings',1);break;case'lay':localStorage.g_lay=x;vfit();setTimeout(()=>{lay();if(P){rs();fit()}sheet('settings',1)},200);break;case'hlp':localStorage.g_hlp=x;lay();sheet('settings',1);break;
 case'help':{const h=b.closest('.shh,#lph');const t=h&&(h.nextElementSibling.classList.contains('hp')?h.nextElementSibling:h.nextElementSibling.querySelector('.hp'));if(t)t.hidden=!t.hidden;break}
 case'soonh':toast(x+' is coming in a later update');break;
 case'pedit':{const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=async()=>{const f=inp.files[0];if(!f)return;let bm;try{bm=await createImageBitmap(f)}catch(e){return toast('Could not open that photo')}const sc=Math.min(1,4096/Math.max(bm.width,bm.height)),W=Math.round(bm.width*sc),H=Math.round(bm.height*sc),id=uid(),src='ph'+uid();BM[src]=bm;const l={id:uid(),t:'img',src,nm:'Photo',x:W/2,y:H/2,w:W,h:H,s:1,r:0,o:1,v:1};await start({id,name:'Photo edit',W,H,n:1,bg:'#ffffff',pe:1,layers:[l]});sel=l.id;ui();render()};inp.click();break}
