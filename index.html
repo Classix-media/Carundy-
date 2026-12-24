@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no,interactive-widget=overlays-content">
+<script>/* every phone draws the same 360-wide layout, scaled to its own screen */
+(function(){var m=document.querySelector('meta[name=viewport]'),base=m.content;function fit(){var a=screen.width,b=screen.height,s=Math.min(a,b);if(!s||s>=600){m.content=base;return}var w=matchMedia('(orientation:landscape)').matches?Math.round(360*Math.max(a,b)/s):360;m.content=base.replace('width=device-width,initial-scale=1','width='+w)}fit();addEventListener('orientationchange',function(){setTimeout(fit,150)})})()</script>
+<style>/* phone font-size settings must not resize the app */
+html,body{-webkit-text-size-adjust:none;text-size-adjust:none}</style>
 <meta name="theme-color" content="#3D8989">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png?v=179">
