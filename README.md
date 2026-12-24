@@ -1,3 +1,5 @@
+# Carundy m199. Stripe glass side edges are now real glass thickness, not an outline.
+
 # Carundy m198. Cleaner stripe glass and edges, no rainbow on stripe or frosted glass, own Carundy folder, two share pills.
 
 # Carundy m197. Gold and silver keep their texture in smart objects, faster conversion; Share project chooser; simpler project menu.

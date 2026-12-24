@@ -850,8 +850,11 @@ const m=cnv(W,H),mx=at(m,q);dbody(mx,ring?{...base,sw:0}:base);
 const g=k==='st'?flute(b,W,H,z,s):k==='lq'?liquid(b,m,W,H,z,s):liquid(frost(b,W,H,z,s.gn??20,s.tz??100),m,W,H,z,{dp:18,bd:12,hl:45,ln:0,ks:0,rb:0},1),x=g.getContext('2d');
 x.globalCompositeOperation=k==='fr'?'overlay':'source-over';x.fillStyle=rgba(s.c,s.t/100);x.fillRect(0,0,W,H);
 x.globalCompositeOperation='destination-in';x.drawImage(m,0,0);
-if(k==='st'){const an=s.a*Math.PI/180,e=Math.max(1,1.6*z),hl=(s.hl??50)/100,line=(d0,d1,col)=>{const n=cnv(W,H),y=n.getContext('2d');y.drawImage(m,0,0);y.globalCompositeOperation='source-in';y.fillStyle=col;y.fillRect(0,0,W,H);y.globalCompositeOperation='destination-out';y.drawImage(m,d0*Math.cos(an),d0*Math.sin(an));y.globalCompositeOperation='destination-in';if(d1)y.drawImage(m,d1*Math.cos(an),d1*Math.sin(an));x.globalCompositeOperation='source-over';x.drawImage(n,0,0)};
-for(const q_ of[1,-1]){line(q_*e,0,`rgba(255,255,255,${.3+.55*hl})`);line(q_*e*2.6,q_*e,`rgba(0,0,0,${.1+.14*hl})`)}}
+if(k==='st'){const an=s.a*Math.PI/180,ux=Math.cos(an),uy=Math.sin(an),e=Math.max(4,15*z),hl=(s.hl??50)/100,base=cnv(W,H);base.getContext('2d').drawImage(x.canvas,0,0);
+const band=(q,from,to,off,op,al)=>{const n=cnv(W,H),y=n.getContext('2d'),dr=(img,d)=>y.drawImage(img,d*ux,d*uy);dr(base,-q*off);
+y.globalCompositeOperation='destination-in';dr(m,0);if(from)dr(m,q*from);y.globalCompositeOperation='destination-out';dr(m,q*to);x.globalCompositeOperation=op;x.globalAlpha=al;x.drawImage(n,0,0)};
+for(const q of[1,-1]){band(q,0,e,e*2.4,'source-over',1);band(q,e*.55,e,e*.8,'multiply',.4);band(q,e,e*1.6,0,'multiply',.16);band(q,0,e*.6,e*1.4,'screen',.18+.3*hl);band(q,0,e*.2,e*1.4,'screen',.12+.3*hl)}
+x.globalAlpha=1;x.globalCompositeOperation='source-over'}
 const fq=Math.min(1,4096/Math.max(bw,bh)),F=cnv(Math.max(1,Math.round(bw*fq)),Math.max(1,Math.round(bh*fq))),f=F.getContext('2d');f.imageSmoothingQuality='high';f.globalAlpha=s.o/100;f.drawImage(g,0,0,F.width,F.height);f.globalAlpha=1;
 if(ring){const O=cnv(F.width,F.height),ox=at(O,fq);if(l.t==='shape')dbody(ox,{...base,fa:0});else{dbody(ox,base);dbody(ox,{...base,sw:0},'destination-out')}f.drawImage(O,0,0)}
 c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=l.o;c.globalCompositeOperation=l.bm||'source-over';c.drawImage(F,X,Y,bw,bh);c.restore()}
