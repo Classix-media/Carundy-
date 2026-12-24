@@ -1,3 +1,5 @@
+# Carundy m200. Sharpen and Smooth blend now act on grain, halftone and fabric textures.
+
 # Carundy m199. Stripe glass side edges are now real glass thickness, not an outline.
 
 # Carundy m198. Cleaner stripe glass and edges, no rainbow on stripe or frosted glass, own Carundy folder, two share pills.

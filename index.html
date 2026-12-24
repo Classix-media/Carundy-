@@ -682,7 +682,7 @@ function nzField(W,H,seed,sig){const N=W*H,A=new Float32Array(N);let e=(seed*265
 for(let i=0;i<N;i++)A[i]=(rnd()+rnd()+rnd()-1.5)*2;
 if(sig>.5){const r=Math.max(1,Math.round(sig*.9));boxBlurF(A,W,H,r);boxBlurF(A,W,H,r)}
 let m=0,q=0,n=0;for(let i=0;i<N;i+=5){m+=A[i];q+=A[i]*A[i];n++}m/=n;const sd=Math.sqrt(Math.max(1e-9,q/n-m*m));for(let i=0;i<N;i++)A[i]=(A[i]-m)/sd;return A}
-function grain(c,l,s,k0){const[ex,ey]=aabb(l),p=(l.sw||0)*l.s+2,w=2*(ex+p),h=2*(ey+p),k=qk(k0,Math.max(w,h),c.canvas===cv?1200:2800),{o:_o,...sp}=s,
+function grain(c,l,s,k0){const[ex,ey]=aabb(l),p=(l.sw||0)*l.s+2,w=2*(ex+p),h=2*(ey+p),k=qk(k0,Math.max(w,h),c.canvas===cv?1200:2800),{o:_o,...s0}=s,A0=l.ad||{},XS=(A0.sp||0)/100,XB=A0.sf>0?(A0.sb||0)/100:0,sp={...s0,xs:XS,xr:XS?A0.sr??2:0},
 t=lazyFx(c,l,sp,'g2',k,k=>{const W=Math.max(1,Math.ceil(w*k)),H=Math.max(1,Math.ceil(h*k)),m=cnv(W,H),x=m.getContext('2d',{willReadFrequently:true});x.scale(k,k);x.translate(w/2,h/2);dbody(x,{...l,x:0,y:0,o:1,bm:'source-over',fx:null});
 const S=x.getImageData(0,0,W,H).data,im=x.createImageData(W,H),D=im.data,ty=s.ty|0,am=(s.am??45)/100,rg=ty===0?0:(s.rg??40)/100,cl=ty===0?0:(s.cl??0)/100;
 if(ty===0){const Wd=512,Hd=512,sig=.3+(s.sz??30)/100*.45,F=nzField(Wd,Hd,7,sig),rm=rg*.6,C=rm>.02?nzField(Wd,Hd,13,sig*3.2+1):null,nrm=1/Math.sqrt((1-rm)*(1-rm)+rm*rm),CR=cl>.02?[nzField(Wd,Hd,21,sig),nzField(Wd,Hd,34,sig),nzField(Wd,Hd,55,sig)]:null,A_=am*.36,
@@ -705,8 +705,10 @@ if(ty===0){const Wd=512,Hd=512,sig=.3+(s.sz??30)/100*.45,F=nzField(Wd,Hd,7,sig),
   const dk=sv<.55?(.55-sv)/.55:0,lt=sv>.6?(sv-.6)/.4:0;
   if(lt*.55>dk*.95*0+0&&lt>0){D[i]=D[i+1]=D[i+2]=255;D[i+3]=a*cl01(lt*am*.7)}else{D[i]=D[i+1]=D[i+2]=0;D[i+3]=a*cl01(dk*am*1.15)}}
 }
+if(XS){const r=Math.max(1,Math.round((A0.sr??2)*k/2)),A=new Float32Array(W*H),B=new Float32Array(W*H);
+ for(const ch of ty===1?[0,1,2]:[3]){for(let q=0;q<W*H;q++)B[q]=A[q]=D[q*4+ch];boxBlurF(B,W,H,r);for(let q=0;q<W*H;q++)if(S[q*4+3])D[q*4+ch]=(A[q]+XS*1.5*(A[q]-B[q]))*(ch===3?1+XS*.5:1)}}
 x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);x.putImageData(im,0,0);return m});
-c.save();c.globalAlpha=l.o*s.o/100;c.globalCompositeOperation='source-over';c.drawImage(t,l.x-w/2,l.y-h/2,w,h);c.restore()}
+c.save();const al=l.o*s.o/100,put=(a,op)=>{c.globalAlpha=a;c.globalCompositeOperation=op;c.drawImage(t,l.x-w/2,l.y-h/2,w,h)};put(al*(1-.45*XB),'source-over');if(XB)put(al*.8*XB,(s.ty|0)===1?'soft-light':'overlay');c.restore()}
 function curlPass(S,W,H,bwk,bhk,s,an,sz,bk){
  const dx=Math.cos(an),dy=Math.sin(an),nx=-dy,ny=dx;
  const Dm=Math.abs(dx)*bwk/2+Math.abs(dy)*bhk/2;
