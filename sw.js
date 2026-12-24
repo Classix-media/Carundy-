@@ -1,4 +1,4 @@
-const C='carundy-m188',F=['./','index.html','fonts.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-1024.png','apple-touch-icon.png','icon-maskable-192.png','icon-maskable-512.png'];
+const C='carundy-m196',F=['./','index.html','fonts.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-1024.png','apple-touch-icon.png','icon-maskable-192.png','icon-maskable-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>Promise.allSettled(F.map(f=>c.add(new Request(f,{cache:'reload'}))))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('carundy')&&n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 /* Newest copy when online; saved copy when offline or the network is slow */

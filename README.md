@@ -1,3 +1,17 @@
+# Carundy m196. Much lighter, faster preview while handling a lagging effect.
+
+# Carundy m195. Light preview only for the particular layer and effects that lagged.
+
+# Carundy m194. Light preview only for heavy effects that lag while handled; full quality starts as soon as you let go.
+
+# Carundy m193. On slow devices a light preview shows while you touch sliders, effects or layers, then sharpens.
+
+# Carundy m191. The lighter sliding preview is used only when drawing is slow on this device.
+
+# Carundy m190. Smart objects keep full quality; lighter preview only while sliding.
+
+# Carundy m189. Frosted foil gold and silver; Texture 0% is fully smooth; new Texture size and Blur options; smart objects from effects are much faster.
+
 # Carundy m188. Gold and silver back to the m186 look with a clearer foil texture; smart object button works with one layer.
 
 # Carundy m187. Any single layer can become a smart object; sharper, more textured gold and silver; cleaner reflective 3D edges.
