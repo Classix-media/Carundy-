@@ -1,3 +1,5 @@
+# Carundy m187. Any single layer can become a smart object; sharper, more textured gold and silver; cleaner reflective 3D edges.
+
 # Carundy m186. Gold and silver stay sharp while editing and in smart objects; 3D edges take the face colours; move edges on their own.
 
 # Carundy m185. Text bar back to its original buttons; smaller desktop-style selection handles.
