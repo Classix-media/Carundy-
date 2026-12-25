@@ -1,3 +1,5 @@
+# Carundy m213. Droplets without outlines; soft broken trickles; denser fine drops.
+
 # Carundy m212. New droplets (Pattern: drops to leaks), embossed frosted gold/silver, pinch zoom on brushes.
 
 # Carundy m211. Original gold/silver gradients; Ultra export up to 3x; crisper frosted detail.
