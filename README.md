@@ -1,3 +1,7 @@
+# Carundy m217. 7 MB portrait background remover with sharper edges; much smaller JPG exports by default.
+
+# Carundy m216. On-device AI background remover with erase/restore and Condensed mode; keyboard and droplet brush fixes.
+
 # Carundy m215. Rotate X, Y, Z now turns face and 3D edges together.
 
 # Carundy m214. Smooth droplet brush with ring; stronger droplets; font search A-Z; keyboard fix; 3D edges fix.
