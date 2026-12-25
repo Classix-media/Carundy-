@@ -1,3 +1,7 @@
+# Carundy m215. Rotate X, Y, Z now turns face and 3D edges together.
+
+# Carundy m214. Smooth droplet brush with ring; stronger droplets; font search A-Z; keyboard fix; 3D edges fix.
+
 # Carundy m213. Droplets without outlines; soft broken trickles; denser fine drops.
 
 # Carundy m212. New droplets (Pattern: drops to leaks), embossed frosted gold/silver, pinch zoom on brushes.
