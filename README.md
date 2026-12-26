@@ -1,3 +1,5 @@
+# Carundy m260. Remove BG is strict on perfectly flat backdrops: pale subjects (cream petals) stay, soft floor shadow goes.
+
 # Carundy m245. Smart brush follows the AI outline on busy photos too; no colour guessing.
 
 # Carundy m244. Smart Erase and Restore follow the exact Remove BG outline on plain and glow backdrops.
