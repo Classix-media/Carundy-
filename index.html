@@ -1234,6 +1234,9 @@ function bgSecond(T,D,W,H){const N=W*H,O=T.o.getContext('2d',{willReadFrequently
  const R=Math.max(6,Math.round(Math.max(W,H)/90)),open=new Float32Array(N),dark=new Float32Array(N);for(let n=0;n<N;n++){open[n]=D[n*4+3]<128?1:0;dark[n]=C[0][n]*.3+C[1][n]*.59+C[2][n]*.11<50?1:0}boxBlurF(open,W,H,R);boxBlurF(dark,W,H,R);
  for(let n=0,i=0;n<N;n++,i+=4){if(!D[i+3]||dark[n]<.12)continue;if(dark[n]>.2&&far(n)<34){D[i+3]=0;continue}if(open[n]<.02)continue;const c=bgYC(D[i],D[i+1],D[i+2]),k=Math.min(1,(c[1]*y_[1]+c[2]*y_[2])/L);if(k<.06||c[0]>125)continue;
   const Y=c[0]*(1-k*.25),cb=c[1]-k*y_[1],cr=c[2]-k*y_[2];D[i]=Y+1.402*cr;D[i+1]=Y-.344*cb-.714*cr;D[i+2]=Y+1.772*cb;if(k>.3&&open[n]>.3)D[i+3]*=1-(k-.3)}}
+/* last polish: take the green cast off very dark hair edges beside the cut */
+function bgPolish(D,W,H){const N=W*H,open=new Float32Array(N);for(let n=0;n<N;n++)open[n]=D[n*4+3]<128?1:0;boxBlurF(open,W,H,Math.max(3,Math.round(Math.max(W,H)/150)));
+ for(let n=0,i=0;n<N;n++,i+=4){if(!D[i+3]||open[n]<.04)continue;const R=D[i],G=D[i+1],B=D[i+2];if(R*.3+G*.59+B*.11<80&&G>R*.95&&G>=B){D[i+1]=R*.9+1;D[i+2]=Math.min(B,R*.92+2)}}}
 function bgColour(T,D,W,H,hu){const P=new Uint8ClampedArray(D);bgKey(D,W,H,hu);let gone=0,all=0;for(let y=H*.6|0;y<H;y+=3)for(let x=W*.25|0;x<W*.75;x+=3){if(P[(y*W+x)*4+3]<128)continue;all++;if(D[(y*W+x)*4+3]<128)gone++}
  /* colour removal is eating the subject: same-colour clothes, so go by outline instead */
  /* only on a flat studio backdrop; patterns and gradients keep the usual method */
@@ -1258,7 +1261,7 @@ function bgOutline(T,D,W,H){const N=W*H,O=T.o.getContext('2d',{willReadFrequentl
 async function bgProcess(m){const T=ST;if(!T||BGBUSY)return;BGBUSY=true;T.tool=m;bgShow(true);bgSay('Preparing your photo',true);
  try{await new Promise(r=>setTimeout(r,60));const W=T.o.width,H=T.o.height,S=T.o.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H),D=S.data;
   if(m==='c'){bgSay('Lifting the fine particles',true);await new Promise(r=>setTimeout(r,900));await bgCondensed(D,W,H)}else if(!bgPlain(D,W,H)){const A=bgMain(await bgAI(new Uint8ClampedArray(D),W,H),W,H);bgSay('Polishing the edges',true);await new Promise(r=>setTimeout(r,60));const O=new Uint8ClampedArray(D);bgRefine(D,A,W,H);bgClean(D,W,H);bgTight(D,O,A,W,H)}
-  if(ST===T){const hu=bgHue(T);if(hu)bgColour(T,D,W,H,hu);bgSecond(T,D,W,H);bgMark();const x=T.out.getContext('2d');x.putImageData(S,0,0);T.auto=cnv(T.out.width,T.out.height);T.auto.getContext('2d').drawImage(T.out,0,0);if(m==='a'&&!T.map)T.map=bgMapAI(D,W,H);T.core=bgSmall(T.out);T.tool='';bgShow();bgSay('')}}
+  if(ST===T){const hu=bgHue(T);if(hu)bgColour(T,D,W,H,hu);bgSecond(T,D,W,H);bgPolish(D,W,H);bgMark();const x=T.out.getContext('2d');x.putImageData(S,0,0);T.auto=cnv(T.out.width,T.out.height);T.auto.getContext('2d').drawImage(T.out,0,0);if(m==='a'&&!T.map)T.map=bgMapAI(D,W,H);T.core=bgSmall(T.out);T.tool='';bgShow();bgSay('')}}
  catch(e){if(ST===T){T.tool='';bgShow();bgSay(e.message||'Could not remove the background')}}finally{BGBUSY=false}}
 async function bgUse(){const T=ST;if(!T||!T.done)return;const out=cnv(T.o.width,T.o.height);out.getContext('2d').drawImage(T.out,0,0);bgClose();let l=T.l;
  if(!l){const bm=await createImageBitmap(T.o),id=uid(),src='ph'+uid(),W=bm.width,H=bm.height;BM[src]=bm;l={id:uid(),t:'img',src,nm:'Photo',x:W/2,y:H/2,w:W,h:H,s:1,r:0,o:1,v:1};await start({id,name:'Photo edit',W,H,n:1,bg:'',pe:1,layers:[l]});sel=l.id;ui();render();l=cur_()}

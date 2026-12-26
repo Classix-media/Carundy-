@@ -1,3 +1,5 @@
+# Carundy m272. Removes the green cast on dark hair edges after Remove BG.
+
 # Carundy m271. Removed the "Done. Choose Erase or Restore" message in Remove BG.
 
 # Carundy m270. A second smooth backdrop colour is removed up to the outline, keeping textured clothes of the same colour.
