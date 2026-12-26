@@ -1,3 +1,7 @@
+# Carundy m245. Smart brush follows the AI outline on busy photos too; no colour guessing.
+
+# Carundy m244. Smart Erase and Restore follow the exact Remove BG outline on plain and glow backdrops.
+
 # Carundy m243. Remove BG peels the glow rim left around the subject on gradient backdrops.
 
 # Carundy m242. Busy photos: general IS-Net AI model (people and objects), keeps the main near subject.
