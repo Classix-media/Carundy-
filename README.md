@@ -1,3 +1,5 @@
+# Carundy m243. Remove BG peels the glow rim left around the subject on gradient backdrops.
+
 # Carundy m242. Busy photos: general IS-Net AI model (people and objects), keeps the main near subject.
 
 # Carundy m241. Remove BG handles gradient and glow backdrops and no longer punches holes in faces.
