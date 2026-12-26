@@ -1078,15 +1078,16 @@ function bgBack(D,W,H){const E=[];for(let x=0;x<W;x+=3)E.push(x*4);for(let y=0;y
 /* perfectly flat backdrop (artwork, product shot): strict match so pale subjects like cream petals survive */
 function bgFlat(D,W,H,B){let n=0,ok=0;const t=(x,y)=>{const i=(y*W+x)*4;n++;ok+=D[i+3]>200&&Math.max(Math.abs(D[i]-B[0]),Math.abs(D[i+1]-B[1]),Math.abs(D[i+2]-B[2]))<8};for(let x=0;x<W;x+=3){t(x,1);t(x,H-2)}for(let y=0;y<H;y+=3){t(1,y);t(W-2,y)}return ok>n*.9}
 function bgStrict(D,W,H,B){const N=W*H,d=new Uint8Array(N),seen=new Uint8Array(N),st=[],r=Math.max(1,Math.round(W/400));for(let q=0;q<N;q++)d[q]=Math.max(Math.abs(D[q*4]-B[0]),Math.abs(D[q*4+1]-B[1]),Math.abs(D[q*4+2]-B[2]));
+ const E=[];for(let x=0;x<W;x+=3)E.push(d[W+x]);for(let y=0;y<H;y+=3)E.push(d[y*W+1],d[y*W+W-2]);E.sort((a,b)=>a-b);const tol=Math.max(5,Math.min(10,E[(E.length*.9)|0]+4));
  const near=(q,f)=>{const x=q%W,y=(q/W)|0;for(let v=-r;v<=r;v++)for(let u=-r;u<=r;u++){const a=x+u,b=y+v;if(a>=0&&b>=0&&a<W&&b<H&&!f(b*W+a))return false}return true};
  /* the flood only travels where the whole neighbourhood is backdrop, so hairline gaps cannot leak into a petal */
- const open=new Uint8Array(N);for(let q=0;q<N;q++)open[q]=d[q]<10&&near(q,n=>d[n]<10);
+ const open=new Uint8Array(N);for(let q=0;q<N;q++)open[q]=d[q]<tol&&near(q,n=>d[n]<tol);
  const nb=(q,f)=>{const x=q%W;if(x)f(q-1);if(x<W-1)f(q+1);if(q>=W)f(q-W);if(q<N-W)f(q+W)},add=q=>{if(!seen[q]&&open[q]){seen[q]=1;st.push(q)}},run=()=>{while(st.length)nb(st.pop(),add)};
  for(let x=0;x<W;x++){add(x);add(N-W+x)}for(let y=0;y<H;y++){add(y*W);add(y*W+W-1)}run();
  /* backdrop holes closed in between leaves and stems */
  const done=new Uint8Array(N);for(let s0=0;s0<N;s0++){if(done[s0]||seen[s0]||!open[s0]||d[s0]>5)continue;const g=[s0];done[s0]=1;let sum=0;for(let i=0;i<g.length;i++){sum+=d[g[i]];nb(g[i],n=>{if(!done[n]&&!seen[n]&&open[n]){done[n]=1;g.push(n)}})}if(g.length>Math.max(20,N/8000)&&sum/g.length<4)for(const q of g)seen[q]=1}
  /* step back out to the true edge */
- let front=[];for(let q=0;q<N;q++)if(seen[q])front.push(q);for(let k=0;k<r*8+4&&front.length;k++){const next=[];for(const p of front)nb(p,n=>{if(!seen[n]&&d[n]<(k<=r?14:8)){seen[n]=1;next.push(n)}});front=next}
+ let front=[];for(let q=0;q<N;q++)if(seen[q])front.push(q);for(let k=0;k<r*8+4&&front.length;k++){const next=[];for(const p of front)nb(p,n=>{if(!seen[n]&&d[n]<(k<=r?tol+3:tol-2)){seen[n]=1;next.push(n)}});front=next}
  /* slivers between leaves: leftover patches whose average is the backdrop colour (cream petals average further off) */
  const got=new Uint8Array(N);for(let s0=0;s0<N;s0++){if(got[s0]||seen[s0]||d[s0]>=10)continue;const g=[s0];got[s0]=1;let sum=0;for(let i=0;i<g.length;i++){sum+=d[g[i]];nb(g[i],n=>{if(!got[n]&&!seen[n]&&d[n]<10){got[n]=1;g.push(n)}})}if(g.length>5&&sum/g.length<5)for(const q of g)seen[q]=1}
  /* pale green fringe where leaves blur into the backdrop: only right beside a leaf, never brighter petals */
@@ -1095,12 +1096,14 @@ function bgStrict(D,W,H,B){const N=W*H,d=new Uint8Array(N),seen=new Uint8Array(N
  let edge=[];for(let q=0;q<N;q++)if(seen[q])edge.push(q);for(let k=6;k--;){const next=[];for(const p of edge)nb(p,n=>{if(!seen[n]&&fringe(n)){seen[n]=1;next.push(n)}});edge=next}
  /* soft floor shadow: a greyer, darker backdrop, only in the lower part */
  const shade=q=>{if(q<N*.7)return false;const i=q*4,a=B[0]-D[i],b=B[1]-D[i+1],c=B[2]-D[i+2];return a>=-3&&b>=-6&&c>=-8&&a<75&&a>=b-4&&b>=c-6&&D[i]-D[i+2]<=B[0]-B[2]+4};
- for(let q=0;q<N;q++)if(seen[q])st.push(q);while(st.length)nb(st.pop(),n=>{if(!seen[n]&&shade(n)){seen[n]=1;st.push(n)}});
+ for(let q=0;q<N;q++)if(seen[q])st.push(q);st.length=0;const sh=new Uint8Array(N);for(let s0=(N*.7)|0;s0<N;s0++){if(sh[s0]||seen[s0]||!shade(s0))continue;const g=[s0];sh[s0]=1;let x0=W,x1=0,y0=H,y1=0,touch=0;for(let i=0;i<g.length;i++){const q=g[i],x=q%W,y=(q/W)|0;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);nb(q,n=>{if(seen[n])touch++;else if(!sh[n]&&shade(n)){sh[n]=1;g.push(n)}})}if(touch&&x1-x0>(y1-y0)*3&&y1-y0<H*.15)for(const q of g)seen[q]=1}
  /* edge blur of any strong-coloured object: a pixel that is mostly backdrop mixed with that object goes; pale objects are never judged this way */
  let rim=[];for(let q=0;q<N;q++)if(seen[q])rim.push(q);for(let k=Math.max(6,Math.round(W/100));k--&&rim.length;){const next=[];for(const p of rim)nb(p,q=>{if(seen[q]||d[q]>=110)return;const x=q%W,y=(q/W)|0;let f=q;for(let v=-7;v<=7;v++)for(let u=-7;u<=7;u++){const a=x+u,b=y+v;if(a>=0&&b>=0&&a<W&&b<H&&d[b*W+a]>d[f])f=b*W+a}if(d[f]<130)return;let dot=0,len=0;for(let j=0;j<3;j++){const g=D[f*4+j]-B[j];dot+=(D[q*4+j]-B[j])*g;len+=g*g}const t=dot/len;if(t>.45)return;for(let j=0;j<3;j++)if(Math.abs(D[q*4+j]-B[j]-t*(D[f*4+j]-B[j]))>24)return;seen[q]=1;next.push(q)});rim=next}
  /* smudged backdrop in V-shaped gaps: no brighter or pinker than the backdrop, and boxed against a strong-coloured object */
  const strong=q=>{const x=q%W,y=(q/W)|0;for(let v=-10;v<=10;v+=2)for(let u=-10;u<=10;u+=2){const a=x+u,b=y+v;if(a>=0&&b>=0&&a<W&&b<H&&d[b*W+a]>130)return true}return false},smudge=q=>{const i=q*4;return d[q]<48&&D[i+1]<=B[1]+6&&D[i]-D[i+1]<=B[0]-B[1]+3&&strong(q)};
  let gap=[];for(let q=0;q<N;q++)if(seen[q])gap.push(q);for(let k=24;k--&&gap.length;){const next=[];for(const p of gap)nb(p,n=>{if(!seen[n]&&smudge(n)){seen[n]=1;next.push(n)}});gap=next}
+ /* tiny backdrop holes locked inside hair, chains or lattice: pure backdrop in the middle, strong-coloured object all round */
+ const hole=new Uint8Array(N);for(let s0=0;s0<N;s0++){if(hole[s0]||seen[s0]||d[s0]>=100)continue;const g=[s0];hole[s0]=1;let pure=0,hard=0,soft=0;for(let i=0;i<g.length;i++){const q=g[i];if(d[q]<12)pure++;nb(q,n=>{if(seen[n])return;if(d[n]>=100)hard++;else if(!hole[n]){hole[n]=1;g.push(n)}})}if(pure>g.length*.15&&g.length<N/150&&hard>g.length*.08)for(const q of g)seen[q]=1}
  for(let q=0;q<N;q++){if(seen[q]){D[q*4+3]=0;continue}let e=false;nb(q,n=>{if(seen[n])e=true});if(e)D[q*4+3]*=Math.max(.35,Math.min(1,(d[q]-6)/30))}BGGRAD=false;bgClean(D,W,H);return true}
 function bgPlain(D,W,H){const B=bgBack(D,W,H);if(!B)return false;if(bgFlat(D,W,H,B))return bgStrict(D,W,H,B);const diff=q=>Math.max(Math.abs(D[q*4]-B[0]),Math.abs(D[q*4+1]-B[1]),Math.abs(D[q*4+2]-B[2]));
  const seen=new Uint8Array(W*H),st=[],flat_=q=>{const x=q%W,a=(x>2?q-3:q)*4,b=(x<W-3?q+3:q)*4,c=(q>=W*3?q-W*3:q)*4,d=(q<W*(H-3)?q+W*3:q)*4;for(let j=0;j<3;j++)if(Math.abs(D[a+j]-D[b+j])>14||Math.abs(D[c+j]-D[d+j])>14)return false;return true},push=(q,p)=>{if(!seen[q]&&(diff(q)<34||(p!==undefined&&Math.max(Math.abs(D[q*4]-D[p*4]),Math.abs(D[q*4+1]-D[p*4+1]),Math.abs(D[q*4+2]-D[p*4+2]))<5&&flat_(q)))){seen[q]=1;st.push(q)}};for(let x=0;x<W;x++){push(x);if(diff((H-1)*W+x)<16)push((H-1)*W+x)}for(let y=0;y<H;y++){push(y*W);push(y*W+W-1)}
@@ -1218,7 +1221,7 @@ function bgDab(T,x,y,r,res){const o=T.o,W=o.width,H=o.height;T.od=T.od||o.getCon
  for(let j=0,q=0;j<n;j++)for(let i=0;i<n;i++,q++){const X=x0+i*k,Y=y0+j*k;R[q]=Math.hypot(i-g,j-g)/g;if(X>=0&&Y>=0&&X<W&&Y<H&&R[q]<=1)C[q]=(Y*W+X)*4}
  const far=(a,b)=>Math.hypot(D[a]-D[b],D[a+1]-D[b+1],D[a+2]-D[b+2]);
  for(let q=0;q<N;q++)if(C[q]>=0&&R[q]<=.3){sel[q]=1;Q.push(q);if(pal.length<12&&!pal.some(c=>far(c,C[q])<24))pal.push(C[q])}
- for(let h=0;h<Q.length;h++){const q=Q[h],i=q%n;for(const m of[i?q-1:-1,i<n-1?q+1:-1,q-n,q+n])if(m>=0&&m<N&&!sel[m]&&C[m]>=0&&far(C[m],C[q])<36&&pal.some(c=>far(c,C[m])<52)){sel[m]=1;Q.push(m)}}
+ for(let h=0;h<Q.length;h++){const q=Q[h],i=q%n;for(const m of[i?q-1:-1,i<n-1?q+1:-1,q-n,q+n])if(m>=0&&m<N&&!sel[m]&&C[m]>=0&&far(C[m],C[q])<24&&pal.some(c=>far(c,C[m])<42)){sel[m]=1;Q.push(m)}}
  const M=cnv(n,n),mx=M.getContext('2d'),I=mx.createImageData(n,n);for(let q=0;q<N;q++)I.data[q*4+3]=sel[q]*255;mx.putImageData(I,0,0);
  const S=n*k,X=T.out.getContext('2d'),px=x0-k/2,py=y0-k/2;X.save();if(res){const c=cnv(S,S),cx=c.getContext('2d');cx.drawImage(M,0,0,S,S);cx.globalCompositeOperation='source-in';cx.drawImage(o,-px,-py);X.drawImage(c,px,py)}else{X.globalCompositeOperation='destination-out';X.drawImage(M,px,py,S,S)}X.restore()}
 /* plain or illustrated backdrops: one mark takes the whole object, its insides, and others that look like it */

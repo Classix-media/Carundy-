@@ -1,3 +1,7 @@
+# Carundy m263. Faint objects survive on clean flat backdrops, pale things near the bottom are no longer taken as shadow, smart brush stops at fainter edges.
+
+# Carundy m262. Remove BG clears backdrop holes trapped inside hair on flat backdrops.
+
 # Carundy m261. Remove BG clears the pale blur left around leaves and other strong-coloured objects on flat backdrops.
 
 # Carundy m260. Remove BG is strict on perfectly flat backdrops: pale subjects (cream petals) stay, soft floor shadow goes.
