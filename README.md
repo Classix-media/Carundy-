@@ -1,3 +1,5 @@
+# Carundy m237. Condensed: no brown haze round loose grain; the solid body of sand or powder is filled.
+
 # Carundy m236. Condensed clears the black between outer grains and keeps inner dust streaks solid.
 
 # Carundy m235. Condensed no longer paints the backdrop back in or splits the photo into bands: one method for every element.
