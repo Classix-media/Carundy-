@@ -1,3 +1,5 @@
+# Carundy m227. Home banner and its button have the same corner curve as the search bar.
+
 # Carundy m226. New tablet artwork on the home banner (upload hero-tablet.webp too), smaller banner text and button, home animation ground matches Layers.
 
 # Carundy m225. Phone home screen no longer scrolls.
