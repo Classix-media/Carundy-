@@ -1145,6 +1145,27 @@ function bgClean(D,W,H){const N=W*H,r=Math.max(3,Math.round(Math.max(W,H)/160)),
   if(F.n[q]>.002&&deep[q]<.9){const f=[0,1,2].map(j=>F.c[j][q]/F.n[q]);let dot=0,len=0;for(let j=0;j<3;j++){dot+=(D[i+j]-b[j])*(f[j]-b[j]);len+=(f[j]-b[j])**2}
    if(len>2500){const t=Math.max(0,Math.min(1,(dot/len-.06)/.86));a=Math.min(a,a*.25+t*.75)}}
   const k=Math.max(a,.3);for(let j=0;j<3;j++){const v=(D[i+j]-(1-k)*b[j])/k;D[i+j]=D[i+j]+(Math.max(0,Math.min(255,v))-D[i+j])*.9}D[i+3]=a*255}}
+/* LAST PASS (keep it last): no backdrop colour may stay on the rim of hair, needles or objects.
+ Each rim pixel that still looks like the removed backdrop takes the colour of the nearest trusted subject pixel and fades
+ by how much backdrop was in it. Pale subjects are safe: their deep pale pixels are trusted too. */
+function bgDefringe(D,O,W,H){const N=W*H,R=Math.max(3,Math.round(Math.max(W,H)/260)),dist=new Uint8Array(N).fill(255),bg=new Int32Array(N).fill(-1),
+ around=(q,f)=>{const x=q%W;if(x)f(q-1);if(x<W-1)f(q+1);if(q>=W)f(q-W);if(q<N-W)f(q+W)};
+ let front=[];for(let q=0;q<N;q++)if(D[q*4+3]<10){dist[q]=0;bg[q]=q;front.push(q)}if(!front.length)return;
+ for(let k=1;k<=R*2&&front.length;k++){const next=[];for(const p of front)around(p,n=>{if(dist[n]===255){dist[n]=k;bg[n]=bg[p];next.push(n)}});front=next}
+ const far=(q,p)=>Math.hypot(O[q*4]-O[p*4],O[q*4+1]-O[p*4+1],O[q*4+2]-O[p*4+2]),
+  grey=q=>{const i=q*4,a=Math.max(O[i],O[i+1],O[i+2]),b=Math.min(O[i],O[i+1],O[i+2]);return a-b<18&&b>180},
+  milk=q=>{const i=q*4,a=Math.max(O[i],O[i+1],O[i+2]),b=Math.min(O[i],O[i+1],O[i+2]);return b>150&&a-b<70},
+  vivid=q=>{const i=q*4;return O[i]-O[i+1]>90&&O[i]-O[i+2]>70},
+  like=q=>far(q,bg[q])<90||(grey(q)&&grey(bg[q]));
+ /* thin slivers of backdrop trapped between needles or hair go; thick pale parts (stripes, shirts) stay */
+ const pale=new Uint8Array(N),thick=new Float32Array(N);for(let q=0;q<N;q++)if(D[q*4+3]>=10&&bg[q]>=0&&(far(q,bg[q])<115||(grey(bg[q])&&milk(q)))){pale[q]=1;thick[q]=1}boxBlurF(thick,W,H,R+2);
+ const gloss=new Float32Array(N);for(let q=0;q<N;q++)gloss[q]=D[q*4+3]>=10&&vivid(q)?1:0;boxBlurF(gloss,W,H,R*3);
+ for(let q=0;q<N;q++)if(pale[q]&&dist[q]<=R*2&&thick[q]<=.82&&gloss[q]<.1){D[q*4+3]=0;dist[q]=0}
+ const src=new Int32Array(N).fill(-1);front=[];for(let q=0;q<N;q++)if(D[q*4+3]>200&&(dist[q]>R||!like(q))){src[q]=q;front.push(q)}
+ for(let k=0;k<R*2&&front.length;k++){const next=[];for(const p of front)around(p,n=>{if(src[n]<0&&D[n*4+3]>=10&&dist[n]<=R){src[n]=src[p];next.push(n)}});front=next}
+ for(let q=0;q<N;q++){const i=q*4,f=src[q],b=bg[q];if(D[i+3]<10||dist[q]>R||f<0||f===q||b<0||!like(q)||vivid(f))continue;
+  let dot=0,len=0;for(let j=0;j<3;j++){const v=O[f*4+j]-O[b*4+j];dot+=(O[i+j]-O[b*4+j])*v;len+=v*v}if(len<3600)continue;
+  const t=Math.max(0,Math.min(1,dot/len));for(let j=0;j<3;j++)D[i+j]=O[f*4+j];D[i+3]=Math.min(D[i+3],255*Math.max(0,Math.min(1,(t-.12)/.7)))}}
 /* condensed: smoke, fire or glow on a plain backdrop keeps its soft see-through body */
 function bgCondense(D,W,H){const c=Math.max(4,Math.round(Math.max(W,H)/96)),gw=Math.ceil(W/c),gh=Math.ceil(H/c),n=gw*gh,G=new Float32Array(n*3),fix=new Uint8Array(n),edge=[];
  for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){const v=[[],[],[]];for(let py=y*c;py<Math.min(H,y*c+c);py+=2)for(let px=x*c;px<Math.min(W,x*c+c);px+=2)for(let j=0;j<3;j++)v[j].push(D[(py*W+px)*4+j]);const q=y*gw+x;for(let j=0;j<3;j++){v[j].sort((a,b)=>a-b);G[q*3+j]=v[j][v[j].length>>1]}if(!x||!y||x===gw-1||y===gh-1)edge.push(q)}
@@ -1217,7 +1238,8 @@ const bgSnap=()=>{const c=cnv(ST.o.width,ST.o.height);c.getContext('2d').drawIma
 function bgMark(){ST.hist.push(bgSnap());if(ST.hist.length>8)ST.hist.shift();ST.redo=[];ST.done=true}
 async function bgProcess(m){const T=ST;if(!T||BGBUSY)return;BGBUSY=true;T.tool=m;bgShow(true);bgSay('Preparing your photo',true);
  try{await new Promise(r=>setTimeout(r,60));const W=T.o.width,H=T.o.height,S=T.o.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H),D=S.data;
-  if(m==='c'){bgSay('Lifting the fine particles',true);await new Promise(r=>setTimeout(r,900));await bgCondensed(D,W,H)}else if(!bgPlain(D,W,H)){const A=bgMain(await bgAI(new Uint8ClampedArray(D),W,H),W,H);bgSay('Polishing the edges',true);await new Promise(r=>setTimeout(r,60));const O=new Uint8ClampedArray(D);bgRefine(D,A,W,H);bgClean(D,W,H);bgTight(D,O,A,W,H)}
+  const O0=new Uint8ClampedArray(D);if(m==='c'){bgSay('Lifting the fine particles',true);await new Promise(r=>setTimeout(r,900));await bgCondensed(D,W,H)}else if(!bgPlain(D,W,H)){const A=bgMain(await bgAI(new Uint8ClampedArray(D),W,H),W,H);bgSay('Polishing the edges',true);await new Promise(r=>setTimeout(r,60));const O=new Uint8ClampedArray(D);bgRefine(D,A,W,H);bgClean(D,W,H);bgTight(D,O,A,W,H)}
+  if(m!=='c')bgDefringe(D,O0,W,H);
   if(ST===T){const hu=bgHue(T);if(hu)bgKey(D,W,H,hu);bgMark();const x=T.out.getContext('2d');x.putImageData(S,0,0);T.auto=cnv(T.out.width,T.out.height);T.auto.getContext('2d').drawImage(T.out,0,0);if(m==='a'&&!T.map)T.map=bgMapAI(D,W,H);T.core=bgSmall(T.out);T.tool='';bgShow();bgSay('Done. Choose Erase or Restore if you want to touch up')}}
  catch(e){if(ST===T){T.tool='';bgShow();bgSay(e.message||'Could not remove the background')}}finally{BGBUSY=false}}
 async function bgUse(){const T=ST;if(!T||!T.done)return;const out=cnv(T.o.width,T.o.height);out.getContext('2d').drawImage(T.out,0,0);bgClose();let l=T.l;

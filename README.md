@@ -1,3 +1,5 @@
+# Carundy m268. Final colour cleanup: no backdrop colour left on the rim of hair, needles or objects (bgDefringe).
+
 # Carundy m267. Painted checkerboards: trapped squares follow the square pattern, loose specks are swept, white objects stay.
 
 # Carundy m266. Remove BG recognises painted "fake transparent" checkerboards and keeps the objects on them.
