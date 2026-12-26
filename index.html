@@ -1216,6 +1216,24 @@ const bgSay=(t,busy)=>{const box=$('#bgxbox');if(!box)return;let f=$('#bgxsay');
 const bgSnap=()=>{const c=cnv(ST.o.width,ST.o.height);c.getContext('2d').drawImage(ST.out,0,0);return c},bgPut=c=>{const x=ST.out.getContext('2d');x.clearRect(0,0,c.width,c.height);x.drawImage(c,0,0)};
 function bgMark(){ST.hist.push(bgSnap());if(ST.hist.length>8)ST.hist.shift();ST.redo=[];ST.done=true}
 /* coloured backdrop: clear smooth backdrop up to the first outline (so same-colour clothes stay), then take its tint out of hair edges */
+/* second backdrop (a smooth colour shape left beside the cleared area): follow its texture out to the first outline, so textured clothes of the same colour stay */
+function bgSecond(T,D,W,H){const N=W*H,O=T.o.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H).data,C=[0,1,2].map(k=>{const f=new Float32Array(N);for(let n=0;n<N;n++)f[n]=O[n*4+k];boxBlurF(f,W,H,1);return f});
+ const step=(a,b)=>Math.hypot(C[0][a]-C[0][b],C[1][a]-C[1][b],C[2][a]-C[2][b]),flat=n=>step(n,n-3)<6&&step(n,n+3)<6&&step(n,n-3*W)<6&&step(n,n+3*W)<6,gap=8;
+ /* where each side first turns from cleared to kept */
+ const seeds=[];let had=0;for(let n=3;n<N;n+=4)if(D[n]<128)had++;if(had<N*.12)return;
+ for(const x0 of[4,W-5])for(let dx=0;dx<12;dx+=4){const x=x0<W/2?x0+dx:x0-dx;let y=0;while(y<H*.85&&D[(y*W+x)*4+3]<128)y++;if(y<H*.08||y>=H*.85)continue;for(let v=y+gap;v<Math.min(H-4,y+H*.05);v+=2){const n=v*W+x;if(D[n*4+3]>127&&flat(n))seeds.push(n)}}
+ if(seeds.length<20)return;const B=C.map(c=>seeds.map(n=>c[n]).sort((a,b)=>a-b)[seeds.length>>1]),far=n=>Math.hypot(C[0][n]-B[0],C[1][n]-B[1],C[2][n]-B[2]),y_=bgYC(...B),L=y_[1]*y_[1]+y_[2]*y_[2];
+ if(Math.sqrt(L)<40)return;
+ const M=new Uint8Array(N),g=[];for(const n of seeds)if(!M[n]&&far(n)<22){M[n]=1;g.push(n)}
+ for(let h=0;h<g.length;h++){const p=g[h],x=p%W;for(const n of[x?p-1:-1,x<W-1?p+1:-1,p-W,p+W])if(n>=0&&n<N&&!M[n]&&far(n)<34&&step(n,p)<4){M[n]=1;g.push(n)}}
+ for(let k=0;k<3;k++){const e=[];for(const p of g){const x=p%W;for(const n of[x?p-1:-1,x<W-1?p+1:-1,p-W,p+W])if(n>=0&&n<N&&!M[n]&&far(n)<30){M[n]=1;e.push(n)}}for(const n of e)g.push(n)}
+ for(const n of g)D[n*4+3]=0;
+ /* hairline seam left where the two backdrops met */
+ {const th=new Float32Array(N);for(let n=0;n<N;n++)th[n]=D[n*4+3]<128?1:0;boxBlurF(th,W,H,4);for(let n=0;n<N;n++){if(th[n]<.62||!D[n*4+3])continue;const c=bgYC(C[0][n],C[1][n],C[2][n]),k=(c[1]*y_[1]+c[2]*y_[2])/L;if(c[0]>90&&k>.12&&Math.abs(c[1]*y_[2]-c[2]*y_[1])/Math.sqrt(L)<22)D[n*4+3]=0}}
+ /* its tint in the hair */
+ const R=Math.max(6,Math.round(Math.max(W,H)/90)),open=new Float32Array(N),dark=new Float32Array(N);for(let n=0;n<N;n++){open[n]=D[n*4+3]<128?1:0;dark[n]=C[0][n]*.3+C[1][n]*.59+C[2][n]*.11<50?1:0}boxBlurF(open,W,H,R);boxBlurF(dark,W,H,R);
+ for(let n=0,i=0;n<N;n++,i+=4){if(!D[i+3]||dark[n]<.12)continue;if(dark[n]>.2&&far(n)<34){D[i+3]=0;continue}if(open[n]<.02)continue;const c=bgYC(D[i],D[i+1],D[i+2]),k=Math.min(1,(c[1]*y_[1]+c[2]*y_[2])/L);if(k<.06||c[0]>125)continue;
+  const Y=c[0]*(1-k*.25),cb=c[1]-k*y_[1],cr=c[2]-k*y_[2];D[i]=Y+1.402*cr;D[i+1]=Y-.344*cb-.714*cr;D[i+2]=Y+1.772*cb;if(k>.3&&open[n]>.3)D[i+3]*=1-(k-.3)}}
 function bgColour(T,D,W,H,hu){const P=new Uint8ClampedArray(D);bgKey(D,W,H,hu);let gone=0,all=0;for(let y=H*.6|0;y<H;y+=3)for(let x=W*.25|0;x<W*.75;x+=3){if(P[(y*W+x)*4+3]<128)continue;all++;if(D[(y*W+x)*4+3]<128)gone++}
  /* colour removal is eating the subject: same-colour clothes, so go by outline instead */
  /* only on a flat studio backdrop; patterns and gradients keep the usual method */
@@ -1240,7 +1258,7 @@ function bgOutline(T,D,W,H){const N=W*H,O=T.o.getContext('2d',{willReadFrequentl
 async function bgProcess(m){const T=ST;if(!T||BGBUSY)return;BGBUSY=true;T.tool=m;bgShow(true);bgSay('Preparing your photo',true);
  try{await new Promise(r=>setTimeout(r,60));const W=T.o.width,H=T.o.height,S=T.o.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H),D=S.data;
   if(m==='c'){bgSay('Lifting the fine particles',true);await new Promise(r=>setTimeout(r,900));await bgCondensed(D,W,H)}else if(!bgPlain(D,W,H)){const A=bgMain(await bgAI(new Uint8ClampedArray(D),W,H),W,H);bgSay('Polishing the edges',true);await new Promise(r=>setTimeout(r,60));const O=new Uint8ClampedArray(D);bgRefine(D,A,W,H);bgClean(D,W,H);bgTight(D,O,A,W,H)}
-  if(ST===T){const hu=bgHue(T);if(hu)bgColour(T,D,W,H,hu);bgMark();const x=T.out.getContext('2d');x.putImageData(S,0,0);T.auto=cnv(T.out.width,T.out.height);T.auto.getContext('2d').drawImage(T.out,0,0);if(m==='a'&&!T.map)T.map=bgMapAI(D,W,H);T.core=bgSmall(T.out);T.tool='';bgShow();bgSay('Done. Choose Erase or Restore if you want to touch up')}}
+  if(ST===T){const hu=bgHue(T);if(hu)bgColour(T,D,W,H,hu);bgSecond(T,D,W,H);bgMark();const x=T.out.getContext('2d');x.putImageData(S,0,0);T.auto=cnv(T.out.width,T.out.height);T.auto.getContext('2d').drawImage(T.out,0,0);if(m==='a'&&!T.map)T.map=bgMapAI(D,W,H);T.core=bgSmall(T.out);T.tool='';bgShow();bgSay('')}}
  catch(e){if(ST===T){T.tool='';bgShow();bgSay(e.message||'Could not remove the background')}}finally{BGBUSY=false}}
 async function bgUse(){const T=ST;if(!T||!T.done)return;const out=cnv(T.o.width,T.o.height);out.getContext('2d').drawImage(T.out,0,0);bgClose();let l=T.l;
  if(!l){const bm=await createImageBitmap(T.o),id=uid(),src='ph'+uid(),W=bm.width,H=bm.height;BM[src]=bm;l={id:uid(),t:'img',src,nm:'Photo',x:W/2,y:H/2,w:W,h:H,s:1,r:0,o:1,v:1};await start({id,name:'Photo edit',W,H,n:1,bg:'',pe:1,layers:[l]});sel=l.id;ui();render();l=cur_()}

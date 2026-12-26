@@ -1,3 +1,7 @@
+# Carundy m271. Removed the "Done. Choose Erase or Restore" message in Remove BG.
+
+# Carundy m270. A second smooth backdrop colour is removed up to the outline, keeping textured clothes of the same colour.
+
 # Carundy m269. Coloured backdrops: cleared up to the outline so same-colour clothes stay; backdrop tint removed from hair edges.
 
 # Carundy m268. Smart Erase and Restore: touch part of a region and the whole region follows. Condensed unchanged.
