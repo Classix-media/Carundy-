@@ -1,3 +1,7 @@
+# Carundy m225. Phone home screen no longer scrolls.
+
+# Carundy m224. Premier keyboard moves in one smooth step; soft ground back under the home animation.
+
 # Carundy m223. Empty-home animation centred with a floor; Premier messages stay at the top; Remove BG header matches Edit photo.
 
 # Carundy m222. Full-screen cut-out editor, smarter brush, panel height fix, home and chat spacing.
