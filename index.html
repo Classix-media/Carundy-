@@ -1043,10 +1043,12 @@ document.addEventListener('focusout',()=>{t=setTimeout(done,300)});
 if(vk)vk.addEventListener('geometrychange',()=>{const h=vk.boundingRect.height;if(h){seen=true;lift()}else if(seen){done();document.activeElement&&document.activeElement.blur()}})})();
 /* ===== AI background remover: runs on the phone (MODNet portrait matting, Apache-2.0) ===== */
 const BG_WORKER=`import{AutoModel,AutoProcessor,RawImage,env}from'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1';env.allowLocalModels=false;let M,PR;
-const load=async(id,o)=>[await AutoModel.from_pretrained(id,o),await AutoProcessor.from_pretrained(id)];let P1,P2;
+const load=async(id,o)=>[await AutoModel.from_pretrained(id,o),await AutoProcessor.from_pretrained(id)];let P0,P1,P2,NOHD=false;
 async function run([M,PR],img,w,h){const{pixel_values}=await PR(img);const o=await M({input:pixel_values}),t=o.output||o.mask||Object.values(o)[0],n=t.dims.length,mh=t.dims[n-2],mw=t.dims[n-1],src=t.data,u=new Uint8Array(mw*mh);let mx=0;for(let i=0;i<u.length;i++)if(src[i]>mx)mx=src[i];const k=mx<=1.001?255:1;for(let i=0;i<u.length;i++)u[i]=Math.max(0,Math.min(255,src[i]*k));return(await new RawImage(u,mw,mh,1).resize(w,h)).data}
-onmessage=async e=>{try{const{d,w,h}=e.data,img=new RawImage(d,w,h,4).rgb();if(!P1){postMessage({msg:'Waking the AI for the first time'});P1=await load('Xenova/modnet',{dtype:'q8'})}
-postMessage({msg:'Finding your subject'});let a=await run(P1,img,w,h),hit=0;for(let i=0;i<a.length;i+=7)hit+=a[i]>128;
+onmessage=async e=>{try{const{d,w,h}=e.data,img=new RawImage(d,w,h,4).rgb();let a,hit=0;if(!NOHD&&!(navigator.deviceMemory<4))try{if(!P0){postMessage({msg:'Getting the detail AI (first time only, needs internet)'});P0=await load('onnx-community/ormbg-ONNX',{dtype:'q8'})}
+postMessage({msg:'Reading fine edges'});a=await run(P0,img,w,h);let n=0;for(let i=0;i<a.length;i+=7)n+=a[i]>128;if(n*7<a.length*.04)a=null}catch(x){NOHD=true;P0=null;a=null}
+if(!a){if(!P1){postMessage({msg:'Waking the AI for the first time'});P1=await load('Xenova/modnet',{dtype:'q8'})}
+postMessage({msg:'Finding your subject'});a=await run(P1,img,w,h)}for(let i=0;i<a.length;i+=7)hit+=a[i]>128;
 if(hit*7<a.length*.04){postMessage({msg:'Looking for an object'});P2=P2||await load('BritishWerewolf/U-2-Netp',{dtype:'fp32'});a=await run(P2,img,w,h)}
 postMessage({a},[a.buffer])}catch(err){postMessage({err:String(err&&err.message||err)})}}`;
 let BGW=null,bgEditState=null,BGBUSY=false;
@@ -1055,8 +1057,8 @@ const bgAI=(d,w,h)=>new Promise((ok,no)=>{BGW=BGW||new Worker(URL.createObjectUR
 function bgRefine(D,A,W,H){const N=W*H,r=Math.max(2,Math.round(Math.max(W,H)/600)),I=new Float32Array(N),p=new Float32Array(N);for(let q=0;q<N;q++){I[q]=(D[q*4]*.3+D[q*4+1]*.59+D[q*4+2]*.11)/255;p[q]=A[q]/255}
  const mI=I.slice(),mp=p.slice(),a=new Float32Array(N),b=new Float32Array(N);boxBlurF(mI,W,H,r*2);boxBlurF(mp,W,H,r*2);for(let q=0;q<N;q++){a[q]=I[q]*p[q];b[q]=I[q]*I[q]}boxBlurF(a,W,H,r*2);boxBlurF(b,W,H,r*2);
  for(let q=0;q<N;q++){a[q]=(a[q]-mI[q]*mp[q])/(b[q]-mI[q]*mI[q]+.0002);b[q]=mp[q]-a[q]*mI[q]}boxBlurF(a,W,H,r*2);boxBlurF(b,W,H,r*2);
- for(let q=0;q<N;q++){let v=p[q];if(v>.04&&v<.96)v=a[q]*I[q]+b[q];v=(v-.32)/.46;p[q]=v<=0?0:v>=1?1:v*v*(3-2*v)}
- const c=p.slice();boxBlurF(c,W,H,r);for(let q=0;q<N;q++)D[q*4+3]*=Math.min(p[q],Math.max(0,Math.min(1,(c[q]-.3)*2.2)))}
+ for(let q=0;q<N;q++){let v=p[q];if(v>.04&&v<.96)v=a[q]*I[q]+b[q];v=(v-.14)/.72;p[q]=v<=0?0:v>=1?1:v*v*(3-2*v)}
+ const c=p.slice();boxBlurF(c,W,H,r);for(let q=0;q<N;q++)D[q*4+3]*=Math.min(p[q],Math.max(0,Math.min(1,(c[q]-.12)*2.6)))}
 /* plain studio backdrop: flood from the border for razor edges, no model needed */
 function bgPlain(D,W,H){const E=[[],[],[]];for(let x=0;x<W;x+=3)for(const y of[0,H-1])for(let j=0;j<3;j++)E[j].push(D[(y*W+x)*4+j]);for(let y=0;y<H;y+=3)for(const x of[0,W-1])for(let j=0;j<3;j++)E[j].push(D[(y*W+x)*4+j]);
  const B=E.map(v=>[...v].sort((a,b)=>a-b)[v.length>>1]),diff=q=>Math.max(Math.abs(D[q*4]-B[0]),Math.abs(D[q*4+1]-B[1]),Math.abs(D[q*4+2]-B[2]));let ok=0;for(let i=0;i<E[0].length;i++)ok+=Math.max(Math.abs(E[0][i]-B[0]),Math.abs(E[1][i]-B[1]),Math.abs(E[2][i]-B[2]))<16;if(ok<E[0].length*.9)return false;
@@ -1064,13 +1066,27 @@ function bgPlain(D,W,H){const E=[[],[],[]];for(let x=0;x<W;x+=3)for(const y of[0
  while(st.length){const q=st.pop(),x=q%W;if(x)push(q-1);if(x<W-1)push(q+1);if(q>=W)push(q-W);if(q<W*(H-1))push(q+W)}
  for(let q=0;q<W*H;q++){if(seen[q]){D[q*4+3]=0;continue}const x=q%W;if((x&&seen[q-1])||(x<W-1&&seen[q+1])||(q>=W&&seen[q-W])||(q<W*(H-1)&&seen[q+W]))D[q*4+3]*=Math.max(.25,Math.min(1,(diff(q)-12)/40))}return true}
 /* clean the rim: edge pixels take colour from deep inside the subject, so no glow or backdrop fringe */
-function bgClean(D,W,H){const N=W*H,r=Math.max(2,Math.round(Math.max(W,H)/450)),deep=new Float32Array(N);for(let q=0;q<N;q++)deep[q]=D[q*4+3]>250?1:0;boxBlurF(deep,W,H,r);const raw=new Float32Array(N);for(let q=0;q<N;q++)raw[q]=deep[q]>.96?1:0;const Wt=raw.slice();boxBlurF(Wt,W,H,r*3);for(let j=0;j<3;j++){const C=new Float32Array(N);for(let q=0;q<N;q++)C[q]=D[q*4+j]*raw[q];boxBlurF(C,W,H,r*3);for(let q=0;q<N;q++){const a=D[q*4+3]/255;if(a>.02&&deep[q]<.96&&Wt[q]>.01){const k=Math.min(.85,(1-a)+(1-deep[q])*.3);D[q*4+j]+=(C[q]/Wt[q]-D[q*4+j])*k}}}}
+function bgClean(D,W,H){const N=W*H,r=Math.max(3,Math.round(Math.max(W,H)/160)),fw=new Float32Array(N),bw=new Float32Array(N),a0=new Float32Array(N);for(let q=0;q<N;q++){a0[q]=D[q*4+3]/255;fw[q]=a0[q]>.97?1:0;bw[q]=a0[q]<.03?1:0}
+ const near=a0.slice();boxBlurF(near,W,H,Math.max(2,r>>1));const deep=fw.slice();boxBlurF(deep,W,H,Math.max(2,r>>2));
+ /* local backdrop colour and local subject colour around every edge */
+ const avg=w=>{const n=w.slice();boxBlurF(n,W,H,r);return{n,c:[0,1,2].map(j=>{const c=new Float32Array(N);for(let q=0;q<N;q++)c[q]=D[q*4+j]*w[q];boxBlurF(c,W,H,r);return c})}},core=new Float32Array(N);for(let q=0;q<N;q++)core[q]=deep[q]>.97?1:0;const F=avg(core),B=avg(bw);
+ for(let q=0;q<N;q++){let a=a0[q];if(a<.01||(near[q]>.985&&deep[q]>.97)||B.n[q]<.002)continue;const i=q*4,b=[0,1,2].map(j=>B.c[j][q]/B.n[q]);
+  if(F.n[q]>.002&&deep[q]<.9){const f=[0,1,2].map(j=>F.c[j][q]/F.n[q]);let dot=0,len=0;for(let j=0;j<3;j++){dot+=(D[i+j]-b[j])*(f[j]-b[j]);len+=(f[j]-b[j])**2}
+   if(len>2500){const t=Math.max(0,Math.min(1,(dot/len-.06)/.86));a=Math.min(a,a*.25+t*.75)}}
+  const k=Math.max(a,.3);for(let j=0;j<3;j++){const v=(D[i+j]-(1-k)*b[j])/k;D[i+j]=D[i+j]+(Math.max(0,Math.min(255,v))-D[i+j])*.9}D[i+3]=a*255}}
 /* condensed: smoke, fire or glow on a plain backdrop keeps its soft see-through body */
-function bgCondense(D,W,H){const c=Math.max(8,Math.round(Math.max(W,H)/28)),gw=Math.ceil(W/c),gh=Math.ceil(H/c);let sum=0,n=0;for(let x=0;x<W;x+=5)for(const y of[0,H-1]){const i=(y*W+x)*4;sum+=D[i]+D[i+1]+D[i+2];n+=3}const light=sum/n>140;
- const G=[0,1,2].map(j=>{const g=new Float32Array(gw*gh);for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){const v=[];for(let py=y*c;py<Math.min(H,y*c+c);py+=3)for(let px=x*c;px<Math.min(W,x*c+c);px+=3)v.push(D[(py*W+px)*4+j]);v.sort((a,b)=>a-b);g[y*gw+x]=v[(v.length*(light?.85:.15))|0]}
-  const m=new Float32Array(gw*gh);for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){let b=g[y*gw+x];for(let v=-2;v<=2;v++)for(let u=-2;u<=2;u++){const a=x+u,d=y+v;if(a>=0&&d>=0&&a<gw&&d<gh)b=light?Math.max(b,g[d*gw+a]):Math.min(b,g[d*gw+a])}m[y*gw+x]=b}return m});
- for(let y=0,i=0;y<H;y++){const fy=Math.max(0,Math.min(gh-1.001,y/c-.5)),y0=fy|0,v=fy-y0,y1=Math.min(gh-1,y0+1);for(let x=0;x<W;x++,i+=4){const fx=Math.max(0,Math.min(gw-1.001,x/c-.5)),x0=fx|0,u=fx-x0,x1=Math.min(gw-1,x0+1);let a=0;const B=[0,0,0];for(let j=0;j<3;j++){const g=G[j];B[j]=(g[y0*gw+x0]*(1-u)+g[y0*gw+x1]*u)*(1-v)+(g[y1*gw+x0]*(1-u)+g[y1*gw+x1]*u)*v;const p=D[i+j],k=light?(B[j]-p)/(B[j]||1):(p-B[j])/(255-B[j]||1);if(k>a)a=k}
-  a=Math.max(0,Math.min(1,(a-.05)*1.55));if(a)for(let j=0;j<3;j++)D[i+j]=(D[i+j]-(1-a)*B[j])/a;D[i+3]*=a}}}
+function bgCondense(D,W,H){const c=Math.max(4,Math.round(Math.max(W,H)/96)),gw=Math.ceil(W/c),gh=Math.ceil(H/c),n=gw*gh,G=new Float32Array(n*3),fix=new Uint8Array(n),edge=[];
+ for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){const v=[[],[],[]];for(let py=y*c;py<Math.min(H,y*c+c);py+=2)for(let px=x*c;px<Math.min(W,x*c+c);px+=2)for(let j=0;j<3;j++)v[j].push(D[(py*W+px)*4+j]);const q=y*gw+x;for(let j=0;j<3;j++){v[j].sort((a,b)=>a-b);G[q*3+j]=v[j][v[j].length>>1]}if(!x||!y||x===gw-1||y===gh-1)edge.push(q)}
+ const med=[0,1,2].map(j=>edge.map(q=>G[q*3+j]).sort((a,b)=>a-b)[edge.length>>1]),far=q=>Math.abs(G[q*3]-med[0])+Math.abs(G[q*3+1]-med[1])+Math.abs(G[q*3+2]-med[2]);
+ const lim=Math.max(60,edge.map(far).sort((a,b)=>a-b)[(edge.length*.7)|0]*1.6);for(const q of edge)if(far(q)<=lim)fix[q]=1;
+ for(let q=0;q<n;q++)if(!fix[q])for(let j=0;j<3;j++)G[q*3+j]=med[j];
+ /* smooth fill from the clean border inwards (keeps gradients) */
+ for(let it=0;it<500;it++)for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){const q=y*gw+x;if(fix[q])continue;const l=x?q-1:q,r=x<gw-1?q+1:q,u=y?q-gw:q,d=y<gh-1?q+gw:q;for(let j=0;j<3;j++)G[q*3+j]+=1.8*((G[l*3+j]+G[r*3+j]+G[u*3+j]+G[d*3+j])/4-G[q*3+j])*.95}
+ let noise=0,m=0;for(const q of edge)if(fix[q]){const x=q%gw,y=(q/gw)|0;for(let py=y*c;py<Math.min(H,y*c+c);py+=3)for(let px=x*c;px<Math.min(W,x*c+c);px+=3){let e=0;for(let j=0;j<3;j++){const b=G[q*3+j],p=D[(py*W+px)*4+j];e=Math.max(e,p>b?(p-b)/(256-b):(b-p)/(b+1))}noise+=Math.min(e,.2);m++}}
+ const low=Math.min(.14,(m?noise/m:.02)*1.8+.02);
+ for(let y=0,i=0;y<H;y++){const fy=Math.max(0,Math.min(gh-1.001,y/c-.5)),y0=fy|0,v=fy-y0,y1=Math.min(gh-1,y0+1);for(let x=0;x<W;x++,i+=4){const fx=Math.max(0,Math.min(gw-1.001,x/c-.5)),x0=fx|0,u=fx-x0,x1=Math.min(gw-1,x0+1),B=[0,0,0];let a=0;
+  for(let j=0;j<3;j++){const b=B[j]=(G[(y0*gw+x0)*3+j]*(1-u)+G[(y0*gw+x1)*3+j]*u)*(1-v)+(G[(y1*gw+x0)*3+j]*(1-u)+G[(y1*gw+x1)*3+j]*u)*v,p=D[i+j],k=p>b?(p-b)/Math.max(40,255-b):(b-p)/Math.max(40,b);if(k>a)a=k}
+  a=Math.max(0,Math.min(1,(a-low)*1.7));if(a>0)for(let j=0;j<3;j++)D[i+j]=(D[i+j]-(1-a)*B[j])/a;D[i+3]*=a}}}
 async function bgSave(l,cv_){const b=await new Promise(r=>cv_.toBlob(r,'image/png')),id=uid();BM[id]=await createImageBitmap(b);BL[id]=b;if(!P.pe)await put('b',P.id+':'+id,b);l.src=id;l.mt='image/png';commit();rq()}
 const bgxSTAR=(x,y,z,d)=>`<svg class="tws" viewBox="0 0 24 24" style="left:${x}%;top:${y}%;width:${z}px;animation-delay:${d}s"><path d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12C7 11 11 7 12 0z"/></svg>`;
 const bgxic=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
@@ -1125,17 +1141,20 @@ document.addEventListener('input',e=>{if(ST&&e.target.dataset.bgr)ST[e.target.da
 function bgPickFile(){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=async()=>{const f=i.files[0];if(!f)return;try{bgStudio(await createImageBitmap(f),null,f)}catch(e){console.error('pick',e.stack||e);toast('Could not open that photo')}};i.click()}
 document.addEventListener('click',e=>{if(e.target.closest('[data-a="soonh:Remove BG"]')){e.stopPropagation();e.preventDefault();return bgPickFile()}
  const b=e.target.closest('[data-bgx]');if(!b||!ST)return;e.stopPropagation();const k=b.dataset.bgx;if(k==='x')bgClose();else if(k==='a'||k==='c')bgProcess(k);else if(k==='e'||k==='r'){ST.tool=k;bgShow();bgSay('')}else if(k==='s'){ST.smart=!ST.smart;bgShow();bgSay(ST.smart?'Smart on: a small stroke fills the region':'Smart off: precise brush')}else if(k==='u'||k==='y'){const from=k==='u'?ST.hist:ST.redo,to=k==='u'?ST.redo:ST.hist;if(from.length){to.push(bgSnap());bgPut(from.pop());bgShow()}}else if(k==='ok')bgUse();else if(k==='d')ST.out.toBlob(x=>deliver(x,'Carundy-cutout.png'),'image/png')},true);
-function bgSmall(c){const q=Math.min(1,420/Math.max(c.width,c.height)),m=cnv(Math.max(1,Math.round(c.width*q)),Math.max(1,Math.round(c.height*q))),x=m.getContext('2d',{willReadFrequently:true});x.drawImage(c,0,0,m.width,m.height);return x.getImageData(0,0,m.width,m.height)}
+function bgSmall(c,max=420){const q=Math.min(1,max/Math.max(c.width,c.height)),m=cnv(Math.max(1,Math.round(c.width*q)),Math.max(1,Math.round(c.height*q))),x=m.getContext('2d',{willReadFrequently:true});x.drawImage(c,0,0,m.width,m.height);return x.getImageData(0,0,m.width,m.height)}
 /* Smart restore: the whole empty region you touch comes back. Smart erase: same-colour leftovers connected to the stroke go, stopping at edges and never entering the heart of the subject. */
 function bgSense(E,p,r,res){const{out,orig}=E,line=(c,k)=>{c.lineCap=c.lineJoin='round';c.lineWidth=Math.max(1,r*2*k);c.beginPath();c.moveTo(p[0][0]*k,p[0][1]*k);for(const q of p)c.lineTo(q[0]*k+.01,q[1]*k);c.stroke()};
  const full=cnv(out.width,out.height),f=full.getContext('2d');
- if(E.smart){const O=bgSmall(orig),D=O.data,A=bgSmall(out).data,w=O.width,h=O.height,k=w/out.width,N=w*h,m=cnv(w,h),mx=m.getContext('2d',{willReadFrequently:true});line(mx,k);const S=mx.getImageData(0,0,w,h).data,sel=new Uint8Array(N),st=[];
-  let deep=null;if(!res&&E.core){deep=new Float32Array(N);for(let q=0;q<N;q++)deep[q]=E.core.data[q*4+3]>250?1:0;boxBlurF(deep,w,h,14)}
-  const pal=[];for(let q=0;q<N;q++)if(S[q*4+3]>100&&(res?A[q*4+3]<128:A[q*4+3]>20)){sel[q]=1;st.push(q);if(pal.length<40&&q%5===0)pal.push([D[q*4],D[q*4+1],D[q*4+2]])}
-  const near=n=>pal.some(c=>Math.abs(D[n*4]-c[0])+Math.abs(D[n*4+1]-c[1])+Math.abs(D[n*4+2]-c[2])<70);
-  const push=(n,q)=>{if(sel[n])return;if(res){if(A[n*4+3]>=128)return}else{if(A[n*4+3]<20||(deep&&deep[n]>.97)||Math.abs(D[n*4]-D[q*4])+Math.abs(D[n*4+1]-D[q*4+1])+Math.abs(D[n*4+2]-D[q*4+2])>34||!near(n))return}sel[n]=1;st.push(n)};
+ if(E.smart){const O=bgSmall(orig,900),D=O.data,A=bgSmall(out,900).data,w=O.width,h=O.height,k=w/out.width,N=w*h,m=cnv(w,h),mx=m.getContext('2d',{willReadFrequently:true});line(mx,k*.7);const S=mx.getImageData(0,0,w,h).data,sel=new Uint8Array(N),st=[],pal=[],ok=n=>res?A[n*4+3]<128:A[n*4+3]>20;
+  const dist=(n,c)=>Math.abs(D[n*4]-c[0])+Math.abs(D[n*4+1]-c[1])+Math.abs(D[n*4+2]-c[2]),close=n=>{let b=999;for(const c of pal){const d=dist(n,c);if(d<b){b=d;if(d<40)break}}return b};
+  /* colours under the finger, rare ones (an edge brushed by accident) left out */
+  const seen=[];for(let q=0;q<N;q++)if(S[q*4+3]>100&&ok(q)){sel[q]=1;st.push(q);let g=seen.find(g=>dist(q,g.c)<36);if(!g)seen.push(g={c:[D[q*4],D[q*4+1],D[q*4+2]],n:0});g.n++}
+  for(const g of seen)if(g.n>st.length*.03)pal.push(g.c);
+  const push=(n,q)=>{if(sel[n]||!ok(n))return;const step=dist(n,[D[q*4],D[q*4+1],D[q*4+2]]);if(step>42)return;const d=close(n);if(d<66||(step<9&&d<130)){sel[n]=1;st.push(n)}};
   while(st.length){const q=st.pop(),x=q%w;if(x)push(q-1,q);if(x<w-1)push(q+1,q);if(q>=w)push(q-w,q);if(q<N-w)push(q+w,q)}
-  const M=mx.createImageData(w,h);for(let q=0;q<N;q++)if(sel[q])M.data[q*4+3]=255;mx.putImageData(M,0,0);f.imageSmoothingQuality='high';f.drawImage(m,0,0,out.width,out.height)}
+  /* fill small specks left inside the picked area */
+  const done=new Uint8Array(N),area=sel.reduce((t,v)=>t+v,0);for(let s0=0;s0<N;s0++){if(sel[s0]||done[s0])continue;const g=[s0];done[s0]=1;let rim=false;for(let i=0;i<g.length;i++){const q=g[i],x=q%w,y=(q/w)|0;if(!x||!y||x===w-1||y===h-1)rim=true;for(const n of[x?q-1:-1,x<w-1?q+1:-1,y?q-w:-1,y<h-1?q+w:-1])if(n>=0&&!sel[n]&&!done[n]){done[n]=1;g.push(n)}}if(!rim&&g.length<area*.02)for(const q of g)sel[q]=1}
+  const M=mx.createImageData(w,h);for(let q=0;q<N;q++)if(sel[q]){const x=q%w;for(const n of[q,x?q-1:q,x<w-1?q+1:q,q>=w?q-w:q,q<N-w?q+w:q])M.data[n*4+3]=255}mx.putImageData(M,0,0);f.imageSmoothingQuality='high';f.drawImage(m,0,0,out.width,out.height)}
  line(f,1);const X=out.getContext('2d');if(res){f.globalCompositeOperation='source-in';f.drawImage(orig,0,0);X.drawImage(full,0,0)}else{X.save();X.globalCompositeOperation='destination-out';X.drawImage(full,0,0);X.restore()}}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a="tab:rbg"]');if(!t)return;e.stopPropagation();e.preventDefault();const l=cur_();if(!l||l.t!=='img'||!BM[l.src])return toast('Select a photo first');sheet();cur=null;bgStudio(BM[l.src],l)},true);
 (()=>{const t=$('#tq');if(!t)return;const sw=['#E5484D','#F5A524','#46A758','#3D8989','#3E63DD','#8E4EC6','#E93D82','#F2F2F4'];
