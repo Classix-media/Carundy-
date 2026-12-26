@@ -1,3 +1,5 @@
+# Carundy m268. Smart Erase and Restore: touch part of a region and the whole region follows. Condensed unchanged.
+
 # Carundy m267. Painted checkerboards: trapped squares follow the square pattern, loose specks are swept, white objects stay.
 
 # Carundy m266. Remove BG recognises painted "fake transparent" checkerboards and keeps the objects on them.

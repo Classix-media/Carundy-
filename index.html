@@ -1228,7 +1228,7 @@ async function bgUse(){const T=ST;if(!T||!T.done)return;const out=cnv(T.o.width,
 const at=e=>{const v=$('#bgxcv'),r=v.getBoundingClientRect(),k=v.width/r.width,cy=e.clientY-ST.off;let n=$('#brr');if(!n){n=document.createElement('div');n.id='brr';document.body.appendChild(n)}n.style.cssText=`width:${ST.size}px;height:${ST.size}px;left:${e.clientX-ST.size/2}px;top:${cy-ST.size/2}px;z-index:90;box-shadow:0 0 0 1px #000`;return[(e.clientX-r.left)*k,(cy-r.top)*k,ST.size/2*k]};
 addEventListener('pointerdown',e=>{if(!ST||!e.target.closest('#bgxbox'))return;if(e.isPrimary)P_.clear();P_.set(e.pointerId,[e.clientX,e.clientY]);if(P_.size===2){if(st&&st.on){bgPut(st.before);ST.hist.pop();bgShow()}st=null;$('#brr')?.remove();const t=two(),r=$('#bgxcv').getBoundingClientRect(),cx=r.left+r.width/2-ST.x,cy=r.top+r.height/2-ST.y;g={d:t.d,cx,cy,px:(t.x-cx-ST.x)/ST.z,py:(t.y-cy-ST.y)/ST.z,z:ST.z}}else if(brush()){const q=at(e);st={p:[q],r:q[2]}}});
 addEventListener('pointermove',e=>{const p=P_.get(e.pointerId);if(!ST||!p)return;if(P_.size===1){if(st){st.p.push(at(e));bgLive(ST,st)}else if(!brush()&&ST.z>1){ST.x+=e.clientX-p[0];ST.y+=e.clientY-p[1];bgClamp();bgZoom()}}P_.set(e.pointerId,[e.clientX,e.clientY]);if(P_.size===2&&g){const n=two();ST.z=Math.max(1,Math.min(30,g.z*Math.pow(n.d/g.d,1.25)));ST.x=ST.z>1?n.x-g.cx-ST.z*g.px:0;ST.y=ST.z>1?n.y-g.cy-ST.z*g.py:0;bgClamp();bgZoom()}});
-for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(!P_.delete(e.pointerId)||!ST)return;$('#brr')?.remove();if(st&&!P_.size){const k=st;st=null;const obj=ST.tool==='r'&&bgKind(ST,k)==='obj';bgLive(ST,k);if(obj)bgObject(ST,k);bgTap(ST,k);bgHeal(ST,k);bgShow();bgSay('')}})})();
+for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(!P_.delete(e.pointerId)||!ST)return;$('#brr')?.remove();if(st&&!P_.size){const k=st;st=null;bgLive(ST,k);bgSmartFill(ST,k);bgShow();bgSay('')}})})();
 document.addEventListener('input',e=>{if(ST&&e.target.dataset.bgr)ST[e.target.dataset.bgr]=+e.target.value});
 function bgPickFile(){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=async()=>{const f=i.files[0];if(!f)return;try{bgStudio(await createImageBitmap(f),null,f)}catch(e){console.error('pick',e.stack||e);toast('Could not open that photo')}};i.click()}
 document.addEventListener('click',e=>{if(e.target.closest('[data-a="soonh:Remove BG"]')){e.stopPropagation();e.preventDefault();return bgPickFile()}
@@ -1310,6 +1310,32 @@ function bgHeal(T,st){const p=st.p,a=p[0];if(T.tool!=='r'||!T.smart)return;
  for(let h=0;h<g.length;h++){const n=g[h],x=n%W;if(x)add(n-1);if(x<W-1)add(n+1);if(n>=W)add(n-W);if(n<N-W)add(n+W)}
  const M=cnv(W,H),mx=M.getContext('2d'),I=mx.createImageData(W,H);for(const n of g)if(A[n*4+3]<200)I.data[n*4+3]=255;mx.putImageData(I,0,0);
  const full=cnv(T.o.width,T.o.height),f=full.getContext('2d');f.drawImage(M,0,0,full.width,full.height);f.globalCompositeOperation='source-in';f.drawImage(T.o,0,0);T.out.getContext('2d').drawImage(full,0,0)}
+/* Smart brush: touch part of a region and the whole region follows (restore brings it back, erase takes it away) */
+function bgSmartFill(T,st){if(!T.smart||!st.before)return;const res=T.tool==='r',OW=T.o.width,OH=T.o.height,q=Math.min(1,900/Math.max(OW,OH)),W=Math.round(OW*q),H=Math.round(OH*q),N=W*H,
+ px=c=>{const x=cnv(W,H).getContext('2d',{willReadFrequently:true});x.drawImage(c,0,0,W,H);return x.getImageData(0,0,W,H).data},O=px(T.o),A=px(st.before),K=T.auto?px(T.auto):null;
+ const d2=(i,c)=>Math.hypot(O[i]-c[0],O[i+1]-c[1],O[i+2]-c[2]),col=i=>[O[i],O[i+1],O[i+2]];
+ /* backdrop colours are whatever runs along the picture's border (flat colour, checker squares...) */
+ const bins=new Map;let nb=0;const edge=n=>{const i=n*4,k=(O[i]>>4)<<8|(O[i+1]>>4)<<4|O[i+2]>>4,b=bins.get(k)||[0,0,0,0];b[0]+=O[i];b[1]+=O[i+1];b[2]+=O[i+2];b[3]++;bins.set(k,b);nb++};
+ for(let x=0;x<W;x++){edge(x);edge(N-W+x)}for(let y=0;y<H;y++){edge(y*W);edge(y*W+W-1)}
+ const BK=[...bins.values()].filter(b=>b[3]>nb*.07).map(b=>[b[0]/b[3],b[1]/b[3],b[2]/b[3]]),isBack=n=>BK.some(c=>d2(n*4,c)<22);
+ const marks=[],rr=Math.max(1,st.r*q*.35),want=n=>res?A[n*4+3]<160:A[n*4+3]>96;
+ for(const v of st.p)for(let dy=-rr;dy<=rr;dy+=Math.max(1,rr/2))for(let dx=-rr;dx<=rr;dx+=Math.max(1,rr/2)){const x=v[0]*q+dx|0,y=v[1]*q+dy|0;if(x>=0&&y>=0&&x<W&&y<H)marks.push(y*W+x)}
+ if(!marks.length)return;
+ /* what was under the brush: the colours that make up most of the stroke */
+ const hit=marks.filter(want),use=hit.length?hit:marks,pal=[];for(const n of use){const p=pal.find(p=>d2(n*4,p.c)<26);p?p.n++:pal.push({c:col(n*4),n:1})}
+ const P_=pal.filter(p=>p.n>=use.length*.12).map(p=>p.c);if(!P_.length)P_.push(pal.sort((a,b)=>b.n-a.n)[0].c);
+ const near=(n,t)=>P_.some(c=>d2(n*4,c)<t),onBack=use.filter(isBack).length>use.length*.6,kept=K&&marks.filter(n=>K[n*4+3]>128).length>marks.length*.6,subj=res&&kept;
+ /* a subject the first cut-out kept: bring back every erased part of it that joins the brush */
+ const ok=subj?n=>K[n*4+3]>128||A[n*4+3]>128:(n,p)=>{if(!want(n))return false;const step=Math.hypot(O[n*4]-O[p*4],O[n*4+1]-O[p*4+1],O[n*4+2]-O[p*4+2]);return near(n,30)||step<11&&near(n,80)||res&&onBack&&isBack(n)};
+ const M=new Uint8Array(N),g=[];for(const n of use)if(!M[n]&&(subj?ok(n):want(n)&&near(n,30))){M[n]=1;g.push(n)}
+ for(let h=0;h<g.length;h++){const p=g[h],x=p%W;for(const n of[x?p-1:-1,x<W-1?p+1:-1,p-W,p+W])if(n>=0&&n<N&&!M[n]&&ok(n,p)){M[n]=1;g.push(n)}}
+ /* backdrop touched: clear or restore every trapped trace of it too. Erase spares large untouched areas, which are camouflaged objects */
+ if(onBack&&!subj){const seen=M.slice();for(let s0=0;s0<N;s0++){if(seen[s0]||!want(s0)||!isBack(s0)||!near(s0,26))continue;const c=[s0];seen[s0]=1;for(let h=0;h<c.length;h++){const p=c[h],x=p%W;for(const n of[x?p-1:-1,x<W-1?p+1:-1,p-W,p+W])if(n>=0&&n<N&&!seen[n]&&want(n)&&isBack(n)&&near(n,26)){seen[n]=1;c.push(n)}}
+   if(res||c.length<N*.04)for(const n of c)M[n]=1}}
+ /* one soft pixel outward so no rim is left behind */
+ const F=new Float32Array(M);boxBlurF(F,W,H,1);const m=cnv(W,H),mx=m.getContext('2d'),I=mx.createImageData(W,H);for(let n=0;n<N;n++)I.data[n*4+3]=M[n]?255:F[n]>.2&&(!subj||K[n*4+3]>8)?Math.min(255,F[n]*400):0;mx.putImageData(I,0,0);
+ const X=T.out.getContext('2d'),full=cnv(OW,OH),f=full.getContext('2d');f.imageSmoothingQuality='high';f.drawImage(m,0,0,OW,OH);X.save();
+ if(res){f.globalCompositeOperation='source-in';f.drawImage(subj?T.auto:T.o,0,0,OW,OH)}else X.globalCompositeOperation='destination-out';X.drawImage(full,0,0);X.restore()}
 function bgLive(T,st){const res=T.tool==='r',r=st.r;if(!st.on){bgMark();st.on=1;st.i=0;st.before=cnv(T.out.width,T.out.height);st.before.getContext('2d').drawImage(T.out,0,0)}
  for(;st.i<st.p.length;st.i++){const b=st.p[st.i],a=st.p[st.i-1]||b;
   if(T.smart){const d=Math.hypot(b[0]-a[0],b[1]-a[1]),m=Math.max(1,Math.ceil(d/(r*.45)));for(let j=st.i?1:m;j<=m;j++)bgDab(T,a[0]+(b[0]-a[0])*j/m,a[1]+(b[1]-a[1])*j/m,r,res)}
