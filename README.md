@@ -1,3 +1,7 @@
+# Carundy m239. Condensed fills dust streaks only deep inside the body, keeping edges clean.
+
+# Carundy m238. Condensed: clean cut with no fill step, so no dark edges round dust.
+
 # Carundy m237. Condensed: no brown haze round loose grain; the solid body of sand or powder is filled.
 
 # Carundy m236. Condensed clears the black between outer grains and keeps inner dust streaks solid.
