@@ -1,3 +1,7 @@
+# Carundy m274. Screen film removed from the tablet art.
+
+# Carundy m273. Home bottom bar, shorter banner text, tablet art without the white rim.
+
 # Carundy m272. Removes the green cast on dark hair edges after Remove BG.
 
 # Carundy m271. Removed the "Done. Choose Erase or Restore" message in Remove BG.
