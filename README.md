@@ -1,3 +1,5 @@
+# Carundy m264. Reopening Remove BG keeps your original, so Erase and Restore still work after Done.
+
 # Carundy m263. Faint objects survive on clean flat backdrops, pale things near the bottom are no longer taken as shadow, smart brush stops at fainter edges.
 
 # Carundy m262. Remove BG clears backdrop holes trapped inside hair on flat backdrops.
