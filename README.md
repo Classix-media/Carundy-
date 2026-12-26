@@ -1,3 +1,5 @@
+# Carundy m236. Condensed clears the black between outer grains and keeps inner dust streaks solid.
+
 # Carundy m235. Condensed no longer paints the backdrop back in or splits the photo into bands: one method for every element.
 
 # Carundy m234. Condensed removes coloured backdrops too, keeping both dark and light dust or grain.
