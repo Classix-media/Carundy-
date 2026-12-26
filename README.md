@@ -1,3 +1,11 @@
+# Carundy m281. New, larger banner illustration (upload hero-art.png).
+
+# Carundy m280. Plain beanie on Premier.
+
+# Carundy m279. Premier in teal, smaller spaced quick tools, popped-out AI tags.
+
+# Carundy m278. New banner illustration (upload hero-art.png, delete hero-art.svg).
+
 # Carundy m277. New banner art (upload hero-art.svg), sharp project previews, search result and View all fixes.
 
 # Carundy m276. Premier looks the same in the search bar and the chat.
