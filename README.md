@@ -1,3 +1,7 @@
+# Carundy m234. Condensed removes coloured backdrops too, keeping both dark and light dust or grain.
+
+# Carundy m233. Condensed keeps water, bubbles and glass see-through on dark backdrops instead of leaving black patches.
+
 # Carundy m227. Home banner and its button have the same corner curve as the search bar.
 
 # Carundy m226. New tablet artwork on the home banner (upload hero-tablet.webp too), smaller banner text and button, home animation ground matches Layers.
