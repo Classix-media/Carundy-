@@ -1,3 +1,5 @@
+# Carundy m222. Full-screen cut-out editor, smarter brush, panel height fix, home and chat spacing.
+
 # Carundy m221. Remover polish, sensing brush, new home card art, structured tablet home, chat and toolbar fixes.
 
 # Carundy m220. Update notice and visible version number.
