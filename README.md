@@ -1,3 +1,5 @@
+# Carundy m277. New banner art (upload hero-art.svg), sharp project previews, search result and View all fixes.
+
 # Carundy m276. Premier looks the same in the search bar and the chat.
 
 # Carundy m275. New bottom bar icons with Home, project search and a 3-across project grid.
