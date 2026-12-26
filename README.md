@@ -1,3 +1,5 @@
+# Carundy m226. New tablet artwork on the home banner (upload hero-tablet.webp too), smaller banner text and button, home animation ground matches Layers.
+
 # Carundy m225. Phone home screen no longer scrolls.
 
 # Carundy m224. Premier keyboard moves in one smooth step; soft ground back under the home animation.
