@@ -1,3 +1,5 @@
+# Carundy m261. Remove BG clears the pale blur left around leaves and other strong-coloured objects on flat backdrops.
+
 # Carundy m260. Remove BG is strict on perfectly flat backdrops: pale subjects (cream petals) stay, soft floor shadow goes.
 
 # Carundy m245. Smart brush follows the AI outline on busy photos too; no colour guessing.
