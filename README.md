@@ -1,3 +1,5 @@
+# Carundy m269. Coloured backdrops: cleared up to the outline so same-colour clothes stay; backdrop tint removed from hair edges.
+
 # Carundy m268. Smart Erase and Restore: touch part of a region and the whole region follows. Condensed unchanged.
 
 # Carundy m267. Painted checkerboards: trapped squares follow the square pattern, loose specks are swept, white objects stay.
