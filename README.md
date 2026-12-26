@@ -1,3 +1,5 @@
+# Carundy m266. Remove BG recognises painted "fake transparent" checkerboards and keeps the objects on them.
+
 # Carundy m265. Remove BG zoom: up to 30x, follows your fingers, no accidental stroke when pinching, double tap to zoom in and out.
 
 # Carundy m264. Reopening Remove BG keeps your original, so Erase and Restore still work after Done.

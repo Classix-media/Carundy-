@@ -1105,7 +1105,20 @@ function bgStrict(D,W,H,B){const N=W*H,d=new Uint8Array(N),seen=new Uint8Array(N
  /* tiny backdrop holes locked inside hair, chains or lattice: pure backdrop in the middle, strong-coloured object all round */
  const hole=new Uint8Array(N);for(let s0=0;s0<N;s0++){if(hole[s0]||seen[s0]||d[s0]>=100)continue;const g=[s0];hole[s0]=1;let pure=0,hard=0,soft=0;for(let i=0;i<g.length;i++){const q=g[i];if(d[q]<12)pure++;nb(q,n=>{if(seen[n])return;if(d[n]>=100)hard++;else if(!hole[n]){hole[n]=1;g.push(n)}})}if(pure>g.length*.15&&g.length<N/150&&hard>g.length*.08)for(const q of g)seen[q]=1}
  for(let q=0;q<N;q++){if(seen[q]){D[q*4+3]=0;continue}let e=false;nb(q,n=>{if(seen[n])e=true});if(e)D[q*4+3]*=Math.max(.35,Math.min(1,(d[q]-6)/30))}BGGRAD=false;bgClean(D,W,H);return true}
-function bgPlain(D,W,H){const B=bgBack(D,W,H);if(!B)return false;if(bgFlat(D,W,H,B))return bgStrict(D,W,H,B);const diff=q=>Math.max(Math.abs(D[q*4]-B[0]),Math.abs(D[q*4+1]-B[1]),Math.abs(D[q*4+2]-B[2]));
+/* "fake transparent" pictures: grey and white squares painted into the photo */
+function bgChecker(D,W,H){const lum=i=>Math.min(D[i],D[i+1],D[i+2])>165&&Math.max(D[i],D[i+1],D[i+2])-Math.min(D[i],D[i+1],D[i+2])<10?D[i+1]:-1,hs=new Array(256).fill(0),lines=[[1,1,1,0,W],[1,H-2,1,0,W],[1,1,0,1,H],[W-2,1,0,1,H]];let n=0,all=0;
+ for(const[x,y,a,b,len]of lines)for(let k=0;k<len-2;k++){const v=lum(((y+b*k)*W+x+a*k)*4);all++;if(v>=0){hs[v]++;n++}}if(n<all*.35)return null;
+ const near=v=>hs.slice(Math.max(0,v-4),v+5).reduce((s,x)=>s+x,0),top=skip=>{let best=-1,m=0;for(let v=165;v<256;v++)if(Math.abs(v-skip)>10){const c=near(v)+hs[v]/1000;if(c>m){m=c;best=v}}return best},a=top(-99),b=top(a);
+ if(b<0||near(a)<n*.2||near(b)<n*.2||near(a)+near(b)<n*.7)return null;
+ let flips=0;for(const[x,y,p,q,len]of lines){let last=0;for(let k=0;k<len-2;k++){const v=lum(((y+q*k)*W+x+p*k)*4),c=Math.abs(v-a)<=4?1:Math.abs(v-b)<=4?2:0;if(c){if(last&&c!==last)flips++;last=c}}}return flips<8?null:[Math.min(a,b),Math.max(a,b)]}
+function bgUncheck(D,W,H,[lo,hi]){const N=W*H,ok=new Uint8Array(N),seen=new Uint8Array(N),got=new Uint8Array(N);for(let q=0;q<N;q++){const v=lum(q*4);ok[q]=v>=lo-9&&v<=hi+9}
+ function lum(i){return Math.max(D[i],D[i+1],D[i+2])-Math.min(D[i],D[i+1],D[i+2])<14?D[i+1]:-99}
+ const nb=(q,f)=>{const x=q%W;if(x)f(q-1);if(x<W-1)f(q+1);if(q>=W)f(q-W);if(q<N-W)f(q+W)};
+ for(let s0=0;s0<N;s0++){if(!ok[s0]||got[s0])continue;const g=[s0];got[s0]=1;let edge=false,A=0,B=0;for(let i=0;i<g.length;i++){const q=g[i],x=q%W,v=D[q*4+1];if(!x||x===W-1||q<W||q>=N-W)edge=true;if(Math.abs(v-lo)<=4)A++;else if(Math.abs(v-hi)<=4)B++;nb(q,m=>{if(ok[m]&&!got[m]){got[m]=1;g.push(m)}})}
+  /* outside: touches the frame. Holes between branches: both square colours, or a flat patch of one of them */
+  if(edge||(g.length>40&&A+B>g.length*.85&&(Math.min(A,B)>g.length*.2||g.length>400)))for(const q of g)seen[q]=1}
+ for(let q=0;q<N;q++){if(seen[q]){D[q*4+3]=0;continue}let e=false;nb(q,m=>{if(seen[m])e=true});if(e)D[q*4+3]*=.6}BGGRAD=false;bgClean(D,W,H);return true}
+function bgPlain(D,W,H){const CK=bgChecker(D,W,H);if(CK)return bgUncheck(D,W,H,CK);const B=bgBack(D,W,H);if(!B)return false;if(bgFlat(D,W,H,B))return bgStrict(D,W,H,B);const diff=q=>Math.max(Math.abs(D[q*4]-B[0]),Math.abs(D[q*4+1]-B[1]),Math.abs(D[q*4+2]-B[2]));
  const seen=new Uint8Array(W*H),st=[],flat_=q=>{const x=q%W,a=(x>2?q-3:q)*4,b=(x<W-3?q+3:q)*4,c=(q>=W*3?q-W*3:q)*4,d=(q<W*(H-3)?q+W*3:q)*4;for(let j=0;j<3;j++)if(Math.abs(D[a+j]-D[b+j])>14||Math.abs(D[c+j]-D[d+j])>14)return false;return true},push=(q,p)=>{if(!seen[q]&&(diff(q)<34||(p!==undefined&&Math.max(Math.abs(D[q*4]-D[p*4]),Math.abs(D[q*4+1]-D[p*4+1]),Math.abs(D[q*4+2]-D[p*4+2]))<5&&flat_(q)))){seen[q]=1;st.push(q)}};for(let x=0;x<W;x++){push(x);if(diff((H-1)*W+x)<16)push((H-1)*W+x)}for(let y=0;y<H;y++){push(y*W);push(y*W+W-1)}
  while(st.length){const q=st.pop(),x=q%W;if(x)push(q-1,q);if(x<W-1)push(q+1,q);if(q>=W)push(q-W,q);if(q<W*(H-1))push(q+W,q)}
  let all=0,far_=0;for(let q=0;q<W*H;q++)if(seen[q]){all++;if(diff(q)>=45)far_++}BGGRAD=far_>all*.08;
