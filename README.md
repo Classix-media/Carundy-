@@ -1,3 +1,5 @@
+# Carundy m221. Remover polish, sensing brush, new home card art, structured tablet home, chat and toolbar fixes.
+
 # Carundy m220. Update notice and visible version number.
 
 # Carundy m219. Redesigned background remover, home creative card, tablet layout, sensing erase/restore, fixes.
