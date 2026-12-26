@@ -1,3 +1,5 @@
+# Carundy m235. Condensed no longer paints the backdrop back in or splits the photo into bands: one method for every element.
+
 # Carundy m234. Condensed removes coloured backdrops too, keeping both dark and light dust or grain.
 
 # Carundy m233. Condensed keeps water, bubbles and glass see-through on dark backdrops instead of leaving black patches.
