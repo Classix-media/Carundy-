@@ -1,3 +1,5 @@
+# Carundy m265. Remove BG zoom: up to 30x, follows your fingers, no accidental stroke when pinching, double tap to zoom in and out.
+
 # Carundy m264. Reopening Remove BG keeps your original, so Erase and Restore still work after Done.
 
 # Carundy m263. Faint objects survive on clean flat backdrops, pale things near the bottom are no longer taken as shadow, smart brush stops at fainter edges.
