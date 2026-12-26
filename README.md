@@ -1,3 +1,7 @@
+# Carundy m220. Update notice and visible version number.
+
+# Carundy m219. Redesigned background remover, home creative card, tablet layout, sensing erase/restore, fixes.
+
 # Carundy m218. New background remover studio (home and workspace), sharper edges, plain-backdrop and object support; natural 3D tilt; steady font panel.
 
 # Carundy m217. 7 MB portrait background remover with sharper edges; much smaller JPG exports by default.

@@ -1,5 +1,5 @@
-const C='carundy-m218',F=['./','index.html','fonts.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-1024.png','apple-touch-icon.png','icon-maskable-192.png','icon-maskable-512.png'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>Promise.allSettled(F.map(f=>c.add(new Request(f,{cache:'reload'}))))).then(()=>self.skipWaiting())));
+const C='carundy-m220',F=['./','index.html','fonts.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-1024.png','apple-touch-icon.png','icon-maskable-192.png','icon-maskable-512.png'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(async c=>{const get=f=>c.add(new Request(f,{cache:'reload'}));await get('index.html');await Promise.allSettled(F.map(get))}).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('carundy')&&n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 /* Newest copy when online; saved copy when offline or the network is slow */
 self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET'||new URL(q.url).origin!==location.origin)return;
