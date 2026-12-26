@@ -1063,6 +1063,9 @@ const bgAI=(d,w,h)=>new Promise((ok,no)=>{bgWk();const fail=m=>{BGW.terminate();
 function bgMain(A,W,H){const N=W*H,lab=new Int32Array(N),sc=[0];let id=0,top=0;for(let s0=0;s0<N;s0++){if(A[s0]<=128||lab[s0])continue;id++;const g=[s0];lab[s0]=id;let n=0,sx=0,sy=0;while(g.length){const q=g.pop(),x=q%W;n++;sx+=x;sy+=(q/W)|0;for(const m of[x?q-1:-1,x<W-1?q+1:-1,q-W,q+W])if(m>=0&&m<N&&!lab[m]&&A[m]>128){lab[m]=id;g.push(m)}}
   const v=n*(1-.6*Math.min(1,Math.hypot(sx/n/W-.5,sy/n/H-.55)*1.6));sc.push(v);if(v>top)top=v}
  if(id<2)return A;const keep=new Float32Array(N);for(let q=0;q<N;q++)keep[q]=lab[q]&&sc[lab[q]]>=top*.4?1:0;boxBlurF(keep,W,H,Math.max(3,Math.round(W/80)));for(let q=0;q<N;q++)if(keep[q]<.02)A[q]=0;return A}
+/* solid inside of the subject stays whole; the outer rim is pulled in so no backdrop clings to it */
+function bgTight(D,O,A,W,H){const N=W*H,m=Math.max(W,H),core=new Float32Array(N),al=new Float32Array(N);for(let q=0;q<N;q++){core[q]=A[q]>225?1:0;al[q]=D[q*4+3]/255}boxBlurF(core,W,H,Math.max(4,Math.round(m/220)));const near=al.slice();boxBlurF(near,W,H,Math.max(2,Math.round(m/800)));
+ for(let q=0;q<N;q++){const i=q*4;if(core[q]>.985){D[i]=O[i];D[i+1]=O[i+1];D[i+2]=O[i+2];D[i+3]=O[i+3];continue}const t=Math.max(0,Math.min(1,(near[q]-.38)/.34));D[i+3]=Math.min(D[i+3],O[i+3]*t*t*(3-2*t))}}
 function bgRefine(D,A,W,H){const N=W*H,r=Math.max(2,Math.round(Math.max(W,H)/600)),I=new Float32Array(N),p=new Float32Array(N);for(let q=0;q<N;q++){I[q]=(D[q*4]*.3+D[q*4+1]*.59+D[q*4+2]*.11)/255;p[q]=A[q]/255}
  const mI=I.slice(),mp=p.slice(),a=new Float32Array(N),b=new Float32Array(N);boxBlurF(mI,W,H,r*2);boxBlurF(mp,W,H,r*2);for(let q=0;q<N;q++){a[q]=I[q]*p[q];b[q]=I[q]*I[q]}boxBlurF(a,W,H,r*2);boxBlurF(b,W,H,r*2);
  for(let q=0;q<N;q++){a[q]=(a[q]-mI[q]*mp[q])/(b[q]-mI[q]*mI[q]+.0002);b[q]=mp[q]-a[q]*mI[q]}boxBlurF(a,W,H,r*2);boxBlurF(b,W,H,r*2);
@@ -1146,7 +1149,7 @@ const bgxI={x:'<path d="M19 12H5m6-6-6 6 6 6"/>',u:'<path d="M9 7 4 12l5 5M4 12h
 function bgClose(){$('#stu')?.remove();$('#brr')?.remove();ST=null}
 function bgEnd(){bgClose()}
 function bgStudio(bm,l){bgClose();const q=Math.min(1,2200/Math.max(bm.width,bm.height)),W=Math.round(bm.width*q),H=Math.round(bm.height*q),o=cnv(W,H);o.getContext('2d').drawImage(bm,0,0,W,H);
- ST={o,l,out:cnv(W,H),tool:'',smart:true,size:28,off:60,done:false,core:null,hist:[],redo:[],z:1,x:0,y:0};ST.out.getContext('2d').drawImage(o,0,0);ST.ghost=o.toDataURL('image/jpeg',.85);ST.map=bgMap(o.getContext('2d').getImageData(0,0,W,H).data,W,H);
+ ST={o,l,out:cnv(W,H),tool:'',smart:false,size:28,off:60,done:false,core:null,hist:[],redo:[],z:1,x:0,y:0};ST.out.getContext('2d').drawImage(o,0,0);ST.ghost=o.toDataURL('image/jpeg',.85);ST.map=bgMap(o.getContext('2d').getImageData(0,0,W,H).data,W,H);
  const B=(k,t)=>`<button class="tl" data-bgx="${k}">${ic_(k)}<span>${t}</span></button>`,ic_=k=>bgxic(bgxI[k]),R=(k,t,a,b)=>`<label>${t}<input type="range" data-bgr="${k}" min="${a}" max="${b}" value="${ST[k]}"></label>`;
  const d=document.createElement('div');d.id='stu';d.innerHTML=bgxBGCSS+`<header><div class="bl"><button class="ib" data-bgx="x" aria-label="Back">${ic('back',26)}</button><button class="ib" data-bgx="u" aria-label="Undo">${ic('undo',24)}</button><button class="ib" data-bgx="y" aria-label="Redo">${ic('redo',24)}</button></div><b>Remove BG</b><button class="ib go" data-bgx="ok" aria-label="Done">${ic('chk',26)}</button></header>
 <main id="bgxbox"></main><div class="rng">${R('size','Size',6,80)}${R('off','Offset',0,140)}</div><nav>${B('a','Remove BG')}${B('c','Condensed')}${B('e','Erase')}${B('r','Restore')}${B('s','Smart')}${B('d','Download')}</nav>`;
@@ -1159,8 +1162,8 @@ const bgSnap=()=>{const c=cnv(ST.o.width,ST.o.height);c.getContext('2d').drawIma
 function bgMark(){ST.hist.push(bgSnap());if(ST.hist.length>8)ST.hist.shift();ST.redo=[];ST.done=true}
 async function bgProcess(m){const T=ST;if(!T||BGBUSY)return;BGBUSY=true;T.tool=m;bgShow(true);bgSay('Preparing your photo',true);
  try{await new Promise(r=>setTimeout(r,60));const W=T.o.width,H=T.o.height,S=T.o.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H),D=S.data;
-  if(m==='c'){bgSay('Lifting the fine particles',true);await new Promise(r=>setTimeout(r,900));await bgCondensed(D,W,H)}else if(!bgPlain(D,W,H)){const A=bgMain(await bgAI(new Uint8ClampedArray(D),W,H),W,H);bgSay('Polishing the edges',true);await new Promise(r=>setTimeout(r,60));bgRefine(D,A,W,H);bgClean(D,W,H)}
-  if(ST===T){bgMark();const x=T.out.getContext('2d');x.putImageData(S,0,0);if(m==='a'&&!T.map)T.map=bgMapAI(D,W,H);T.core=bgSmall(T.out);T.tool='e';bgShow();bgSay('Ready. Touch to erase or restore')}}
+  if(m==='c'){bgSay('Lifting the fine particles',true);await new Promise(r=>setTimeout(r,900));await bgCondensed(D,W,H)}else if(!bgPlain(D,W,H)){const A=bgMain(await bgAI(new Uint8ClampedArray(D),W,H),W,H);bgSay('Polishing the edges',true);await new Promise(r=>setTimeout(r,60));const O=new Uint8ClampedArray(D);bgRefine(D,A,W,H);bgClean(D,W,H);bgTight(D,O,A,W,H)}
+  if(ST===T){bgMark();const x=T.out.getContext('2d');x.putImageData(S,0,0);if(m==='a'&&!T.map)T.map=bgMapAI(D,W,H);T.core=bgSmall(T.out);T.tool='';bgShow();bgSay('Done. Choose Erase or Restore if you want to touch up')}}
  catch(e){if(ST===T){T.tool='';bgShow();bgSay(e.message||'Could not remove the background')}}finally{BGBUSY=false}}
 async function bgUse(){const T=ST;if(!T||!T.done)return;const out=cnv(T.o.width,T.o.height);out.getContext('2d').drawImage(T.out,0,0);bgClose();let l=T.l;
  if(!l){const bm=await createImageBitmap(T.o),id=uid(),src='ph'+uid(),W=bm.width,H=bm.height;BM[src]=bm;l={id:uid(),t:'img',src,nm:'Photo',x:W/2,y:H/2,w:W,h:H,s:1,r:0,o:1,v:1};await start({id,name:'Photo edit',W,H,n:1,bg:'',pe:1,layers:[l]});sel=l.id;ui();render();l=cur_()}
