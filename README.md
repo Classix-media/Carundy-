@@ -1,3 +1,7 @@
+# Carundy m276. Premier looks the same in the search bar and the chat.
+
+# Carundy m275. New bottom bar icons with Home, project search and a 3-across project grid.
+
 # Carundy m274. Screen film removed from the tablet art.
 
 # Carundy m273. Home bottom bar, shorter banner text, tablet art without the white rim.
