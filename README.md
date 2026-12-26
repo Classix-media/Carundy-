@@ -1,3 +1,5 @@
+# Carundy m240. Remove BG clears flat coloured backdrops cleanly, Restore shows erased parts faded, smart brush stays under your finger.
+
 # Carundy m239. Condensed fills dust streaks only deep inside the body, keeping edges clean.
 
 # Carundy m238. Condensed: clean cut with no fill step, so no dark edges round dust.
