@@ -1,3 +1,7 @@
+# Carundy m242. Busy photos: general IS-Net AI model (people and objects), keeps the main near subject.
+
+# Carundy m241. Remove BG handles gradient and glow backdrops and no longer punches holes in faces.
+
 # Carundy m240. Remove BG clears flat coloured backdrops cleanly, Restore shows erased parts faded, smart brush stays under your finger.
 
 # Carundy m239. Condensed fills dust streaks only deep inside the body, keeping edges clean.
