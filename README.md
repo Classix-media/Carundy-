@@ -1,3 +1,9 @@
+# Carundy m301. Enhance only cleans: no sharpening or added detail.
+
+# Carundy m300. Every photo gets a light clean and larger output for zooming.
+
+# Carundy m299. Gentle enhance that leaves pores and grain alone; sliders removed.
+
 # Carundy m298. Enhance repairs soft photos and goes gently on clear ones.
 
 # Carundy m297. Enhance removes heavy noise; Grain clean sets itself.
