@@ -1,4 +1,4 @@
-# Carundy m320. Remove BG: AI Pro test button (BiRefNet lite).
+# Carundy m321. AI Pro removed; same as m319.
 
 # Carundy m319. Object rule: finer outline pass, less backdrop rim.
 
