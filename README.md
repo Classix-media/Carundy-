@@ -1,3 +1,5 @@
+# Carundy m294. Enhance photo: texture-safe detail, plus AI detail for small photos.
+
 # Carundy m293. Smooth skin edges after Remove BG.
 
 # Carundy m292. Removes sky or backdrop blend left on the edges.
