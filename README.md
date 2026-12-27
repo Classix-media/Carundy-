@@ -1,3 +1,5 @@
+# Carundy m328. Faster flat backdrops, peeled colour rim, Smart Erase keeps the outline.
+
 # Carundy m327. Smart Restore: one dab brings back the whole erased piece, not the backdrop.
 
 # Carundy m326 also: tighter edge rule keeps same-colour jackets.
