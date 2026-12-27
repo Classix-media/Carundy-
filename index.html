@@ -1577,24 +1577,23 @@ function enCrisp(c){const W=c.width,H=c.height,X=c.getContext('2d',{willReadFreq
   const out=new Uint8ClampedArray(d);for(let q=0;q<N;q++){const t=Math.max(0,Math.min(1,(hi[q]-lo[q]-38)/45));if(!t)continue;const v=((s[q]>(lo[q]+hi[q])/2?hi[q]:lo[q])-s[q])*.45*t,i=q*4;out[i]+=v;out[i+1]+=v;out[i+2]+=v}
   d.set(out);X.putImageData(I,0,a,0,y0-a,W,Math.min(400,H-y0))}
  return c}
-/* works in strips so full-size photos keep every pixel.
-   Texture rule: never wash out. Clean only real noise (sig), then lift the fine detail that is already in the photo */
-function enDetail(src,sig,amt){const W=src.width,H=src.height,c=cnv(W,H),X=c.getContext('2d'),S=src.getContext('2d',{willReadFrequently:true}),L=Math.max(W,H),M=32;
- const core=(v,t)=>v>t?v-t:v<-t?v+t:0;
- for(let y0=0;y0<H;y0+=400){const a=Math.max(0,y0-M),b=Math.min(H,y0+400+M),h=b-a,I=S.getImageData(0,a,W,h),d=I.data,N=W*h;if(sig)enClean(d,W,h,sig,.35);
-  if(amt){const Y=new Float32Array(N);for(let q=0;q<N;q++)Y[q]=d[q*4]*.299+d[q*4+1]*.587+d[q*4+2]*.114;
-   const r=Math.max(1,Math.round(L/1800)),e=enSharp(Y,W,h,r,1),f=Y.slice(),m=Y.slice();boxBlurF(f,W,h,r);boxBlurF(m,W,h,r*3);
-   for(let q=0;q<N;q++){let v=amt*(.6*e[q]+1.1*core(Y[q]-f[q],.6)+.45*core(f[q]-m[q],1));v=16*Math.tanh(v/16);const i=q*4;d[i]+=v;d[i+1]+=v;d[i+2]+=v}}
+/* works in strips so full-size photos keep every pixel */
+function enDetail(src,grn,amt){const W=src.width,H=src.height,c=cnv(W,H),X=c.getContext('2d'),S=src.getContext('2d',{willReadFrequently:true}),L=Math.max(W,H),M=32,sig=grn?Math.max(12,enNoise(src)*(.5+grn*.6)):0;
+ for(let y0=0;y0<H;y0+=400){const a=Math.max(0,y0-M),b=Math.min(H,y0+400+M),h=b-a,I=S.getImageData(0,a,W,h),d=I.data,N=W*h,Y=new Float32Array(N);if(sig)enClean(d,W,h,sig,Math.min(.9,.45+grn));
+  if(amt){for(let q=0;q<N;q++)Y[q]=d[q*4]*.299+d[q*4+1]*.587+d[q*4+2]*.114;
+   const r=Math.max(1,Math.round(L/2000+amt-.5)),e=enSharp(Y,W,h,r,1),s=Y.slice(),E=new Float32Array(N);boxBlurF(s,W,h,r+1);
+   for(let q=W;q<N-W;q++)E[q]=Math.abs(s[q+1]-s[q-1])+Math.abs(s[q+W]-s[q-W]);boxBlurF(E,W,h,r+1);
+   /* full strength on real edges, very light on skin and flat areas so grain is not raised */
+   for(let q=0;q<N;q++){let v=e[q]*amt*(.2+.8*Math.max(0,Math.min(1,(E[q]-5)/16)));v=18*Math.tanh(v/18);const i=q*4;d[i]+=v;d[i+1]+=v;d[i+2]+=v}}
   X.putImageData(I,0,a,0,y0-a,W,Math.min(400,H-y0))}
  return c}
 function enShow(){if(!EN)return;const v=$('#bgxcv'),s=EN.cmp?EN.o:EN.out;v.width=EN.out.width;v.height=EN.out.height;const x=v.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(s,0,0,v.width,v.height);enZoom();v.style.filter=ENBUSY?'blur(7px) brightness(.75)':'';
  for(const b of document.querySelectorAll('#stu [data-enx]')){const k=b.dataset.enx;b.classList.toggle('on',k==='n'||(k==='c'&&EN.cmp));if(k!=='x')b.disabled=ENBUSY}}
 const enWait=()=>new Promise(r=>setTimeout(r,60));
 async function enRun(){const T=EN;if(!T||ENBUSY)return;ENBUSY=true;T.cmp=false;enShow();bgSay('Enhancing, texture kept',true);await enWait();
- try{let src=T.o;const n=enNoise(src),sig=n>3?Math.min(10,n*1.1):0,amt=.8+.4*(T.blur||0),z=Math.min(2,3600/Math.max(src.width,src.height));
-  if(sig)src=enDetail(src,sig,0);
-  if(z>1.15){const u=cnv(Math.round(src.width*z),Math.round(src.height*z)),x=u.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(src,0,0,u.width,u.height);src=u}
-  T.out=enDetail(src,0,amt)}catch(e){console.error(e);toast('This photo is too large for the phone memory')}
+ try{let src=T.o;const g=Math.max(.4,T.grn/100),amt=0,z=Math.min(2,3600/Math.max(src.width,src.height));
+  if(z>1.15){src=enDetail(src,g,0);const u=cnv(Math.round(src.width*z),Math.round(src.height*z)),x=u.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(src,0,0,u.width,u.height);T.out=enDetail(u,0,amt)}
+  else T.out=enDetail(src,g,amt);enCrisp(T.out)}catch(e){console.error(e);toast('This photo is too large for the phone memory')}
  ENBUSY=false;if(EN===T){enShow();bgSay('')}}
 const enNote=t=>{bgSay(t);setTimeout(()=>{if(EN&&!ENBUSY)bgSay('')},3000)};
 /* same zoom as Remove BG: pinch up to 30x, drag to move, double tap */
