@@ -1,3 +1,7 @@
+# Carundy m304. Optional AI clarity button using a small free model on the phone.
+
+# Carundy m303. Enhance is offline and fast again; AI download removed.
+
 # Carundy m302. AI model rebuilds photos up to 1280px at double size.
 
 # Carundy m301. Enhance only cleans: no sharpening or added detail.
