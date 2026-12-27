@@ -1,3 +1,5 @@
+# Carundy m302. AI model rebuilds photos up to 1280px at double size.
+
 # Carundy m301. Enhance only cleans: no sharpening or added detail.
 
 # Carundy m300. Every photo gets a light clean and larger output for zooming.
