@@ -1309,7 +1309,7 @@ function bgOutline(T,D,W,H){const N=W*H,O=T.o.getContext('2d',{willReadFrequentl
 async function bgProcess(m){const T=ST;if(!T||BGBUSY)return;BGBUSY=true;T.tool=m;bgShow(true);bgSay('Preparing your photo',true);
  try{await new Promise(r=>setTimeout(r,60));const W=T.o.width,H=T.o.height,S=T.o.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H),D=S.data;
   if(m==='c'){bgSay('Lifting the fine particles',true);await new Promise(r=>setTimeout(r,900));await bgCondensed(D,W,H)}else if(!bgPlain(D,W,H)){const A=bgMain(await bgAI(new Uint8ClampedArray(D),W,H),W,H);bgSay('Polishing the edges',true);await new Promise(r=>setTimeout(r,60));const O=new Uint8ClampedArray(D);bgRefine(D,A,W,H);bgClean(D,W,H);bgTight(D,O,A,W,H)}
-  if(ST===T){const hu=bgHue(T);if(hu)bgColour(T,D,W,H,hu);bgSecond(T,D,W,H);bgPolish(D,W,H);if(m==='a'&&!bgGlow(T,D,W,H)){bgSpare(T,D,W,H);await bgPerson(T,D,T.o.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H).data,W,H);if(ST!==T)return;if(bgWall(T))bgHairClean(D,W,H)}bgMark();const x=T.out.getContext('2d');x.putImageData(S,0,0);T.auto=cnv(T.out.width,T.out.height);T.auto.getContext('2d').drawImage(T.out,0,0);if(m==='a'&&!T.map)T.map=bgMapAI(D,W,H);T.core=bgSmall(T.out);T.tool='';bgShow();bgSay('')}}
+  if(ST===T){const hu=bgHue(T);if(hu)bgColour(T,D,W,H,hu);bgSecond(T,D,W,H);bgPolish(D,W,H);if(m==='a'&&!await bgRoom(T,D,W,H)&&!bgGlow(T,D,W,H)){bgSpare(T,D,W,H);await bgPerson(T,D,T.o.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H).data,W,H);if(ST!==T)return;if(bgWall(T))bgHairClean(D,W,H)}bgMark();const x=T.out.getContext('2d');x.putImageData(S,0,0);T.auto=cnv(T.out.width,T.out.height);T.auto.getContext('2d').drawImage(T.out,0,0);if(m==='a'&&!T.map)T.map=bgMapAI(D,W,H);T.core=bgSmall(T.out);T.tool='';bgShow();bgSay('')}}
  catch(e){if(ST===T){T.tool='';bgShow();bgSay(e.message||'Could not remove the background')}}finally{BGBUSY=false}}
 async function bgUse(){const T=ST;if(!T||!T.done)return;const out=cnv(T.o.width,T.o.height);out.getContext('2d').drawImage(T.out,0,0);bgClose();let l=T.l;
  if(!l){const bm=await createImageBitmap(T.o),id=uid(),src='ph'+uid(),W=bm.width,H=bm.height;BM[src]=bm;l={id:uid(),t:'img',src,nm:'Photo',x:W/2,y:H/2,w:W,h:H,s:1,r:0,o:1,v:1};await start({id,name:'Photo edit',W,H,n:1,bg:'',pe:1,layers:[l]});sel=l.id;ui();render();l=cur_()}
@@ -1457,7 +1457,7 @@ function bgHairClean(D,W,H){const N=W*H,R=Math.max(12,Math.round(Math.max(W,H)/2
  for(let n=0;n<N;n++)if(zone[n])D[n*4+3]=Math.min(D[n*4+3],255*Math.max(0,Math.min(1,(m[n]-.28)/.42)));
  bgSpecks(D,W,H,Math.max(60,N/2500))}
 /* glow backdrops (bright centre fading to dark edges): follow the soft fade from the frame and stop at the first outline. Used only when the first cut left glow behind */
-function bgGlowMap(T){if(T.glow!==undefined)return T.glow;const W=T.o.width,H=T.o.height,q=Math.min(1,900/Math.max(W,H)),w=Math.round(W*q),h=Math.round(H*q),N=w*h,cx=cnv(w,h).getContext('2d',{willReadFrequently:true});cx.drawImage(T.o,0,0,w,h);const O=cx.getImageData(0,0,w,h).data;
+function bgGlowMap(T){if(T.glow!==undefined)return T.glow;if(bgMixed(T)>=.15)return T.glow=null;const W=T.o.width,H=T.o.height,q=Math.min(1,900/Math.max(W,H)),w=Math.round(W*q),h=Math.round(H*q),N=w*h,cx=cnv(w,h).getContext('2d',{willReadFrequently:true});cx.drawImage(T.o,0,0,w,h);const O=cx.getImageData(0,0,w,h).data;
  const C=[0,1,2].map(k=>{const f=new Float32Array(N);for(let n=0;n<N;n++)f[n]=O[n*4+k];boxBlurF(f,w,h,1);return f}),dif=(a,b)=>Math.hypot(C[0][a]-C[0][b],C[1][a]-C[1][b],C[2][a]-C[2][b]);
  const soft=n=>{const x=n%w,y=(n/w)|0;return dif(x>2?n-3:n,x<w-3?n+3:n)<13&&dif(y>2?n-3*w:n,y<h-3?n+3*w:n)<13},nb=(p,f)=>{const x=p%w;if(x)f(p-1);if(x<w-1)f(p+1);if(p>=w)f(p-w);if(p<N-w)f(p+w)};
  const M=new Uint8Array(N),g=[],add=n=>{if(!M[n]&&soft(n)){M[n]=1;g.push(n)}};for(let x=0;x<w;x++)add(x);for(let y=0;y<h*.6;y++){add(y*w);add(y*w+w-1)}
@@ -1471,6 +1471,13 @@ function bgGlow(T,D,W,H){const G=bgGlowMap(T);if(!G)return false;const{w,h,q,N,M
  const F=new Float32Array(N);for(let n=0;n<N;n++)F[n]=M[n]?0:1;boxBlurF(F,w,h,1);const m=cnv(w,h),mx=m.getContext('2d'),I=mx.createImageData(w,h);for(let n=0;n<N;n++)I.data[n*4+3]=Math.max(0,Math.min(1,(F[n]-.35)/.5))*255;mx.putImageData(I,0,0);
  const a=cnv(W,H).getContext('2d',{willReadFrequently:true});a.imageSmoothingQuality='high';a.drawImage(m,0,0,W,H);const A=a.getImageData(0,0,W,H).data,S=T.o.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H).data;
  for(let i=0;i<D.length;i+=4){D[i]=S[i];D[i+1]=S[i+1];D[i+2]=S[i+2];D[i+3]=Math.min(S[i+3],A[i+3])}bgSpecks(D,W,H,Math.max(60,W*H/600));return true}
+/* real rooms (walls, ceiling, fans, other objects): colour can't separate these, so when the frame is mixed and the AI disagrees with the colour cut, the AI cut wins */
+function bgMixed(T){const c=bgSmall(T.o,200),W=c.width,H=c.height,D=c.data,E=[];for(let x=0;x<W;x++)E.push(x*4,(W+x)*4);for(let y=0;y<H*.75;y++)E.push(y*W*4,(y*W+W-1)*4);
+ const B=[0,1,2].map(k=>E.map(i=>D[i+k]).sort((a,b)=>a-b)[E.length>>1]);return E.filter(i=>Math.hypot(D[i]-B[0],D[i+1]-B[1],D[i+2]-B[2])>50).length/E.length}
+async function bgRoom(T,D,W,H){if(bgGlowMap(T)||bgMixed(T)<.15)return false;const O=T.o.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H).data;bgSay('Looking at the person',true);
+ let A;try{A=await bgAI(new Uint8ClampedArray(O),W,H)}catch(e){toast('This scene needs the AI, which could not load. Check your internet.');return false}
+ let person=0,extra=0;for(let n=0;n<W*H;n++){if(A[n]>128)person++;else if(A[n]<30&&D[n*4+3]>128)extra++}if(person<W*H*.1||person>W*H*.9||extra<W*H*.04)return false;
+ A=bgMain(A,W,H);D.set(O);bgRefine(D,A,W,H);bgClean(D,W,H);bgTight(D,O,A,W,H);T.wall=null;return true}
 /* after Remove BG: give back clothes that were taken for backdrop */
 function bgSpare(T,D,W,H){const S=bgWall(T);if(!S)return;const O=T.o.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H).data;
  for(let y=0,n=0;y<H;y++){const v=Math.min(S.H-1,y*S.q|0)*S.W;for(let x=0;x<W;x++,n++){const p=v+Math.min(S.W-1,x*S.q|0),i=n*4;if(!S.B[p]&&!S.hair[p]&&S.R[p]>30&&D[i+3]<250){D[i]=O[i];D[i+1]=O[i+1];D[i+2]=O[i+2];D[i+3]=O[i+3]}}}}

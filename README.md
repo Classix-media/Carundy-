@@ -1,3 +1,5 @@
+# Carundy m289. Remove BG: busy rooms go to the AI person cut-out.
+
 # Carundy m288. Fixes m285 clothing protection putting glow backdrops back.
 
 # Carundy m287. Remove BG: hair edge tint and loose bits cleanup.
