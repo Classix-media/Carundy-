@@ -1478,10 +1478,8 @@ async function bgRoom(T,D,W,H){if(bgGlowMap(T)||bgMixed(T)<.15)return false;cons
  let A;try{A=await bgAI(new Uint8ClampedArray(O),W,H)}catch(e){toast('This scene needs the AI, which could not load. Check your internet.');return false}
  let person=0,extra=0;for(let n=0;n<W*H;n++){if(A[n]>128)person++;else if(A[n]<30&&D[n*4+3]>128)extra++}if(person<W*H*.1||person>W*H*.9||extra<W*H*.04)return false;
  A=bgMain(A,W,H);D.set(O);bgRefine(D,A,W,H);bgClean(D,W,H);bgTight(D,O,A,W,H);bgFringe(D,O,W,H);T.wall=null;return true}
-/* AI cuts on real scenes: the outermost pixels that look like the scene behind are pulled in and recoloured from just inside. Pixels that look like the person are left alone */
+/* AI cuts on real scenes: the outermost pixels that look like the scene behind are recoloured from just inside; the outline itself is never moved. Pixels that look like the person are left alone */
 function bgFringe(D,O,W,H){const N=W*H,r=Math.max(3,Math.round(Math.max(W,H)/190)),dist=new Uint8Array(N).fill(255),ref=new Int32Array(N),out=new Float32Array(N);let front=[];
- const al=new Float32Array(N);for(let n=0;n<N;n++)al[n]=D[n*4+3]/255;boxBlurF(al,W,H,Math.max(2,Math.round(Math.max(W,H)/330)));
- for(let n=0;n<N;n++){const v=Math.max(0,Math.min(1,(al[n]-.6)/.32));D[n*4+3]=Math.min(D[n*4+3],255*v*v*(3-2*v))}
  for(let n=0;n<N;n++)if(D[n*4+3]<40){out[n]=1;dist[n]=0;front.push(n)}
  const nb=(p,f)=>{const x=p%W;if(x)f(p-1);if(x<W-1)f(p+1);if(p>=W)f(p-W);if(p<N-W)f(p+W)};
  for(let k=1;k<=r+1;k++){const next=[];for(const p of front)nb(p,n=>{if(dist[n]===255){dist[n]=k;next.push(n)}});front=next}

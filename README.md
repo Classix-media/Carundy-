@@ -1,3 +1,5 @@
+# Carundy m291. Edge cleanup now only recolours; it no longer shrinks the outline.
+
 # Carundy m290. AI cut-outs: background fringe cleanup on edges.
 
 # Carundy m289. Remove BG: busy rooms go to the AI person cut-out.
