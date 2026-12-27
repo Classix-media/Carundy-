@@ -1,3 +1,7 @@
+# Carundy m324. Object AI starts reading the photo as soon as it opens.
+
+# Carundy m323. Remove BG: instant path for smooth, gradient and glow backdrops.
+
 # Carundy m322. Remove BG: object AI finds product photos by shape first; older rules are the backup.
 
 # Carundy m321. AI Pro removed; same as m319.

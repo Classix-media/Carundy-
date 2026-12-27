@@ -1345,6 +1345,23 @@ async function bgSeeWhole(T,D,W,H){try{const r=await bgAsk(T,[[.5,.5],[.5,.32],[
   const F=Float32Array.from(a,v=>v?1:0);boxBlurF(F,w,h,1);const c=cnv(w,h),x=c.getContext('2d'),I=x.createImageData(w,h);for(let n=0;n<N;n++)I.data[n*4+3]=Math.max(0,Math.min(1,(F[n]-.55)*2.2+.5))*255;x.putImageData(I,0,0);
   const b=cnv(W,H).getContext('2d',{willReadFrequently:true});b.imageSmoothingQuality='high';b.drawImage(c,0,0,W,H);const A=b.getImageData(0,0,W,H).data;for(let i=3;i<D.length;i+=4)D[i]=Math.min(D[i],A[i]);T.wall=T.glow=null;return true}
  catch(e){console.warn(e);return false}}
+/* smooth, gradient or glow backdrops: walk in from the top and upper sides while the tone changes gently; the first real edge is the subject. Instant, no AI. false = next rule */
+function bgSmoothBack(T,D,W,H){const q=Math.min(1,900/Math.max(W,H)),w=Math.round(W*q),h=Math.round(H*q),N=w*h,x=cnv(w,h).getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(T.o,0,0,w,h);const O=x.getImageData(0,0,w,h).data,C=[0,1,2].map(k=>{const f=new Float32Array(N);for(let n=0;n<N;n++)f[n]=O[n*4+k];boxBlurF(f,w,h,1);return f}),
+ step=(a,b)=>Math.max(Math.abs(C[0][a]-C[0][b]),Math.abs(C[1][a]-C[1][b]),Math.abs(C[2][a]-C[2][b])),B=new Uint8Array(N),g=[],seed=[];
+ for(let i=0;i<w;i++)seed.push(i);for(let y=1;y<h*.55;y++)seed.push(y*w,y*w+w-1);
+ let calm=0;for(const n of seed)calm+=step(n,n%w<w-1?n+1:n-1)<3;if(calm<seed.length*.92)return false;
+ for(const n of seed){B[n]=1;g.push(n)}
+ for(let i=0;i<g.length;i++){const p=g[i],px=p%w,go=n=>{if(!B[n]&&step(p,n)<4.5){B[n]=1;g.push(n)}};if(px)go(p-1);if(px<w-1)go(p+1);if(p>=w)go(p-w);if(p<N-w)go(p+w)}
+ /* subject = biggest remaining piece, holes filled */
+ const seen=new Uint8Array(N);let main=[];for(let s=0;s<N;s++)if(!B[s]&&!seen[s]){const c=[s];seen[s]=1;for(let i=0;i<c.length;i++){const p=c[i],px=p%w,go=n=>{if(!B[n]&&!seen[n]){seen[n]=1;c.push(n)}};if(px)go(p-1);if(px<w-1)go(p+1);if(p>=w)go(p-w);if(p<N-w)go(p+w)}if(c.length>main.length)main=c}
+ if(main.length<N*.12||main.length>N*.85)return false;
+ let mid=0,all=0;for(let y=h*.4|0;y<h*.75;y+=3)for(let i=w*.4|0;i<w*.6;i+=3){all++;mid+=!B[y*w+i]}if(mid<all*.9)return false;
+ const F=new Float32Array(N);for(const n of main)F[n]=1;boxBlurF(F,w,h,1);const I=x.createImageData(w,h);for(let n=0;n<N;n++)I.data[n*4+3]=Math.max(0,Math.min(1,(F[n]-.6)*2.5+.5))*255;x.putImageData(I,0,0);
+ const b=cnv(W,H).getContext('2d',{willReadFrequently:true});b.imageSmoothingQuality='high';b.drawImage(x.canvas,0,0,W,H);const A=b.getImageData(0,0,W,H).data,O0=new Uint8ClampedArray(D);for(let i=3;i<D.length;i+=4)D[i]=Math.min(D[i],A[i]);bgFringe(D,O0,W,H);T.wall=T.glow=null;return true}
+/* get the object AI and the photo ready quietly, only when the instant path cannot do this photo */
+function bgReady(T){if(!T||ST!==T)return;const W=T.o.width,H=T.o.height;try{if(bgSmoothBack({o:T.o},T.o.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H).data,W,H))return}catch(e){}
+ T.quiet=true;bgAsk(T,[]).catch(e=>console.warn(e)).finally(()=>T.quiet=false)}
+const bgStudio0=bgStudio;bgStudio=function(...a){bgStudio0(...a);const T=ST;setTimeout(()=>bgReady(T),500)};
 function bgThing(T,D,W,H){const q=Math.min(1,460/Math.max(W,H)),w=Math.round(W*q),h=Math.round(H*q),N=w*h,cx=cnv(w,h).getContext('2d',{willReadFrequently:true});cx.imageSmoothingQuality='high';cx.drawImage(T.o,0,0,w,h);const O=cx.getImageData(0,0,w,h).data;
  const F=()=>new Float32Array(N),Y=F(),U=F(),V=F(),gx=F(),gy=F();for(let n=0,i=0;n<N;n++,i+=4){const r=O[i],g=O[i+1],b=O[i+2];Y[n]=.3*r+.59*g+.11*b;U[n]=b-Y[n];V[n]=r-Y[n]}
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const n=y*w+x;gx[n]=Math.abs(Y[y*w+Math.min(w-1,x+1)]-Y[y*w+Math.max(0,x-1)]);gy[n]=Math.abs(Y[Math.min(h-1,y+1)*w+x]-Y[Math.max(0,y-1)*w+x])}
@@ -1392,7 +1409,7 @@ function bgThing(T,D,W,H){const q=Math.min(1,460/Math.max(W,H)),w=Math.round(W*q
  T.wall=null;T.glow=null;return true}
 async function bgProcess(m){const T=ST;if(!T||BGBUSY)return;BGBUSY=true;T.tool=m;bgShow(true);bgSay('Preparing your photo',true);
  try{await new Promise(r=>setTimeout(r,60));const W=T.o.width,H=T.o.height,S=T.o.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H),D=S.data;
-  const thing=m==='a'&&(await bgSeeWhole(T,D,W,H)||bgThing(T,D,W,H));if(thing){}else if(m==='c'){bgSay('Lifting the fine particles',true);await new Promise(r=>setTimeout(r,900));await bgCondensed(D,W,H)}else if(!bgPlain(D,W,H)){const A=bgMain(await bgAI(new Uint8ClampedArray(D),W,H),W,H);bgSay('Polishing the edges',true);await new Promise(r=>setTimeout(r,60));const O=new Uint8ClampedArray(D);bgRefine(D,A,W,H);bgClean(D,W,H);bgTight(D,O,A,W,H);bgFringe(D,O,W,H)}
+  const thing=m==='a'&&(bgSmoothBack(T,D,W,H)||await bgSeeWhole(T,D,W,H)||bgThing(T,D,W,H));if(thing){}else if(m==='c'){bgSay('Lifting the fine particles',true);await new Promise(r=>setTimeout(r,900));await bgCondensed(D,W,H)}else if(!bgPlain(D,W,H)){const A=bgMain(await bgAI(new Uint8ClampedArray(D),W,H),W,H);bgSay('Polishing the edges',true);await new Promise(r=>setTimeout(r,60));const O=new Uint8ClampedArray(D);bgRefine(D,A,W,H);bgClean(D,W,H);bgTight(D,O,A,W,H);bgFringe(D,O,W,H)}
   if(ST===T){if(!thing){const hu=bgHue(T);if(hu)bgColour(T,D,W,H,hu);bgSecond(T,D,W,H);bgPolish(D,W,H);if(m==='a'&&!await bgRoom(T,D,W,H)&&!bgGlow(T,D,W,H)){bgSpare(T,D,W,H);await bgPerson(T,D,T.o.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H).data,W,H);if(ST!==T)return;if(bgWall(T))bgHairClean(D,W,H)}if(m==='a'&&bgMixed(T)>=.15){bgUnmix(T,D,W,H);bgSmoothSkin(D,W,H)}}bgMark();const x=T.out.getContext('2d');x.putImageData(S,0,0);T.auto=cnv(T.out.width,T.out.height);T.auto.getContext('2d').drawImage(T.out,0,0);if(m==='a'&&!T.map)T.map=bgMapAI(D,W,H);T.core=bgSmall(T.out);T.tool='';bgShow();bgSay('')}}
  catch(e){if(ST===T){T.tool='';bgShow();bgSay(e.message||'Could not remove the background')}}finally{BGBUSY=false}}
 async function bgUse(){const T=ST;if(!T||!T.done)return;const out=cnv(T.o.width,T.o.height);out.getContext('2d').drawImage(T.out,0,0);bgClose();let l=T.l;
@@ -1456,7 +1473,7 @@ function bgObject(T,st){const{q,W,H,D,dist}=bgScan(T),res=T.tool==='r',N=W*H,cv=
   for(let i=0;i<w*h;i++)if(m[i]!==2)M[(y0+(i/w|0))*W+x0+i%w]=1}
  paint(M);function paint(M){const F=new Float32Array(N);for(let n=0;n<N;n++)F[n]=M[n];boxBlurF(F,W,H,2);const I=sx.createImageData(W,H);for(let n=0;n<N;n++)I.data[n*4+3]=Math.max(0,Math.min(1,(F[n]-.08)/.25))*255;sx.putImageData(I,0,0);
  const full=cnv(T.o.width,T.o.height),f=full.getContext('2d');f.drawImage(sc,0,0,full.width,full.height);const X=T.out.getContext('2d');X.save();if(res){f.globalCompositeOperation='source-in';f.drawImage(T.o,0,0)}else X.globalCompositeOperation='destination-out';X.drawImage(full,0,0);X.restore()}}
-function bgAsk(T,pts){return T.q=(T.q||Promise.resolve()).catch(()=>{}).then(()=>new Promise((ok,no)=>{const wk=bgWk(),d=T.samW!==wk?bgSmall(T.o,1024):null,fail=m=>{wk.terminate();BGW=null;no(new Error(m))};T.sid=T.sid||uid();wk.onerror=()=>fail('load');wk.onmessage=e=>{const x=e.data;if(x.msg)bgSay(x.msg,true);else if(x.err)fail(x.err);else{T.samW=wk;ok(x)}};wk.postMessage({sam:1,d:d&&d.data,w:d&&d.width,h:d&&d.height,id:T.sid,pts})}))}
+function bgAsk(T,pts){return T.q=(T.q||Promise.resolve()).catch(()=>{}).then(()=>new Promise((ok,no)=>{const wk=bgWk(),d=T.samW!==wk?bgSmall(T.o,1024):null,fail=m=>{wk.terminate();BGW=null;no(new Error(m))};T.sid=T.sid||uid();wk.onerror=()=>fail('load');wk.onmessage=e=>{const x=e.data;if(x.msg){if(!T.quiet)bgSay(x.msg,true)}else if(x.err)fail(x.err);else{T.samW=wk;ok(x)}};wk.postMessage({sam:1,d:d&&d.data,w:d&&d.width,h:d&&d.height,id:T.sid,pts})}))}
 /* which brush: 'obj' = distinct shape on a plain backdrop, 'ai' = restore by recognising the object, 'live' = paint along */
 function bgKind(T,st){if(!T.smart)return'live';const S=bgScan(T);if(S){const d=st.p.map(p=>S.dist((Math.max(0,Math.min(S.H-1,p[1]*S.q|0))*S.W+Math.max(0,Math.min(S.W-1,p[0]*S.q|0)))*4)).sort((a,b)=>a-b);if(T.tool==='r'||d[d.length>>1]>5)return'obj'}return'live'}
 /* coloured backdrops (pink, green, blue...): find the colour, then clear it from gaps and edges */
