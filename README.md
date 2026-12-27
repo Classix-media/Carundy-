@@ -1,3 +1,5 @@
+# Carundy m288. Fixes m285 clothing protection putting glow backdrops back.
+
 # Carundy m287. Remove BG: hair edge tint and loose bits cleanup.
 
 # Carundy m286. Remove BG on coloured backdrops now checks the AI person detector so same-colour clothes stay.
