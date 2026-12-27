@@ -1335,7 +1335,9 @@ function bgCut(O,w,h,seed,lock){const N=w*h,off=[1,-1,w,-w,w+1,-w-1,w-1,-w+1],dx
  return M}
 /* Object photos (the item sits wholly inside the frame): learn the backdrop's colour AND grain from the frame, keep the solid thing that differs from it. People and anything touching the frame are left to the other rules */
 /* product photos: the object AI sees the whole item by its shape, so same-colour wool and backdrop stay apart. false = use the older rules */
-async function bgSeeWhole(T,D,W,H){try{const r=await bgAsk(T,[[.5,.5],[.5,.32],[.5,.68],[.36,.5],[.64,.5]]);if(ST!==T)return false;const{a,W:w,H:h}=r,N=w*h,id=new Int32Array(N),nb=(p,f)=>{const x=p%w;if(x)f(p-1);if(x<w-1)f(p+1);if(p>=w)f(p-w);if(p<N-w)f(p+w)};
+/* does something (a body) run off the bottom? then it is a portrait: the object AI would only waste time */
+function bgBodyAtBottom(T){const x=cnv(64,64).getContext('2d',{willReadFrequently:true});x.drawImage(T.o,0,0,64,64);const d=x.getImageData(0,0,64,64).data,m=(y0)=>{const s=[0,0,0];for(let y=y0;y<y0+4;y++)for(let i=16;i<48;i++)for(let k=0;k<3;k++)s[k]+=d[(y*64+i)*4+k]/128;return s},a=m(0),b=m(60);return Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])>55}
+async function bgSeeWhole(T,D,W,H){if(bgBodyAtBottom(T))return false;try{const r=await bgAsk(T,[[.5,.5],[.5,.32],[.5,.68],[.36,.5],[.64,.5]]);if(ST!==T)return false;const{a,W:w,H:h}=r,N=w*h,id=new Int32Array(N),nb=(p,f)=>{const x=p%w;if(x)f(p-1);if(x<w-1)f(p+1);if(p>=w)f(p-w);if(p<N-w)f(p+w)};
   const parts=on=>{id.fill(0);const L=[];for(let s=0;s<N;s++)if(!id[s]&&(a[s]>0)===on){const g=[s];id[s]=1;for(let i=0;i<g.length;i++)nb(g[i],n=>{if(!id[n]&&(a[n]>0)===on){id[n]=1;g.push(n)}});L.push(g)}return L};
   const P=parts(true).sort((x,y)=>y.length-x.length);if(!P.length)return false;for(const g of P.slice(1))if(g.length<P[0].length*.08)for(const n of g)a[n]=0;
   for(const g of parts(false))if(g.length<N*.012)for(const n of g)a[n]=255;
@@ -1349,8 +1351,9 @@ async function bgSeeWhole(T,D,W,H){try{const r=await bgAsk(T,[[.5,.5],[.5,.32],[
 function bgSmoothBack(T,D,W,H){const q=Math.min(1,900/Math.max(W,H)),w=Math.round(W*q),h=Math.round(H*q),N=w*h,x=cnv(w,h).getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(T.o,0,0,w,h);const O=x.getImageData(0,0,w,h).data,C=[0,1,2].map(k=>{const f=new Float32Array(N);for(let n=0;n<N;n++)f[n]=O[n*4+k];boxBlurF(f,w,h,1);return f}),
  step=(a,b)=>Math.max(Math.abs(C[0][a]-C[0][b]),Math.abs(C[1][a]-C[1][b]),Math.abs(C[2][a]-C[2][b])),B=new Uint8Array(N),g=[],seed=[];
  for(let i=0;i<w;i++)seed.push(i);for(let y=1;y<h*.55;y++)seed.push(y*w,y*w+w-1);
- let calm=0;for(const n of seed)calm+=step(n,n%w<w-1?n+1:n-1)<3;if(calm<seed.length*.92)return false;
- for(const n of seed){B[n]=1;g.push(n)}
+ const soft=seed.filter(n=>step(n,n%w<w-1?n+1:n-1)<3);if(soft.length<seed.length*.7)return false;
+ const med=[0,1,2].map(k=>soft.map(n=>C[k][n]).sort((a,b)=>a-b)[soft.length>>1]),strict=soft.length<seed.length*.92;
+ for(const n of soft)if(!strict||[0,1,2].every(k=>Math.abs(C[k][n]-med[k])<45)){B[n]=1;g.push(n)}
  for(let i=0;i<g.length;i++){const p=g[i],px=p%w,go=n=>{if(!B[n]&&step(p,n)<4.5){B[n]=1;g.push(n)}};if(px)go(p-1);if(px<w-1)go(p+1);if(p>=w)go(p-w);if(p<N-w)go(p+w)}
  /* subject = biggest remaining piece, holes filled */
  const seen=new Uint8Array(N);let main=[];for(let s=0;s<N;s++)if(!B[s]&&!seen[s]){const c=[s];seen[s]=1;for(let i=0;i<c.length;i++){const p=c[i],px=p%w,go=n=>{if(!B[n]&&!seen[n]){seen[n]=1;c.push(n)}};if(px)go(p-1);if(px<w-1)go(p+1);if(p>=w)go(p-w);if(p<N-w)go(p+w)}if(c.length>main.length)main=c}
@@ -1360,8 +1363,13 @@ function bgSmoothBack(T,D,W,H){const q=Math.min(1,900/Math.max(W,H)),w=Math.roun
  const b=cnv(W,H).getContext('2d',{willReadFrequently:true});b.imageSmoothingQuality='high';b.drawImage(x.canvas,0,0,W,H);const A=b.getImageData(0,0,W,H).data,O0=new Uint8ClampedArray(D);for(let i=3;i<D.length;i+=4)D[i]=Math.min(D[i],A[i]);bgFringe(D,O0,W,H);T.wall=T.glow=null;return true}
 /* get the object AI and the photo ready quietly, only when the instant path cannot do this photo */
 function bgReady(T){if(!T||ST!==T)return;const W=T.o.width,H=T.o.height;try{if(bgSmoothBack({o:T.o},T.o.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H).data,W,H))return}catch(e){}
- T.quiet=true;bgAsk(T,[]).catch(e=>console.warn(e)).finally(()=>T.quiet=false)}
+ if(bgBodyAtBottom(T))return;T.quiet=true;bgAsk(T,[]).catch(e=>console.warn(e)).finally(()=>T.quiet=false)}
 const bgStudio0=bgStudio;bgStudio=function(...a){bgStudio0(...a);const T=ST;setTimeout(()=>bgReady(T),500)};
+/* last pass: only the outermost ring, and only pixels that look more like the removed backdrop than like the subject beside them */
+function bgRim(T,D,W,H){const N=W*H,O=T.o.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H).data,r=Math.max(3,Math.round(Math.max(W,H)/220)),F=()=>new Float32Array(N),on=F();for(let n=0;n<N;n++)on[n]=D[n*4+3]>128?1:0;const near=on.slice();boxBlurF(near,W,H,r);
+ const avg=pick=>{const w=F();for(let n=0;n<N;n++)w[n]=pick(n)?1:0;const c=[0,1,2].map(k=>{const f=F();for(let n=0;n<N;n++)f[n]=w[n]*O[n*4+k];boxBlurF(f,W,H,r*3);return f});boxBlurF(w,W,H,r*3);return[c,w]},[fc,fw]=avg(n=>near[n]>.995),[bc,bw]=avg(n=>!on[n]);
+ for(let n=0;n<N;n++){const i=n*4;if(!D[i+3]||near[n]>.995||fw[n]<.005||bw[n]<.005)continue;let dd=0,dot=0,toB=0,toF=0;for(let k=0;k<3;k++){const f=fc[k][n]/fw[n],b=bc[k][n]/bw[n],c=O[i+k],v=f-b;dd+=v*v;dot+=(c-b)*v;toB+=(c-b)*(c-b);toF+=(c-f)*(c-f)}
+  if(dd<900||toB>=toF)continue;const t=Math.max(0,Math.min(1,(dot/dd-.15)/.4));D[i+3]*=t;for(let k=0;k<3;k++)D[i+k]+=(fc[k][n]/fw[n]-D[i+k])*.6}}
 function bgThing(T,D,W,H){const q=Math.min(1,460/Math.max(W,H)),w=Math.round(W*q),h=Math.round(H*q),N=w*h,cx=cnv(w,h).getContext('2d',{willReadFrequently:true});cx.imageSmoothingQuality='high';cx.drawImage(T.o,0,0,w,h);const O=cx.getImageData(0,0,w,h).data;
  const F=()=>new Float32Array(N),Y=F(),U=F(),V=F(),gx=F(),gy=F();for(let n=0,i=0;n<N;n++,i+=4){const r=O[i],g=O[i+1],b=O[i+2];Y[n]=.3*r+.59*g+.11*b;U[n]=b-Y[n];V[n]=r-Y[n]}
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const n=y*w+x;gx[n]=Math.abs(Y[y*w+Math.min(w-1,x+1)]-Y[y*w+Math.max(0,x-1)]);gy[n]=Math.abs(Y[Math.min(h-1,y+1)*w+x]-Y[Math.max(0,y-1)*w+x])}
@@ -1410,7 +1418,7 @@ function bgThing(T,D,W,H){const q=Math.min(1,460/Math.max(W,H)),w=Math.round(W*q
 async function bgProcess(m){const T=ST;if(!T||BGBUSY)return;BGBUSY=true;T.tool=m;bgShow(true);bgSay('Preparing your photo',true);
  try{await new Promise(r=>setTimeout(r,60));const W=T.o.width,H=T.o.height,S=T.o.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H),D=S.data;
   const thing=m==='a'&&(bgSmoothBack(T,D,W,H)||await bgSeeWhole(T,D,W,H)||bgThing(T,D,W,H));if(thing){}else if(m==='c'){bgSay('Lifting the fine particles',true);await new Promise(r=>setTimeout(r,900));await bgCondensed(D,W,H)}else if(!bgPlain(D,W,H)){const A=bgMain(await bgAI(new Uint8ClampedArray(D),W,H),W,H);bgSay('Polishing the edges',true);await new Promise(r=>setTimeout(r,60));const O=new Uint8ClampedArray(D);bgRefine(D,A,W,H);bgClean(D,W,H);bgTight(D,O,A,W,H);bgFringe(D,O,W,H)}
-  if(ST===T){if(!thing){const hu=bgHue(T);if(hu)bgColour(T,D,W,H,hu);bgSecond(T,D,W,H);bgPolish(D,W,H);if(m==='a'&&!await bgRoom(T,D,W,H)&&!bgGlow(T,D,W,H)){bgSpare(T,D,W,H);await bgPerson(T,D,T.o.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H).data,W,H);if(ST!==T)return;if(bgWall(T))bgHairClean(D,W,H)}if(m==='a'&&bgMixed(T)>=.15){bgUnmix(T,D,W,H);bgSmoothSkin(D,W,H)}}bgMark();const x=T.out.getContext('2d');x.putImageData(S,0,0);T.auto=cnv(T.out.width,T.out.height);T.auto.getContext('2d').drawImage(T.out,0,0);if(m==='a'&&!T.map)T.map=bgMapAI(D,W,H);T.core=bgSmall(T.out);T.tool='';bgShow();bgSay('')}}
+  if(ST===T){if(!thing){const hu=bgHue(T);if(hu)bgColour(T,D,W,H,hu);bgSecond(T,D,W,H);bgPolish(D,W,H);if(m==='a'&&!await bgRoom(T,D,W,H)&&!bgGlow(T,D,W,H)){bgSpare(T,D,W,H);await bgPerson(T,D,T.o.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H).data,W,H);if(ST!==T)return;if(bgWall(T))bgHairClean(D,W,H)}if(m==='a'&&bgMixed(T)>=.15){bgUnmix(T,D,W,H);bgSmoothSkin(D,W,H)}}if(m==='a')bgRim(T,D,W,H);bgMark();const x=T.out.getContext('2d');x.putImageData(S,0,0);T.auto=cnv(T.out.width,T.out.height);T.auto.getContext('2d').drawImage(T.out,0,0);if(m==='a'&&!T.map)T.map=bgMapAI(D,W,H);T.core=bgSmall(T.out);T.tool='';bgShow();bgSay('')}}
  catch(e){if(ST===T){T.tool='';bgShow();bgSay(e.message||'Could not remove the background')}}finally{BGBUSY=false}}
 async function bgUse(){const T=ST;if(!T||!T.done)return;const out=cnv(T.o.width,T.o.height);out.getContext('2d').drawImage(T.out,0,0);bgClose();let l=T.l;
  if(!l){const bm=await createImageBitmap(T.o),id=uid(),src='ph'+uid(),W=bm.width,H=bm.height;BM[src]=bm;l={id:uid(),t:'img',src,nm:'Photo',x:W/2,y:H/2,w:W,h:H,s:1,r:0,o:1,v:1};await start({id,name:'Photo edit',W,H,n:1,bg:'',pe:1,layers:[l]});sel=l.id;ui();render();l=cur_()}

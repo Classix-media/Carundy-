@@ -1,3 +1,5 @@
+# Carundy m325. Cleaner cut-out rim; portraits skip the slow object AI.
+
 # Carundy m324. Object AI starts reading the photo as soon as it opens.
 
 # Carundy m323. Remove BG: instant path for smooth, gradient and glow backdrops.
