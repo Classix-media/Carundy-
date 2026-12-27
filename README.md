@@ -1,3 +1,5 @@
+# Carundy m295. Fixes the torn picture in Enhance.
+
 # Carundy m294. Enhance photo: texture-safe detail, plus AI detail for small photos.
 
 # Carundy m293. Smooth skin edges after Remove BG.

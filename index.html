@@ -1565,7 +1565,7 @@ function enDetail(src,det,cla,grn){const W=src.width,H=src.height,c=cnv(W,H),X=c
   const s=Y.slice(),m=Y.slice();boxBlurF(s,W,h,1);boxBlurF(m,W,h,Math.max(3,Math.round(Math.max(W,H)/400)));
   for(let q=0;q<N;q++){const f=Y[q]-s[q],t=Math.max(0,Math.min(1,(Math.abs(f)-.8)/4));
    let v=f*det*1.3*t+(s[q]-m[q])*cla*.45-f*grn*.8*(1-t);v=22*Math.tanh(v/22);const i=q*4;d[i]+=v;d[i+1]+=v;d[i+2]+=v}
-  X.putImageData(I,0,y0-a,0,y0-a,W,Math.min(400,H-y0))}
+  X.putImageData(I,0,a,0,y0-a,W,Math.min(400,H-y0))}
  return c}
 /* AI supplies brightness detail only; your own colours are kept */
 function enMix(o,ai){const W=o.width*2,H=o.height*2,c=cnv(W,H),x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(o,0,0,W,H);const I=x.getImageData(0,0,W,H),d=I.data;
