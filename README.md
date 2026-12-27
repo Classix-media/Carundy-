@@ -1,3 +1,5 @@
+# Carundy m322. Remove BG: object AI finds product photos by shape first; older rules are the backup.
+
 # Carundy m321. AI Pro removed; same as m319.
 
 # Carundy m319. Object rule: finer outline pass, less backdrop rim.
