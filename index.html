@@ -1308,7 +1308,7 @@ function bgOutline(T,D,W,H){const N=W*H,O=T.o.getContext('2d',{willReadFrequentl
   const Y=c[0]*(1-k*.25),cb=c[1]-k*y_[1],cr=c[2]-k*y_[2];D[i]=Y+1.402*cr;D[i+1]=Y-.344*cb-.714*cr;D[i+2]=Y+1.772*cb;if(k>.3&&open[n]>.3)D[i+3]*=1-(k-.3)}return true}
 async function bgProcess(m){const T=ST;if(!T||BGBUSY)return;BGBUSY=true;T.tool=m;bgShow(true);bgSay('Preparing your photo',true);
  try{await new Promise(r=>setTimeout(r,60));const W=T.o.width,H=T.o.height,S=T.o.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H),D=S.data;
-  if(m==='c'){bgSay('Lifting the fine particles',true);await new Promise(r=>setTimeout(r,900));await bgCondensed(D,W,H)}else if(!bgPlain(D,W,H)){const A=bgMain(await bgAI(new Uint8ClampedArray(D),W,H),W,H);bgSay('Polishing the edges',true);await new Promise(r=>setTimeout(r,60));const O=new Uint8ClampedArray(D);bgRefine(D,A,W,H);bgClean(D,W,H);bgTight(D,O,A,W,H)}
+  if(m==='c'){bgSay('Lifting the fine particles',true);await new Promise(r=>setTimeout(r,900));await bgCondensed(D,W,H)}else if(!bgPlain(D,W,H)){const A=bgMain(await bgAI(new Uint8ClampedArray(D),W,H),W,H);bgSay('Polishing the edges',true);await new Promise(r=>setTimeout(r,60));const O=new Uint8ClampedArray(D);bgRefine(D,A,W,H);bgClean(D,W,H);bgTight(D,O,A,W,H);bgFringe(D,O,W,H)}
   if(ST===T){const hu=bgHue(T);if(hu)bgColour(T,D,W,H,hu);bgSecond(T,D,W,H);bgPolish(D,W,H);if(m==='a'&&!await bgRoom(T,D,W,H)&&!bgGlow(T,D,W,H)){bgSpare(T,D,W,H);await bgPerson(T,D,T.o.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H).data,W,H);if(ST!==T)return;if(bgWall(T))bgHairClean(D,W,H)}bgMark();const x=T.out.getContext('2d');x.putImageData(S,0,0);T.auto=cnv(T.out.width,T.out.height);T.auto.getContext('2d').drawImage(T.out,0,0);if(m==='a'&&!T.map)T.map=bgMapAI(D,W,H);T.core=bgSmall(T.out);T.tool='';bgShow();bgSay('')}}
  catch(e){if(ST===T){T.tool='';bgShow();bgSay(e.message||'Could not remove the background')}}finally{BGBUSY=false}}
 async function bgUse(){const T=ST;if(!T||!T.done)return;const out=cnv(T.o.width,T.o.height);out.getContext('2d').drawImage(T.out,0,0);bgClose();let l=T.l;
@@ -1477,7 +1477,19 @@ function bgMixed(T){const c=bgSmall(T.o,200),W=c.width,H=c.height,D=c.data,E=[];
 async function bgRoom(T,D,W,H){if(bgGlowMap(T)||bgMixed(T)<.15)return false;const O=T.o.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H).data;bgSay('Looking at the person',true);
  let A;try{A=await bgAI(new Uint8ClampedArray(O),W,H)}catch(e){toast('This scene needs the AI, which could not load. Check your internet.');return false}
  let person=0,extra=0;for(let n=0;n<W*H;n++){if(A[n]>128)person++;else if(A[n]<30&&D[n*4+3]>128)extra++}if(person<W*H*.1||person>W*H*.9||extra<W*H*.04)return false;
- A=bgMain(A,W,H);D.set(O);bgRefine(D,A,W,H);bgClean(D,W,H);bgTight(D,O,A,W,H);T.wall=null;return true}
+ A=bgMain(A,W,H);D.set(O);bgRefine(D,A,W,H);bgClean(D,W,H);bgTight(D,O,A,W,H);bgFringe(D,O,W,H);T.wall=null;return true}
+/* AI cuts on real scenes: the outermost pixels that look like the scene behind are pulled in and recoloured from just inside. Pixels that look like the person are left alone */
+function bgFringe(D,O,W,H){const N=W*H,r=Math.max(3,Math.round(Math.max(W,H)/190)),dist=new Uint8Array(N).fill(255),ref=new Int32Array(N),out=new Float32Array(N);let front=[];
+ const al=new Float32Array(N);for(let n=0;n<N;n++)al[n]=D[n*4+3]/255;boxBlurF(al,W,H,Math.max(2,Math.round(Math.max(W,H)/330)));
+ for(let n=0;n<N;n++){const v=Math.max(0,Math.min(1,(al[n]-.6)/.32));D[n*4+3]=Math.min(D[n*4+3],255*v*v*(3-2*v))}
+ for(let n=0;n<N;n++)if(D[n*4+3]<40){out[n]=1;dist[n]=0;front.push(n)}
+ const nb=(p,f)=>{const x=p%W;if(x)f(p-1);if(x<W-1)f(p+1);if(p>=W)f(p-W);if(p<N-W)f(p+W)};
+ for(let k=1;k<=r+1;k++){const next=[];for(const p of front)nb(p,n=>{if(dist[n]===255){dist[n]=k;next.push(n)}});front=next}
+ /* each edge pixel borrows from the nearest pixel safely inside */
+ let inn=front.slice();for(const n of inn)ref[n]=n;const got=new Uint8Array(N);for(const n of inn)got[n]=1;for(let k=0;k<r+2;k++){const next=[];for(const p of inn)nb(p,n=>{if(!got[n]&&dist[n]&&dist[n]<=r){got[n]=1;ref[n]=ref[p];next.push(n)}});inn=next}
+ const w=out.slice();boxBlurF(w,W,H,r*3);const C=[0,1,2].map(j=>{const c=new Float32Array(N);for(let n=0;n<N;n++)c[n]=O[n*4+j]*out[n];boxBlurF(c,W,H,r*3);return c});
+ for(let n=0,i=0;n<N;n++,i+=4){const k=dist[n];if(!D[i+3]||!k||k>r||!got[n]||w[n]<.01)continue;const f=ref[n]*4;let db=0,dp=0;for(let j=0;j<3;j++){const b=C[j][n]/w[n];db+=(O[i+j]-b)**2;dp+=(O[i+j]-O[f+j])**2}db=Math.sqrt(db);dp=Math.sqrt(dp);
+  if(dp<16||db>dp*1.8)continue;const t=Math.min(1,(dp-16)/28+.3)*(k<=r/2?1:.6);for(let j=0;j<3;j++)D[i+j]+=(O[f+j]-D[i+j])*t}}
 /* after Remove BG: give back clothes that were taken for backdrop */
 function bgSpare(T,D,W,H){const S=bgWall(T);if(!S)return;const O=T.o.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H).data;
  for(let y=0,n=0;y<H;y++){const v=Math.min(S.H-1,y*S.q|0)*S.W;for(let x=0;x<W;x++,n++){const p=v+Math.min(S.W-1,x*S.q|0),i=n*4;if(!S.B[p]&&!S.hair[p]&&S.R[p]>30&&D[i+3]<250){D[i]=O[i];D[i+1]=O[i+1];D[i+2]=O[i+2];D[i+3]=O[i+3]}}}}

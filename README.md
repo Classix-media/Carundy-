@@ -1,3 +1,5 @@
+# Carundy m290. AI cut-outs: background fringe cleanup on edges.
+
 # Carundy m289. Remove BG: busy rooms go to the AI person cut-out.
 
 # Carundy m288. Fixes m285 clothing protection putting glow backdrops back.
