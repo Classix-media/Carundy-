@@ -1,3 +1,5 @@
+# Carundy m287. Remove BG: hair edge tint and loose bits cleanup.
+
 # Carundy m286. Remove BG on coloured backdrops now checks the AI person detector so same-colour clothes stay.
 
 # Carundy m285. Remove BG: added a backdrop guard so same-colour clothes are spared. Condensed unchanged.
