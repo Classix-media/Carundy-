@@ -1,3 +1,5 @@
+# Carundy m305. Smoother, crisp-edged Enhance; AI button removed.
+
 # Carundy m304. Optional AI clarity button using a small free model on the phone.
 
 # Carundy m303. Enhance is offline and fast again; AI download removed.
