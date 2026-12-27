@@ -1,3 +1,5 @@
+# Carundy m292. Removes sky or backdrop blend left on the edges.
+
 # Carundy m291. Edge cleanup now only recolours; it no longer shrinks the outline.
 
 # Carundy m290. AI cut-outs: background fringe cleanup on edges.
