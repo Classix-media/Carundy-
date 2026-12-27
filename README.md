@@ -1,3 +1,7 @@
+# Carundy m286. Remove BG on coloured backdrops now checks the AI person detector so same-colour clothes stay.
+
+# Carundy m285. Remove BG: added a backdrop guard so same-colour clothes are spared. Condensed unchanged.
+
 # Carundy m284. Tighter banner text, smaller Start creating pill.
 
 # Carundy m283. Slightly bigger quick tool icons.

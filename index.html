@@ -1309,7 +1309,7 @@ function bgOutline(T,D,W,H){const N=W*H,O=T.o.getContext('2d',{willReadFrequentl
 async function bgProcess(m){const T=ST;if(!T||BGBUSY)return;BGBUSY=true;T.tool=m;bgShow(true);bgSay('Preparing your photo',true);
  try{await new Promise(r=>setTimeout(r,60));const W=T.o.width,H=T.o.height,S=T.o.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H),D=S.data;
   if(m==='c'){bgSay('Lifting the fine particles',true);await new Promise(r=>setTimeout(r,900));await bgCondensed(D,W,H)}else if(!bgPlain(D,W,H)){const A=bgMain(await bgAI(new Uint8ClampedArray(D),W,H),W,H);bgSay('Polishing the edges',true);await new Promise(r=>setTimeout(r,60));const O=new Uint8ClampedArray(D);bgRefine(D,A,W,H);bgClean(D,W,H);bgTight(D,O,A,W,H)}
-  if(ST===T){const hu=bgHue(T);if(hu)bgColour(T,D,W,H,hu);bgSecond(T,D,W,H);bgPolish(D,W,H);bgMark();const x=T.out.getContext('2d');x.putImageData(S,0,0);T.auto=cnv(T.out.width,T.out.height);T.auto.getContext('2d').drawImage(T.out,0,0);if(m==='a'&&!T.map)T.map=bgMapAI(D,W,H);T.core=bgSmall(T.out);T.tool='';bgShow();bgSay('')}}
+  if(ST===T){const hu=bgHue(T);if(hu)bgColour(T,D,W,H,hu);bgSecond(T,D,W,H);bgPolish(D,W,H);if(m==='a'){bgSpare(T,D,W,H);await bgPerson(T,D,T.o.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H).data,W,H);if(ST!==T)return}bgMark();const x=T.out.getContext('2d');x.putImageData(S,0,0);T.auto=cnv(T.out.width,T.out.height);T.auto.getContext('2d').drawImage(T.out,0,0);if(m==='a'&&!T.map)T.map=bgMapAI(D,W,H);T.core=bgSmall(T.out);T.tool='';bgShow();bgSay('')}}
  catch(e){if(ST===T){T.tool='';bgShow();bgSay(e.message||'Could not remove the background')}}finally{BGBUSY=false}}
 async function bgUse(){const T=ST;if(!T||!T.done)return;const out=cnv(T.o.width,T.o.height);out.getContext('2d').drawImage(T.out,0,0);bgClose();let l=T.l;
  if(!l){const bm=await createImageBitmap(T.o),id=uid(),src='ph'+uid(),W=bm.width,H=bm.height;BM[src]=bm;l={id:uid(),t:'img',src,nm:'Photo',x:W/2,y:H/2,w:W,h:H,s:1,r:0,o:1,v:1};await start({id,name:'Photo edit',W,H,n:1,bg:'',pe:1,layers:[l]});sel=l.id;ui();render();l=cur_()}
@@ -1319,7 +1319,7 @@ async function bgUse(){const T=ST;if(!T||!T.done)return;const out=cnv(T.o.width,
 const at=e=>{const v=$('#bgxcv'),r=v.getBoundingClientRect(),k=v.width/r.width,cy=e.clientY-ST.off;let n=$('#brr');if(!n){n=document.createElement('div');n.id='brr';document.body.appendChild(n)}n.style.cssText=`width:${ST.size}px;height:${ST.size}px;left:${e.clientX-ST.size/2}px;top:${cy-ST.size/2}px;z-index:90;box-shadow:0 0 0 1px #000`;return[(e.clientX-r.left)*k,(cy-r.top)*k,ST.size/2*k]};
 addEventListener('pointerdown',e=>{if(!ST||!e.target.closest('#bgxbox'))return;if(e.isPrimary)P_.clear();P_.set(e.pointerId,[e.clientX,e.clientY]);if(P_.size===2){if(st&&st.on){bgPut(st.before);ST.hist.pop();bgShow()}st=null;$('#brr')?.remove();const t=two(),r=$('#bgxcv').getBoundingClientRect(),cx=r.left+r.width/2-ST.x,cy=r.top+r.height/2-ST.y;g={d:t.d,cx,cy,px:(t.x-cx-ST.x)/ST.z,py:(t.y-cy-ST.y)/ST.z,z:ST.z}}else if(brush()){const q=at(e);st={p:[q],r:q[2]}}});
 addEventListener('pointermove',e=>{const p=P_.get(e.pointerId);if(!ST||!p)return;if(P_.size===1){if(st){st.p.push(at(e));bgLive(ST,st)}else if(!brush()&&ST.z>1){ST.x+=e.clientX-p[0];ST.y+=e.clientY-p[1];bgClamp();bgZoom()}}P_.set(e.pointerId,[e.clientX,e.clientY]);if(P_.size===2&&g){const n=two();ST.z=Math.max(1,Math.min(30,g.z*Math.pow(n.d/g.d,1.25)));ST.x=ST.z>1?n.x-g.cx-ST.z*g.px:0;ST.y=ST.z>1?n.y-g.cy-ST.z*g.py:0;bgClamp();bgZoom()}});
-for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(!P_.delete(e.pointerId)||!ST)return;$('#brr')?.remove();if(st&&!P_.size){const k=st;st=null;bgLive(ST,k);bgSmartFill(ST,k);bgShow();bgSay('')}})})();
+for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(!P_.delete(e.pointerId)||!ST)return;$('#brr')?.remove();if(st&&!P_.size){const k=st;st=null;bgLive(ST,k);if(!bgGuard(ST,k))bgSmartFill(ST,k);bgShow();bgSay('')}})})();
 document.addEventListener('input',e=>{if(ST&&e.target.dataset.bgr)ST[e.target.dataset.bgr]=+e.target.value});
 function bgPickFile(){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=async()=>{const f=i.files[0];if(!f)return;try{bgStudio(await createImageBitmap(f),null,f)}catch(e){console.error('pick',e.stack||e);toast('Could not open that photo')}};i.click()}
 document.addEventListener('click',e=>{if(e.target.closest('[data-a="soonh:Remove BG"]')){e.stopPropagation();e.preventDefault();return bgPickFile()}
@@ -1401,6 +1401,49 @@ function bgHeal(T,st){const p=st.p,a=p[0];if(T.tool!=='r'||!T.smart)return;
  for(let h=0;h<g.length;h++){const n=g[h],x=n%W;if(x)add(n-1);if(x<W-1)add(n+1);if(n>=W)add(n-W);if(n<N-W)add(n+W)}
  const M=cnv(W,H),mx=M.getContext('2d'),I=mx.createImageData(W,H);for(const n of g)if(A[n*4+3]<200)I.data[n*4+3]=255;mx.putImageData(I,0,0);
  const full=cnv(T.o.width,T.o.height),f=full.getContext('2d');f.drawImage(M,0,0,full.width,full.height);f.globalCompositeOperation='source-in';f.drawImage(T.o,0,0);T.out.getContext('2d').drawImage(full,0,0)}
+/* Backdrop guard (add-on for smooth coloured backdrops): tells backdrop from same-coloured clothes by the outline between them, not by colour alone */
+function bgWall(T){if(T.wall!==undefined)return T.wall;if(!bgHue(T))return T.wall=null;
+ const q=Math.min(1,900/Math.max(T.o.width,T.o.height)),W=Math.round(T.o.width*q),H=Math.round(T.o.height*q),N=W*H,cx=cnv(W,H).getContext('2d',{willReadFrequently:true});cx.drawImage(T.o,0,0,W,H);
+ const O=cx.getImageData(0,0,W,H).data,C=[0,1,2].map(k=>{const f=new Float32Array(N);for(let n=0;n<N;n++)f[n]=O[n*4+k];boxBlurF(f,W,H,1);return f});
+ const E=[];for(let x=2;x<W-2;x+=3)E.push(2*W+x);for(let y=2;y<H*.45;y+=3)E.push(y*W+2,y*W+W-3);
+ /* backdrop colour as a gentle gradient, ignoring hair or clothes on the border */
+ const med=k=>E.map(n=>C[k][n]).sort((a,b)=>a-b)[E.length>>1];let P=[0,1,2].map(k=>[med(k),0,0]);
+ const res=n=>{const x=(n%W)/W,y=((n/W)|0)/H;return Math.hypot(...P.map((p,k)=>C[k][n]-p[0]-p[1]*x-p[2]*y))};
+ for(let it=0;it<5;it++){const use=E.filter(n=>res(n)<(it<2?45:26));if(use.length<E.length*.3)return T.wall=null;
+  P=[0,1,2].map(k=>{const M=[[0,0,0,0],[0,0,0,0],[0,0,0,0]];for(const n of use){const v=[1,(n%W)/W,((n/W)|0)/H];for(let i=0;i<3;i++){for(let j=0;j<3;j++)M[i][j]+=v[i]*v[j];M[i][3]+=v[i]*C[k][n]}}
+   M[2][2]+=use.length*.002;M[1][1]+=use.length*.0005;for(let i=0;i<3;i++)for(let r=0;r<3;r++)if(r!==i){const f=M[r][i]/M[i][i];for(let j=i;j<4;j++)M[r][j]-=f*M[i][j]}return[0,1,2].map(i=>M[i][3]/M[i][i])})}
+ const good=E.filter(n=>res(n)<22);if(good.length<E.length*.45)return T.wall=null;
+ const edge=n=>{const x=n%W,y=(n/W)|0,a=x>1?n-2:n,b=x<W-2?n+2:n,c=y>1?n-2*W:n,d=y<H-2?n+2*W:n;return Math.max(Math.hypot(C[0][a]-C[0][b],C[1][a]-C[1][b],C[2][a]-C[2][b]),Math.hypot(C[0][c]-C[0][d],C[1][c]-C[1][d],C[2][c]-C[2][d]))};
+ const G=new Float32Array(N),R=new Float32Array(N);for(let n=0;n<N;n++){G[n]=edge(n);R[n]=res(n)}
+ const gs=good.map(n=>G[n]).sort((a,b)=>a-b),lim=Math.max(5,Math.min(14,gs[(gs.length*.95)|0]*1.3));
+ /* flow in from the top and upper sides, never across an outline */
+ const wide=n=>{const x=n%W,y=(n/W)|0;for(let v=-3;v<=3;v++)for(let u=-3;u<=3;u++){const a=x+u,b=y+v;if(a>=0&&b>=0&&a<W&&b<H&&G[b*W+a]>=lim)return false}return true};
+ const B=new Uint8Array(N),g=[],ok=n=>R[n]<46&&wide(n),add=n=>{if(!B[n]&&ok(n)){B[n]=1;g.push(n)}},nb=(p,f)=>{const x=p%W;if(x)f(p-1);if(x<W-1)f(p+1);if(p>=W)f(p-W);if(p<N-W)f(p+W)};
+ for(const n of E)if(R[n]<26)add(n);for(let i=0;i<g.length;i++)nb(g[i],add);
+ let front=g.slice();for(let k=0;k<4;k++){const next=[];for(const p of front)nb(p,n=>{if(!B[n]&&R[n]<26&&G[n]<lim*1.5){B[n]=1;next.push(n)}});front=next}
+ /* backdrop colour trapped in hair */
+ const dark=new Float32Array(N);for(let n=0;n<N;n++)dark[n]=C[0][n]*.3+C[1][n]*.59+C[2][n]*.11<60?1:0;boxBlurF(dark,W,H,Math.max(5,Math.round(W/55)));
+ const hair=new Uint8Array(N);for(let n=0;n<N;n++)hair[n]=R[n]<38&&dark[n]>.2?1:0;
+ return T.wall={W,H,q,B,R,G,hair,lim,nb}}
+function bgStamp(T,M,W,H,res){const m=cnv(W,H),mx=m.getContext('2d'),I=mx.createImageData(W,H),F=new Float32Array(M);boxBlurF(F,W,H,1);for(let n=0;n<W*H;n++)I.data[n*4+3]=M[n]?255:F[n]>.25?F[n]*255:0;mx.putImageData(I,0,0);
+ const full=cnv(T.o.width,T.o.height),f=full.getContext('2d');f.imageSmoothingQuality='high';f.drawImage(m,0,0,full.width,full.height);const X=T.out.getContext('2d');X.save();if(res){f.globalCompositeOperation='source-in';f.drawImage(T.o,0,0)}else X.globalCompositeOperation='destination-out';X.drawImage(full,0,0);X.restore()}
+/* Smart brush on a coloured backdrop. Restore on the person: every erased part of them returns, never the backdrop. Erase on the backdrop: backdrop and pink trapped in hair go, clothes stay. Anything else: the usual Smart brush */
+function bgGuard(T,st){if(!T.smart||!st.before)return false;const S=bgWall(T);if(!S)return false;const{W,H,q,B,hair,nb}=S,N=W*H,res=T.tool==='r';
+ const marks=[],r=Math.max(1,st.r*q*.5),step=Math.max(1,r/3);for(const v of st.p)for(let dy=-r;dy<=r;dy+=step)for(let dx=-r;dx<=r;dx+=step){const x=v[0]*q+dx|0,y=v[1]*q+dy|0;if(x>=0&&y>=0&&x<W&&y<H)marks.push(y*W+x)}
+ if(!marks.length)return false;const person=marks.filter(n=>!B[n]&&!hair[n]).length/marks.length,back=marks.filter(n=>B[n]).length/marks.length;
+ if(res?person<.6:back<.6)return false;
+ const x=cnv(W,H).getContext('2d',{willReadFrequently:true});x.drawImage(st.before,0,0,W,H);const A=x.getImageData(0,0,W,H).data,M=new Uint8Array(N);
+ if(res){const seen=new Uint8Array(N),g=[],add=n=>{if(!seen[n]&&!B[n]&&!hair[n]){seen[n]=1;g.push(n)}};marks.forEach(add);for(let i=0;i<g.length;i++)nb(g[i],add);for(const n of g)if(A[n*4+3]<250)M[n]=1}
+ else for(let n=0;n<N;n++)if((B[n]||hair[n])&&A[n*4+3]>5)M[n]=1;
+ bgPut(st.before);bgStamp(T,M,W,H,res);return true}
+/* the AI looks at the shape of the person, not the colour: where it is sure, that pixel is never backdrop */
+async function bgPerson(T,D,O,W,H){const S=bgWall(T);if(!S)return;let A;try{A=await bgAI(new Uint8ClampedArray(O),W,H)}catch(e){toast('AI person check could not load, so colour and outline were used');return}
+ let hit=0;for(let n=0;n<W*H;n++)hit+=A[n]>200;if(hit<W*H*.05||hit>W*H*.92)return;
+ for(let n=0;n<S.W*S.H;n++){const x=Math.min(W-1,(n%S.W)/S.q|0),y=Math.min(H-1,((n/S.W)|0)/S.q|0);if(A[y*W+x]>200&&!S.hair[n])S.B[n]=0}
+ for(let n=0,y=0;y<H;y++){const v=Math.min(S.H-1,y*S.q|0)*S.W;for(let x=0;x<W;x++,n++){const i=n*4;if(A[n]>200&&!S.hair[v+Math.min(S.W-1,x*S.q|0)]&&D[i+3]<250)for(let k=0;k<4;k++)D[i+k]=O[i+k]}}}
+/* after Remove BG: give back clothes that were taken for backdrop */
+function bgSpare(T,D,W,H){const S=bgWall(T);if(!S)return;const O=T.o.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H).data;
+ for(let y=0,n=0;y<H;y++){const v=Math.min(S.H-1,y*S.q|0)*S.W;for(let x=0;x<W;x++,n++){const p=v+Math.min(S.W-1,x*S.q|0),i=n*4;if(!S.B[p]&&!S.hair[p]&&S.R[p]>30&&D[i+3]<250){D[i]=O[i];D[i+1]=O[i+1];D[i+2]=O[i+2];D[i+3]=O[i+3]}}}}
 /* Smart brush: touch part of a region and the whole region follows (restore brings it back, erase takes it away) */
 function bgSmartFill(T,st){if(!T.smart||!st.before)return;const res=T.tool==='r',OW=T.o.width,OH=T.o.height,q=Math.min(1,900/Math.max(OW,OH)),W=Math.round(OW*q),H=Math.round(OH*q),N=W*H,
  px=c=>{const x=cnv(W,H).getContext('2d',{willReadFrequently:true});x.drawImage(c,0,0,W,H);return x.getImageData(0,0,W,H).data},O=px(T.o),A=px(st.before),K=T.auto?px(T.auto):null;
