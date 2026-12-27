@@ -1,3 +1,9 @@
+# Carundy m320. Remove BG: AI Pro test button (BiRefNet lite).
+
+# Carundy m319. Object rule: finer outline pass, less backdrop rim.
+
+# Carundy m318. Remove BG: object rule for product photos (texture and shape, not colour alone).
+
 # Carundy m305. Smoother, crisp-edged Enhance; AI button removed.
 
 # Carundy m304. Optional AI clarity button using a small free model on the phone.
