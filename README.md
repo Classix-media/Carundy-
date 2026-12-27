@@ -1,3 +1,9 @@
+# Carundy m284. Tighter banner text, smaller Start creating pill.
+
+# Carundy m283. Slightly bigger quick tool icons.
+
+# Carundy m282. Original Premier, projects screen fix, banner art nearer the text, AI tags, View all.
+
 # Carundy m281. New, larger banner illustration (upload hero-art.png).
 
 # Carundy m280. Plain beanie on Premier.
