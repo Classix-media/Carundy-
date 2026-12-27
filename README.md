@@ -1,3 +1,9 @@
+# Carundy m298. Enhance repairs soft photos and goes gently on clear ones.
+
+# Carundy m297. Enhance removes heavy noise; Grain clean sets itself.
+
+# Carundy m296. Enhance: visible effect, pinch zoom like Remove BG.
+
 # Carundy m295. Fixes the torn picture in Enhance.
 
 # Carundy m294. Enhance photo: texture-safe detail, plus AI detail for small photos.
