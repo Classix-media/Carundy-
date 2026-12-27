@@ -1,3 +1,9 @@
+# Carundy m327. Smart Restore: one dab brings back the whole erased piece, not the backdrop.
+
+# Carundy m326 also: tighter edge rule keeps same-colour jackets.
+
+# Carundy m326. Smart Restore stays near the brush.
+
 # Carundy m325. Cleaner cut-out rim; portraits skip the slow object AI.
 
 # Carundy m324. Object AI starts reading the photo as soon as it opens.
