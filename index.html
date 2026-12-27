@@ -1587,31 +1587,14 @@ function enDetail(src,sig,amt){const W=src.width,H=src.height,c=cnv(W,H),X=c.get
    for(let q=0;q<N;q++){let v=amt*(.6*e[q]+1.1*core(Y[q]-f[q],.6)+.45*core(f[q]-m[q],1));v=16*Math.tanh(v/16);const i=q*4;d[i]+=v;d[i+1]+=v;d[i+2]+=v}}
   X.putImageData(I,0,a,0,y0-a,W,Math.min(400,H-y0))}
  return c}
-/* Texture button, for photos whose skin arrives already smooth: adds grain to skin only. Off by default, so textured photos stay untouched */
-async function enTex(){const T=EN;if(!T||ENBUSY)return;const was=[T.out,T.tex,T.plain];if(T.tex){T.out=T.plain;T.tex=false;enMark(T,was);return enShow()}ENBUSY=true;T.cmp=false;enShow();bgSay('Adding skin texture',true);await enWait();
- try{const c=cnv(T.out.width,T.out.height);c.getContext('2d',{willReadFrequently:true}).drawImage(T.out,0,0);skinApply(c,{auto:1,skn:{st:[{m:'p',e:0,r:2,op:1,it:1,sf:0,fl:1,p:[[0,.5],[1.1,.5]]}]}});T.plain=T.out;T.out=c;T.tex=true;enMark(T,was)}catch(e){console.error(e);toast('This photo is too large for the phone memory')}
- ENBUSY=false;if(EN===T){enShow();bgSay('')}}
-/* Far faces (pores only a pixel or so): lift the skin's own fine detail a little more. Close-ups measure above 2 and are not touched */
-function enWaxy(src){const k=Math.min(1,1600/src.width),w=Math.round(src.width*k),h=Math.round(src.height*k),c=cnv(w,h),x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h);
- const d=x.getImageData(0,0,w,h).data,Y=new Float32Array(w*h);for(let q=0;q<w*h;q++)Y[q]=d[q*4]*.299+d[q*4+1]*.587+d[q*4+2]*.114;const B=Y.slice();boxBlurF(B,w,h,1);const v=[];
- for(let q=0;q<w*h;q++){const r=d[q*4],g=d[q*4+1],b=d[q*4+2];if(r>60&&r<245&&r-g>r*.12&&g>b&&g-b<(r-g)*.7){const e=Math.abs(Y[q]-B[q]);if(e<12)v.push(e)}}
- if(v.length<w*h*.06)return[0,0];v.sort((a,b)=>a-b);return[v[v.length>>1],v.length/(w*h)]}
-function enFar(c){const W=c.width,H=c.height,X=c.getContext('2d',{willReadFrequently:true}),r=Math.max(1,Math.round(Math.max(W,H)/1500));
- for(let y0=0;y0<H;y0+=400){const a=Math.max(0,y0-8),b=Math.min(H,y0+408),I=X.getImageData(0,a,W,b-a),d=I.data,N=W*(b-a),Y=new Float32Array(N);for(let q=0;q<N;q++)Y[q]=d[q*4]*.299+d[q*4+1]*.587+d[q*4+2]*.114;const B=Y.slice();boxBlurF(B,W,b-a,r);
-  for(let q=0;q<N;q++){const i=q*4,R=d[i],G=d[i+1],Bl=d[i+2];if(!(R>60&&R-G>R*.1&&G>Bl&&G-Bl<(R-G)*.75))continue;let v=Y[q]-B[q];const m=Math.abs(v);if(m<.5||m>14)continue;v=(v>0?m-.5:.5-m)*.8;v=9*Math.tanh(v/9);d[i]+=v;d[i+1]+=v;d[i+2]+=v}
-  X.putImageData(I,0,a,0,y0-a,W,Math.min(400,H-y0))}}
-/* undo / redo, same as Remove BG */
-function enMark(T,was){T.hist.push(was);if(T.hist.length>4)T.hist.shift();T.redo=[]}
-function enStep(k){const T=EN,from=k==='u'?T.hist:T.redo,to=k==='u'?T.redo:T.hist;if(!from.length)return;to.push([T.out,T.tex,T.plain]);[T.out,T.tex,T.plain]=from.pop();T.cmp=false;enShow()}
 function enShow(){if(!EN)return;const v=$('#bgxcv'),s=EN.cmp?EN.o:EN.out;v.width=EN.out.width;v.height=EN.out.height;const x=v.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(s,0,0,v.width,v.height);enZoom();v.style.filter=ENBUSY?'blur(7px) brightness(.75)':'';
- for(const b of document.querySelectorAll('#stu [data-enx]')){const k=b.dataset.enx;b.classList.toggle('on',k==='n'||(k==='t'&&EN.tex)||(k==='c'&&EN.cmp));if(k!=='x')b.disabled=ENBUSY||(k==='u'&&!EN.hist.length)||(k==='y'&&!EN.redo.length)}}
+ for(const b of document.querySelectorAll('#stu [data-enx]')){const k=b.dataset.enx;b.classList.toggle('on',k==='n'||(k==='c'&&EN.cmp));if(k!=='x')b.disabled=ENBUSY}}
 const enWait=()=>new Promise(r=>setTimeout(r,60));
-async function enRun(){const T=EN;if(!T||ENBUSY)return;ENBUSY=true;const was=[T.out,T.tex,T.plain];let ok=false;T.cmp=false;T.tex=false;enShow();bgSay('Enhancing, texture kept',true);await enWait();
+async function enRun(){const T=EN;if(!T||ENBUSY)return;ENBUSY=true;T.cmp=false;enShow();bgSay('Enhancing, texture kept',true);await enWait();
  try{let src=T.o;const n=enNoise(src),sig=n>3?Math.min(10,n*1.1):0,amt=.8+.4*(T.blur||0),z=Math.min(2,3600/Math.max(src.width,src.height));
   if(sig)src=enDetail(src,sig,0);
   if(z>1.15){const u=cnv(Math.round(src.width*z),Math.round(src.height*z)),x=u.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(src,0,0,u.width,u.height);src=u}
-  T.out=enDetail(src,0,amt);ok=true}catch(e){console.error(e);toast('This photo is too large for the phone memory')}
- if(ok)enMark(T,was);else[T.out,T.tex,T.plain]=was;
+  T.out=enDetail(src,0,amt)}catch(e){console.error(e);toast('This photo is too large for the phone memory')}
  ENBUSY=false;if(EN===T){enShow();bgSay('')}}
 const enNote=t=>{bgSay(t);setTimeout(()=>{if(EN&&!ENBUSY)bgSay('')},3000)};
 /* same zoom as Remove BG: pinch up to 30x, drag to move, double tap */
@@ -1622,10 +1605,10 @@ addEventListener('pointermove',e=>{const p=P_.get(e.pointerId);if(!EN||!p)return
 for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(!P_.delete(e.pointerId)||!EN||P_.size||moved>12||n==='pointercancel')return;const t=Date.now(),a=tap;tap={t,x:e.clientX,y:e.clientY};if(!a||t-a.t>300||Math.hypot(e.clientX-a.x,e.clientY-a.y)>30)return;tap=null;if(EN.z>1){EN.z=1;EN.x=EN.y=0}else{const r=$('#bgxcv').getBoundingClientRect();EN.z=4;EN.x=-3*(e.clientX-r.left-r.width/2);EN.y=-3*(e.clientY-r.top-r.height/2)}enZoom()})})();
 function enClose(){ENBUSY=false;EN=null;$('#stu')?.remove()}
 function enStudio(bm,l){bgClose();const o=cnv(bm.width,bm.height);o.getContext('2d',{willReadFrequently:true}).drawImage(bm,0,0);
- EN={hist:[],redo:[],o,l,out:o,ai:null,grn:0,cmp:false,z:1,x:0,y:0};EN.grn=Math.round(Math.max(0,Math.min(100,(enNoise(o)-3)*8)));EN.blur=enBlur(o);
+ EN={o,l,out:o,ai:null,grn:0,cmp:false,z:1,x:0,y:0};EN.grn=Math.round(Math.max(0,Math.min(100,(enNoise(o)-3)*8)));EN.blur=enBlur(o);
  const B=(k,t,i)=>`<button class="tl" data-enx="${k}">${bgxic(bgxI[i])}<span>${t}</span></button>`;
- const d=document.createElement('div');d.id='stu';d.innerHTML=bgxBGCSS+`<header><div class="bl"><button class="ib" data-enx="x" aria-label="Back">${ic('back',26)}</button><button class="ib" data-enx="u" aria-label="Undo">${ic('undo',24)}</button><button class="ib" data-enx="y" aria-label="Redo">${ic('redo',24)}</button></div><b>Enhance</b><button class="ib go" data-enx="ok" aria-label="Done">${ic('chk',26)}</button></header>
-<main id="bgxbox"><canvas id="bgxcv"></canvas></main><nav>${B('n','Natural','s')}${B('t','Texture','s')}${B('c','Compare','r')}${B('d','Download','d')}</nav>`;
+ const d=document.createElement('div');d.id='stu';d.innerHTML=bgxBGCSS+`<header><div class="bl"><button class="ib" data-enx="x" aria-label="Back">${ic('back',26)}</button></div><b>Enhance</b><button class="ib go" data-enx="ok" aria-label="Done">${ic('chk',26)}</button></header>
+<main id="bgxbox"><canvas id="bgxcv"></canvas></main><nav>${B('n','Natural','s')}${B('c','Compare','r')}${B('d','Download','d')}</nav>`;
  document.body.appendChild(d);enShow();enRun()}
 async function enUse(){const T=EN;if(!T||ENBUSY)return;const out=T.out;let l=T.l;enClose();
  const b=await new Promise(r=>out.toBlob(r,'image/png')),id=uid(),bm=await createImageBitmap(b);
@@ -1635,7 +1618,7 @@ function enPick(){const i=document.createElement('input');i.type='file';i.accept
 document.addEventListener('click',e=>{if(e.target.closest('[data-a="soonh:Enhance"]')){e.stopPropagation();e.preventDefault();return enPick()}
  if(e.target.closest('[data-a="tab:enh"]')){e.stopPropagation();e.preventDefault();const l=cur_();if(!l||l.t!=='img'||!BM[l.src])return toast('Select a photo first');sheet();cur=null;return enStudio(BM[l.src],l)}
  const b=e.target.closest('[data-enx]');if(!b||!EN)return;e.stopPropagation();const k=b.dataset.enx;
- if(k==='x')enClose();else if(k==='ok')enUse();else if(ENBUSY)return;else if(k==='u'||k==='y')enStep(k);else if(k==='n')enRun();else if(k==='t')enTex();else if(k==='c'){EN.cmp=!EN.cmp;enShow()}else if(k==='d')EN.out.toBlob(x=>{dlfile(x,'Carundy-enhanced.png');toast('Saved to your Downloads')},'image/png')},true);
+ if(k==='x')enClose();else if(k==='ok')enUse();else if(ENBUSY)return;else if(k==='n')enRun();else if(k==='c'){EN.cmp=!EN.cmp;enShow()}else if(k==='d')EN.out.toBlob(x=>{dlfile(x,'Carundy-enhanced.png');toast('Saved to your Downloads')},'image/png')},true);
 /* coming back: show the last cut-out, with the untouched original behind it for Restore */
 function bgReopen(l){const a=BM[l.src],o=l.bg0&&BM[l.bg0],k=o&&Math.min(1,2200/Math.max(o.width,o.height));if(!o||Math.round(o.width*k)!==a.width||Math.round(o.height*k)!==a.height)return bgStudio(a,l);bgStudio(o,l);const x=ST.out.getContext('2d');x.clearRect(0,0,a.width,a.height);x.drawImage(a,0,0);if(!ST.map)ST.map=bgMapAI(x.getImageData(0,0,a.width,a.height).data,a.width,a.height);ST.core=bgSmall(ST.out);ST.done=true;bgShow()}
 (()=>{const t=$('#tq');if(!t)return;const sw=['#E5484D','#F5A524','#46A758','#3D8989','#3E63DD','#8E4EC6','#E93D82','#F2F2F4'];
