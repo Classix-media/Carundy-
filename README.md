@@ -1,3 +1,7 @@
+# Carundy m348. Skin pores: softer dips, natural relief, no holes.
+
+# Carundy m347. Skin pores use real skin grain; Sharpen now applies on top of the pores.
+
 # Carundy m346. AI tags fixed. Skin pores: Pore size slider, smoother, works on washed skin.
 
 # Carundy m345. Finer, faster Skin pores. Remove BG tool button reads BG. AI tags balanced.
