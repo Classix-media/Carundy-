@@ -1,3 +1,5 @@
+# Carundy m347. Skin pores are a connected skin grain that holds up when sharpened.
+
 # Carundy m346. AI tags fixed. Skin pores: Pore size slider, smoother, works on washed skin.
 
 # Carundy m345. Finer, faster Skin pores. Remove BG tool button reads BG. AI tags balanced.

@@ -1816,10 +1816,10 @@ function skinApply(c,l){const W=c.width,H=c.height,ST=l.skn.st;if(!ST.length)ret
  /* Pore brush: real skin grain (256px seamless high-pass tile from a close-up photo), sampled smoothly at the photo's scale */
  /* Pores: a fine honeycomb of soft pits, each with a lit lower rim, built once and repeated seamlessly */
   const hasP=ST.some(s=>s.m==='p'&&!s.e),onlyP=ST.every(s=>s.m==='p');let TL=hasP&&skinApply.T;
-  if(hasP&&!TL){const n=256,H0=new Float32Array(n*n),put=(cx,cy,r,a)=>{for(let y=Math.floor(cy-r*2);y<=cy+r*2;y++)for(let x=Math.floor(cx-r*2);x<=cx+r*2;x++)H0[((y+n)%n)*n+(x+n)%n]+=a*Math.exp(-((x-cx)*(x-cx)+(y-cy)*(y-cy))/(r*r*.8))};
-   for(let j=0;j<42;j++)for(let i=0;i<42;i++){const c=n/42;put(i*c+(j&1)*c/2+(rnd(i,j,1)-.5)*6.5,j*c+(rnd(i,j,2)-.5)*6.5,1.3+rnd(i,j,3)*1.6,.25+rnd(i,j,4)*rnd(i,j,4)*1.5)}
-   for(let k=0;k<4200;k++)put(rnd(k,1,5)*n,rnd(k,2,5)*n,1+rnd(k,3,5),(rnd(k,4,5)-.55)*.7);
-   TL=new Float32Array(n*n);let m=0,v=0;for(let y=0;y<n;y++)for(let x=0;x<n;x++){const q=y*n+x,lit=H0[((y+1)%n)*n+(x+1)%n]-H0[((y+n-1)%n)*n+(x+n-1)%n];TL[q]=lit+H0[q]*.3;m+=TL[q]}m/=n*n;for(let q=0;q<n*n;q++){TL[q]-=m;v+=TL[q]*TL[q]}v=Math.sqrt(v/(n*n));for(let q=0;q<n*n;q++)TL[q]/=v*1.6;const C=TL.slice();for(let y=0;y<n;y++)for(let x=0;x<n;x++){let a=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)a+=C[((y+j+n)%n)*n+(x+i+n)%n]*(i?1:2)*(j?1:2);TL[y*n+x]=a/16*1.25}skinApply.T=TL}
+  if(hasP&&!TL){const n=256,G=40,c=n/G,H0=new Float32Array(n*n);
+   /* packed skin cells with fine creases between them: one continuous surface, no lone dots, so it survives sharpening */
+   for(let y=0;y<n;y++)for(let x=0;x<n;x++){const gx=Math.floor(x/c),gy=Math.floor(y/c);let f1=1e9,f2=1e9,id=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const u=(gx+i+G)%G,w=(gy+j+G)%G,dx=(gx+i+.5+(rnd(u,w,1)-.5)*.9)*c-x,dy=(gy+j+.5+(rnd(u,w,2)-.5)*.9)*c-y,d=Math.sqrt(dx*dx+dy*dy);if(d<f1){f2=f1;f1=d;id=rnd(u,w,3)}else if(d<f2)f2=d}H0[y*n+x]=skSm(0,c*.75,f2-f1)*(.65+id*.7)+(rnd(x,y,7)-.5)*.35}
+   TL=new Float32Array(n*n);let m=0,v=0;for(let y=0;y<n;y++)for(let x=0;x<n;x++){const q=y*n+x,lit=H0[((y+1)%n)*n+(x+1)%n]-H0[((y+n-1)%n)*n+(x+n-1)%n];TL[q]=lit*.75+H0[q]*.65+(rnd(x>>4,y>>4,9)-.5)*.12;m+=TL[q]}m/=n*n;for(let q=0;q<n*n;q++){TL[q]-=m;v+=TL[q]*TL[q]}v=Math.sqrt(v/(n*n));for(let q=0;q<n*n;q++)TL[q]/=v*1.6;const C=TL.slice();for(let y=0;y<n;y++)for(let x=0;x<n;x++){let a=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)a+=C[((y+j+n)%n)*n+(x+i+n)%n]*(i?1:2)*(j?1:2);TL[y*n+x]=a/16*1.25}skinApply.T=TL}
   const PS=[...ST].reverse().find(s=>s.m==='p'&&!s.e)?.ps||.6,step=8/Math.max(5,W/95)/PS,tex=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j,a=(j&255)<<8,b=((j+1)&255)<<8,l=i&255,r=(i+1)&255;return(TL[a+l]*(1-fx)+TL[a+r]*fx)*(1-fy)+(TL[b+l]*(1-fx)+TL[b+r]*fx)*fy};
  for(let by=Y0;by<Y1;by+=512){const top=Math.max(0,by-PAD),bot=Math.min(H,Math.min(Y1,by+512)+PAD),left=Math.max(0,X0-PAD),bw=Math.min(W,X1+PAD)-left,bh=bot-top,N=bw*bh,S=sx.getImageData(left,top,bw,bh),d=S.data,mc=[];
   const M=t=>mc[t]||(mc[t]=cnv(bw,bh).getContext('2d',{willReadFrequently:true}));let pn=0;
@@ -1844,7 +1844,7 @@ function skinApply(c,l){const W=c.width,H=c.height,ST=l.skn.st;if(!ST.length)ret
    if(mt>0){const D=Lq-B1[q],co=Math.sign(D)*Math.max(0,Math.abs(D)-.004),dl=Math.max(-34,Math.min(34,mt*(co*3+(Lq-B2[q])*.4)*255)),k=dl/(Lq*255+1);r+=r*k;g+=g*k;b+=b*k}
    /* Pores: skin only, so eyes, teeth, lips, hair and pale backgrounds stay clean; each new stroke lays another, shifted layer */
    if(pm>0){const sk=SK[q];
-    if(sk>0){const v=sk*Math.min(1,p0*1.25)*Math.max(-1.2,Math.min(1.4,(()=>{const X=(left+q%bw)*step,Y=(top+(q/bw|0))*step,h=step/4;return step<=1?tex(X,Y):(tex(X-h,Y-h)+tex(X+h,Y-h)+tex(X-h,Y+h)+tex(X+h,Y+h))/4})())),k=(v-.45*skSm(.55,.85,Lq))*(14+12*Lq);r+=k;g+=k*.9;b+=k*.8}}
+    if(sk>0){const v=sk*Math.min(1,p0*1.25)*Math.max(-1.5,Math.min(1.5,(()=>{const X=(left+q%bw)*step,Y=(top+(q/bw|0))*step,h=step/4;return step<=1?tex(X,Y):(tex(X-h,Y-h)+tex(X+h,Y-h)+tex(X-h,Y+h)+tex(X+h,Y+h))/4})())),k=(v-.45*skSm(.55,.85,Lq))*(15+17*Lq);r+=k;g+=k*.9;b+=k*.8}}
    d[i]=r<0?0:r>255?255:r;d[i+1]=g<0?0:g>255?255:g;d[i+2]=b<0?0:b>255?255:b}
   out.putImageData(S,left,top,0,by-top,bw,Math.min(Y1,by+512)-by)}}
 const skPt=e=>{const b=cv.getBoundingClientRect();return[(e.clientX-b.left-V.x)/V.z,(e.clientY-b.top-V.y)/V.z]},skMap=(l,[X,Y])=>{const dx=X-l.x,dy=Y-l.y,co=Math.cos(l.r),si=Math.sin(l.r),b=BM[l.src],c0=l.c0||0,c1=l.c1||0;return[(c0+((dx*co+dy*si)/l.s/l.w+.5)*(1-c0-(l.c2||0)))*b.width,(c1+((dy*co-dx*si)/l.s/l.h+.5)*(1-c1-(l.c3||0)))*b.height]};
