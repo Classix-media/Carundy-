@@ -1,3 +1,5 @@
+# Carundy m339. Email, canvas zoom, Enhance panel, matching buttons, steady blur, object AI first for products.
+
 # Carundy m338. Projects search bar: menu left, magnifier right.
 
 # Carundy m337. Home heading restored; My Projects applies to the Projects page only.
