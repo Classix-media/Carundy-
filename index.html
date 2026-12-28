@@ -1760,7 +1760,7 @@ const enBase=enStudio,bgBase=bgStudio;
 /* Enhance runs by itself: blur and timer over the workspace, then the result lands on the layer (workspace Undo brings the original back) */
 enStudio=function(bm,l){enBase(bm,l);wsDock();const d=$('#stu');if(!d)return;const c=document.createElement('div');c.id='wsh';c.className='on';c.innerHTML='<div class="shh"><b>Enhance</b><div></div></div><div class="bts pt"></div>';
  for(const b of d.querySelectorAll('header [data-enx=ok],header [data-enx=x]')){const k=b.dataset.enx;b.className=k==='ok'?'ib okb':'ib';b.innerHTML=k==='ok'?ic('chk',20):'✕';c.querySelector('.shh>div').appendChild(b)}
- for(const b of d.querySelectorAll('nav [data-enx]')){const s=b.querySelector('svg'),t=b.dataset.enx==='n'?'Enhance':b.textContent.trim();b.innerHTML=`<i class="ti">${s?s.outerHTML:''}</i>${t}`;b.className='bt';c.querySelector('.bts').appendChild(b)}
+ for(const b of d.querySelectorAll('nav [data-enx]:not([data-enx=d])')){const s=b.querySelector('svg'),t=b.dataset.enx==='n'?'Enhance':b.textContent.trim();b.innerHTML=`<i class="ti">${s?s.outerHTML:''}</i>${t}`;b.className='bt';c.querySelector('.bts').appendChild(b)}
  d.classList.add('panel');d.appendChild(c)};
 bgStudio=function(bm,l){bgBase(bm,l);wsDock()};
 let WSV=null;
@@ -1780,7 +1780,8 @@ wsDock=function(){const d=$('#stu');if(!d)return;const T=d.querySelector('[data-
   m.style.clipPath=`inset(-9999px -9999px ${Math.max(0,parseFloat(m.style.top)+H*z-(side?innerHeight:t.top)+6)}px -9999px)`};
  window.WSPLACE=place;place();requestAnimationFrame(place);setTimeout(place,350);setTimeout(place,800);for(const ms of[60,500,1000,1600,2200])setTimeout(()=>{if(WSV&&d.isConnected){place();requestAnimationFrame(render)}},ms)};
 addEventListener('resize',()=>setTimeout(()=>window.WSPLACE?.(),120));
-addEventListener('click',e=>{if($('#stu.ws')&&e.target.closest('#tabs')){if(ST)bgClose();if(EN)enClose()}},true);
+addEventListener('click',e=>{const own=tablet()&&$('#stu.ws')&&e.target.closest('#tabs [data-k='+(EN?'enh':'rbg')+']');if(own){e.stopPropagation();e.preventDefault();own.classList.toggle('on',!$('#stu').classList.toggle('shut'));return}
+if($('#stu.ws')&&e.target.closest('#tabs')){if(ST)bgClose();if(EN)enClose()}},true);
 addEventListener('click',e=>{const a=e.target.closest('[data-a="soonh:Enhance"],[data-a="soonh:Remove BG"]');if(!a)return;e.stopPropagation();e.preventDefault();const en=a.dataset.a==='soonh:Enhance';wsPick((bm,l)=>en?enStudio(bm,l):bgStudio(bm,l))},true);
 /* coming back to Enhance: compare with the original, redo from it, or keep */
 const enB2=enStudio;enStudio=function(bm,l){const o=l&&l.en0&&BM[l.en0],a=l&&BM[l.src];enB2(o||bm,l);if(o&&a&&EN){const c=cnv(a.width,a.height);c.getContext('2d').drawImage(a,0,0);EN.out=c;enShow()}};
@@ -2680,10 +2681,10 @@ const dock=wsDock;wsDock=function(){const d=$('#stu');if(!d)return;const enh=!!d
  if(enh){dock();return}
  c.className='on';c.innerHTML=`<div class="shh"><b>Remove BG ▾</b><div><button class="hbtn" data-wh="1" aria-label="Help">?</button></div></div><div class="hp" hidden>Tap Remove BG for automatic removal, or Condensed for smoke, water and dust. Use Erase or Restore and brush on the picture to fix parts. Tick to keep, cross to close.</div><div class="bts pt"></div>`;
  const grid=c.querySelector('.bts'),head=c.querySelector('.shh>div'),btn=(b,t)=>{const i=b.querySelector('svg');b.innerHTML=`<i class="ti">${i?i.outerHTML:''}</i>${t}`;b.className='bt';grid.appendChild(b)};
- for(const b of d.querySelectorAll('nav [data-bgx]'))btn(b,b.textContent.trim());
- for(const[k,t]of[['u','Undo'],['y','Redo']]){const b=d.querySelector(`header [data-bgx=${k}]`);if(b)btn(b,t)}
+ for(const b of d.querySelectorAll('nav [data-bgx]:not([data-bgx=d])'))btn(b,b.textContent.trim());
+ const un=d.querySelector('header [data-bgx=u]');if(un){un.className='ib';head.prepend(un)}
  for(const k of['ok','x']){const b=d.querySelector(`header [data-bgx=${k}]`);if(!b)continue;b.className=k==='ok'?'ib okb':'ib';if(k==='x'){b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';b.setAttribute('aria-label','Close')}head.appendChild(b)}
- for(const i of d.querySelectorAll('.rng input')){const n=i.dataset.bgr==='size'?'Brush size':'Brush distance from finger',w=document.createElement('div');w.className='sl';w.innerHTML=`<span class="lb">${n} : <b>${i.value}</b></span>`;const r=document.createElement('div');r.className='sr';r.appendChild(i);w.appendChild(r);i.addEventListener('input',()=>w.querySelector('b').textContent=i.value);c.appendChild(w)}
+ for(const i of d.querySelectorAll('.rng input')){const n=i.dataset.bgr==='size'?'Brush size':'Offset',w=document.createElement('div');w.className='sl';w.innerHTML=`<span class="lb">${n} : <b>${i.value}</b></span>`;const r=document.createElement('div');r.className='sr';r.appendChild(i);w.appendChild(r);let sr=c.querySelector('.sld');if(!sr){sr=document.createElement('div');sr.className='sld';c.appendChild(sr)}i.addEventListener('input',()=>w.querySelector('b').textContent=i.value);sr.appendChild(w)}
  c.addEventListener('click',e=>{if(e.target.closest('[data-wh]')){const h=c.querySelector('.hp');h.hidden=!h.hidden}});
  d.appendChild(c);dock();if(!enh)bgShow()};
 })();
@@ -2694,14 +2695,10 @@ function bgFit(){const f=$('#bgxsay');if(!f)return;if(!f.classList.contains('bus
  Object.assign(f.style,{left:x0+'px',top:y0+'px',width:Math.max(0,x1-x0)+'px',height:Math.max(0,y1-y0)+'px',right:'auto',bottom:'auto'});if(!f._r)f._r=requestAnimationFrame(()=>{f._r=0;bgFit()})}
 /* tap the panel title to fold it away and reach the whole picture */
 document.addEventListener('click',e=>{const t=e.target.closest('#wsh .shh>b');if(t)t.textContent=t.closest('#wsh').classList.toggle('min')?'Remove BG ▴':'Remove BG ▾'});
-/* Compare: hold to see the original, let go to return */
-const wsBase=wsDock;wsDock=function(){wsBase();const g=$('#wsh .bts');if(!g||g.querySelector('[data-cmp]'))return;const b=document.createElement('button');b.className='bt';b.dataset.cmp=1;b.innerHTML=`<i class="ti">${bgxic(bgxI.r)}</i>Compare`;g.insertBefore(b,g.children[5]||null);
- let keep=null;const up=()=>{if(keep&&ST)ST.out.getContext('2d').putImageData(keep,0,0);keep=null;b.classList.remove('on')};
- b.addEventListener('pointerdown',e=>{if(!ST||keep)return;e.preventDefault();const x=ST.out.getContext('2d');keep=x.getImageData(0,0,ST.out.width,ST.out.height);x.clearRect(0,0,ST.out.width,ST.out.height);x.drawImage(ST.o,0,0,ST.out.width,ST.out.height);b.classList.add('on');addEventListener('pointerup',up,{once:true});addEventListener('pointercancel',up,{once:true})})};
 /* pinch moves and zooms the page itself, with the working picture locked onto it */
 function wsZoom(S){const m=$('#stu.ws main');if(!m||!S)return;if(!m._b){if(S.z===1&&!S.x&&!S.y)return;const r=m.getBoundingClientRect(),c=cv.getBoundingClientRect();m._b={z:V.z,x:c.left+V.x,y:c.top+V.y,cx:r.left+r.width/2,cy:r.top+r.height/2}}
  const b=m._b,c=cv.getBoundingClientRect();V.z=b.z*S.z;V.x=b.cx+S.z*(b.x-b.cx)+S.x-c.left;V.y=b.cy+S.z*(b.y-b.cy)+S.y-c.top;render();
- const r=m.getBoundingClientRect(),v=$('#mid').getBoundingClientRect(),low=$('#tabs').getBoundingClientRect().top;m.style.clipPath=`inset(${v.top-r.top}px ${r.right-v.right}px ${r.bottom-low}px ${v.left-r.left}px)`}
+ const r=m.getBoundingClientRect(),v=$('#mid').getBoundingClientRect(),tb=$('#tabs').getBoundingClientRect(),low=tb.height>tb.width?innerHeight:tb.top;m.style.clipPath=`inset(${v.top-r.top}px ${r.right-v.right}px ${r.bottom-low}px ${v.left-r.left}px)`}
 const bgZ0=bgZoom;bgZoom=function(){bgZ0();wsZoom(ST)};const enZ0=enZoom;enZoom=function(){enZ0();wsZoom(EN)};
 </script>
 <style>
@@ -2716,6 +2713,9 @@ body #stu.ws:has(.busy){z-index:95}body #stu.ws:has(.busy) #wsh{display:none}
 /* compact panel that floats over the page like the other tools */
 #wsh{padding:8px 10px 10px!important}#wsh .bts.pt{grid-template-columns:repeat(5,1fr)!important;gap:6px 2px!important}#wsh .bt{font-size:10.5px!important;gap:3px!important;min-width:0;padding:0!important;-webkit-user-select:none;user-select:none}#wsh .bt .ti{width:38px!important;height:38px!important}#wsh .bt .ti svg{width:19px!important;height:19px!important}#wsh .sl{margin-top:2px!important}#wsh .lb{font-size:11.5px}
 #wsh.min .bts,#wsh.min .sl,#wsh.min .hp,#wsh.min .cr{display:none!important}#wsh .shh>b{flex:1;padding:6px 0}
+#wsh .sld{display:flex;gap:14px}#wsh .sld .sl{flex:1;min-width:0}#wsh.min .sld{display:none}
+body #stu.ws.shut #wsh{display:none!important}
+html[data-lay=t]:not([data-scr=home]) #sh,html[data-lay=t] #wsh{margin-top:12px!important}html[data-lay=t] #lp{margin-top:16px!important}
 /* no Enhance pill: it simply runs on the page */
 body #stu.ws.auto>header{display:none!important}
 /* Enhance is available */

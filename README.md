@@ -1,3 +1,5 @@
+# Carundy m343. Tablet: zoom keeps the picture, rail icon opens and closes Remove BG and Enhance, panels sit lower. Remove BG: one Undo on top, no Redo, Compare or Download; sliders share a row. Enhance: no Download.
+
 # Carundy m339. Email, canvas zoom, Enhance panel, matching buttons, steady blur, object AI first for products.
 
 # Carundy m338. Projects search bar: menu left, magnifier right.
