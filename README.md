@@ -1,3 +1,5 @@
+# Carundy m346. AI tags fixed. Skin pores: Pore size slider, smoother, works on washed skin.
+
 # Carundy m345. Finer, faster Skin pores. Remove BG tool button reads BG. AI tags balanced.
 
 # Carundy m344. Heal tool (Spot, Skin, Pores). Remove BG and Enhance headers match Pen, Enhance has help. Yellow AI tags. Tablet banner matches the phone.

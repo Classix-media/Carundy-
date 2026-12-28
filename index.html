@@ -1804,7 +1804,7 @@ function sketchFn(S,W,H,k,s,l){const Sd=S.data,N=W*H,G=new Float32Array(N),B=new
 function bgDroplets(c,TW,H,g){fx2('dr',c,{id:'bg',t:'shape',sh:'rect',x:TW/2,y:H/2,w:TW,h:H,s:1,r:0,o:1,v:1,f:P.bg||'#ffffff',fg:P.bgg||null,fa:1,sc:null,sw:0,sa:1,cr:0},{am:50,sz:40,rf:60,sh:70,sd:0,o:100,...g},c.getTransform().a)}
 
 /* ===== SKIN: non-destructive sculpt / gloss / detail brushes ===== */
-const SKN_={menu:0,tab:'size',m:'s',sub:1,er:0,size:60,op:70,it:60,sf:70,fl:55};let SKX=null,SKV=null;
+const SKN_={menu:0,tab:'size',m:'s',sub:1,er:0,size:60,op:70,it:60,sf:70,fl:55,ps:60};let SKX=null,SKV=null;
 const skSm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 function skinApply(c,l){const W=c.width,H=c.height,ST=l.skn.st;if(!ST.length)return;
  /* Full resolution, painted area only, in bands: the photo is never downscaled, so it stays crisp when zoomed */
@@ -1819,8 +1819,8 @@ function skinApply(c,l){const W=c.width,H=c.height,ST=l.skn.st;if(!ST.length)ret
   if(hasP&&!TL){const n=256,H0=new Float32Array(n*n),put=(cx,cy,r,a)=>{for(let y=Math.floor(cy-r*2);y<=cy+r*2;y++)for(let x=Math.floor(cx-r*2);x<=cx+r*2;x++)H0[((y+n)%n)*n+(x+n)%n]+=a*Math.exp(-((x-cx)*(x-cx)+(y-cy)*(y-cy))/(r*r*.8))};
    for(let j=0;j<42;j++)for(let i=0;i<42;i++){const c=n/42;put(i*c+(j&1)*c/2+(rnd(i,j,1)-.5)*6.5,j*c+(rnd(i,j,2)-.5)*6.5,1.3+rnd(i,j,3)*1.6,.25+rnd(i,j,4)*rnd(i,j,4)*1.5)}
    for(let k=0;k<4200;k++)put(rnd(k,1,5)*n,rnd(k,2,5)*n,1+rnd(k,3,5),(rnd(k,4,5)-.55)*.7);
-   TL=new Float32Array(n*n);let m=0,v=0;for(let y=0;y<n;y++)for(let x=0;x<n;x++){const q=y*n+x,lit=H0[((y+1)%n)*n+(x+1)%n]-H0[((y+n-1)%n)*n+(x+n-1)%n];TL[q]=lit+H0[q]*.3;m+=TL[q]}m/=n*n;for(let q=0;q<n*n;q++){TL[q]-=m;v+=TL[q]*TL[q]}v=Math.sqrt(v/(n*n));for(let q=0;q<n*n;q++)TL[q]/=v*1.6;skinApply.T=TL}
-  const step=8/Math.max(5,W/95),tex=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j,a=(j&255)<<8,b=((j+1)&255)<<8,l=i&255,r=(i+1)&255;return(TL[a+l]*(1-fx)+TL[a+r]*fx)*(1-fy)+(TL[b+l]*(1-fx)+TL[b+r]*fx)*fy};
+   TL=new Float32Array(n*n);let m=0,v=0;for(let y=0;y<n;y++)for(let x=0;x<n;x++){const q=y*n+x,lit=H0[((y+1)%n)*n+(x+1)%n]-H0[((y+n-1)%n)*n+(x+n-1)%n];TL[q]=lit+H0[q]*.3;m+=TL[q]}m/=n*n;for(let q=0;q<n*n;q++){TL[q]-=m;v+=TL[q]*TL[q]}v=Math.sqrt(v/(n*n));for(let q=0;q<n*n;q++)TL[q]/=v*1.6;const C=TL.slice();for(let y=0;y<n;y++)for(let x=0;x<n;x++){let a=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)a+=C[((y+j+n)%n)*n+(x+i+n)%n]*(i?1:2)*(j?1:2);TL[y*n+x]=a/16*1.25}skinApply.T=TL}
+  const PS=[...ST].reverse().find(s=>s.m==='p'&&!s.e)?.ps||.6,step=8/Math.max(5,W/95)/PS,tex=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j,a=(j&255)<<8,b=((j+1)&255)<<8,l=i&255,r=(i+1)&255;return(TL[a+l]*(1-fx)+TL[a+r]*fx)*(1-fy)+(TL[b+l]*(1-fx)+TL[b+r]*fx)*fy};
  for(let by=Y0;by<Y1;by+=512){const top=Math.max(0,by-PAD),bot=Math.min(H,Math.min(Y1,by+512)+PAD),left=Math.max(0,X0-PAD),bw=Math.min(W,X1+PAD)-left,bh=bot-top,N=bw*bh,S=sx.getImageData(left,top,bw,bh),d=S.data,mc=[];
   const M=t=>mc[t]||(mc[t]=cnv(bw,bh).getContext('2d',{willReadFrequently:true}));let pn=0;
   for(const st of ST){const tg=st.m==='s'?(st.e?[0,1]:st.k>0?[0]:[1]):st.m==='g'?[2]:st.m==='h'?[7]:st.m==='t'?[8]:st.m==='q'?[9]:st.m==='d'?[3]:[4],R=Math.max(1,st.r*W),sp=Math.max(1,R*.18),a=Math.min(1,st.fl*(st.e?.7:.3))*st.op*(st.e?1:st.it);
@@ -1835,7 +1835,7 @@ function skinApply(c,l){const W=c.width,H=c.height,ST=l.skn.st;if(!ST.length)ret
    if(A[9]){const a=Math.max(2,Math.round(W/260)),ls=blur(L,a),S3=[0,1,2].map(k=>blur(ch(k),a));for(let q=0;q<N;q++){const m=A[9][q*4+3]/255;if(!m)continue;const gate=1-skSm(.06,.15,Math.abs(L[q]-ls[q]));for(let k=0;k<3;k++)d[q*4+k]-=(d[q*4+k]-S3[k][q])*.75*gate*m}lum()}}
   const B1=new Float32Array(L),B2=new Float32Array(L),E1=new Float32Array(N);boxBlurF(B1,bw,bh,r1);if(!onlyP){boxBlurF(B2,bw,bh,r2);boxBlurF(B2,bw,bh,r2)}for(let q=0;q<N;q++)E1[q]=Math.abs(L[q]-B1[q]);boxBlurF(E1,bw,bh,3);
   const ro=v=>v>228?228+(v-228)/(1+(v-228)*.07):v;
-  let SK=null;if(TL){SK=new Float32Array(N);for(let q=0,i=0;q<N;q++,i+=4){const R=d[i],G=d[i+1],Bk=d[i+2],m=R||1;SK[q]=skSm(.01,.05,(R-Bk)/m)*skSm(-.03,.02,(R-G)/m)*(1-skSm(.55,.75,(R-G)/m))*skSm(.08,.2,L[q])*(1-skSm(.95,1,L[q]))*(1-skSm(.04,.11,E1[q]))}boxBlurF(SK,bw,bh,3)}
+  let SK=null;if(TL){SK=new Float32Array(N);for(let q=0,i=0;q<N;q++,i+=4){const R=d[i],G=d[i+1],Bk=d[i+2],m=R||1;SK[q]=skSm(0,.025,(R-Bk)/m)*skSm(-.03,.02,(R-G)/m)*(1-skSm(.55,.75,(R-G)/m))*skSm(.08,.2,L[q])*(1-skSm(.95,1,L[q]))*(1-skSm(.04,.11,E1[q]))}boxBlurF(SK,bw,bh,3)}
   for(let i=0,q=0;q<N;i+=4,q++){const md=A[0]?A[0][i+3]/255:0,mb=A[1]?A[1][i+3]/255:0,mg=A[2]?A[2][i+3]/255:0,mt=A[3]?A[3][i+3]/255:0,p0=A[4]?A[4][i+3]/255:0,p1=A[5]?A[5][i+3]/255:0,p2=A[6]?A[6][i+3]/255:0,pm=Math.max(p0,p1,p2);if(!(md||mb||mg||mt||pm))continue;let r=d[i],g=d[i+1],b=d[i+2];const Lq=L[q],conf=.35+.65*skSm(.002,.02,E1[q]);
    if(md>0){const f=1+md*conf*(.35+.65*Math.pow(Lq,1.2))*.9;r=ro(r*f);g=ro(g*f);b=ro(b*f)}
    if(mb>0){const f=1-mb*conf*(.35+.65*(1-Lq))*.62;r*=f;g*=f;b*=f}
@@ -1844,7 +1844,7 @@ function skinApply(c,l){const W=c.width,H=c.height,ST=l.skn.st;if(!ST.length)ret
    if(mt>0){const D=Lq-B1[q],co=Math.sign(D)*Math.max(0,Math.abs(D)-.004),dl=Math.max(-34,Math.min(34,mt*(co*3+(Lq-B2[q])*.4)*255)),k=dl/(Lq*255+1);r+=r*k;g+=g*k;b+=b*k}
    /* Pores: skin only, so eyes, teeth, lips, hair and pale backgrounds stay clean; each new stroke lays another, shifted layer */
    if(pm>0){const sk=SK[q];
-    if(sk>0){const v=sk*Math.min(1,p0*1.25)*Math.max(-1.3,Math.min(1.9,tex((left+q%bw)*step,(top+(q/bw|0))*step))),k=v*(14+12*Lq);r+=k;g+=k*.9;b+=k*.8}}
+    if(sk>0){const v=sk*Math.min(1,p0*1.25)*Math.max(-1.2,Math.min(1.4,(()=>{const X=(left+q%bw)*step,Y=(top+(q/bw|0))*step,h=step/4;return step<=1?tex(X,Y):(tex(X-h,Y-h)+tex(X+h,Y-h)+tex(X-h,Y+h)+tex(X+h,Y+h))/4})())),k=(v-.45*skSm(.55,.85,Lq))*(14+12*Lq);r+=k;g+=k*.9;b+=k*.8}}
    d[i]=r<0?0:r>255?255:r;d[i+1]=g<0?0:g>255?255:g;d[i+2]=b<0?0:b>255?255:b}
   out.putImageData(S,left,top,0,by-top,bw,Math.min(Y1,by+512)-by)}}
 const skPt=e=>{const b=cv.getBoundingClientRect();return[(e.clientX-b.left-V.x)/V.z,(e.clientY-b.top-V.y)/V.z]},skMap=(l,[X,Y])=>{const dx=X-l.x,dy=Y-l.y,co=Math.cos(l.r),si=Math.sin(l.r),b=BM[l.src],c0=l.c0||0,c1=l.c1||0;return[(c0+((dx*co+dy*si)/l.s/l.w+.5)*(1-c0-(l.c2||0)))*b.width,(c1+((dy*co-dx*si)/l.s/l.h+.5)*(1-c1-(l.c3||0)))*b.height]};
@@ -1855,7 +1855,7 @@ function skOver(e,end){if(!SKV){const t=document.createElement('canvas');t.id='s
 document.addEventListener('pointerdown',e=>{if((cur!=='skin'&&cur!=='heal')||e.target!==cv)return;const l=cur_();if(!l||l.t!=='img'||!BM[l.src]){toast('Select a photo first');return}e.stopImmediatePropagation();e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}const r=cv.getBoundingClientRect();SKX={l,id:e.pointerId,p:[skNorm(l,skPt(e))],s:[[e.clientX-r.left,e.clientY-r.top]]};skOver({cx:e.clientX-r.left,cy:e.clientY-r.top})},true);
 document.addEventListener('pointermove',e=>{if(!SKX||e.pointerId!==SKX.id)return;e.stopImmediatePropagation();const r=cv.getBoundingClientRect(),q=skNorm(SKX.l,skPt(e)),lp=SKX.p[SKX.p.length-1];if(Math.hypot(q[0]-lp[0],q[1]-lp[1])>.0015){SKX.p.push(q);SKX.s.push([e.clientX-r.left,e.clientY-r.top])}skOver({cx:e.clientX-r.left,cy:e.clientY-r.top})},true);
 document.addEventListener('pointerup',e=>{if(!SKX||e.pointerId!==SKX.id)return;e.stopImmediatePropagation();const l=SKX.l,rr=(cur==='heal'?HL.size:SKN_.size)*(1-(l.c0||0)-(l.c2||0))/(l.w*l.s);let p=SKX.p;if(p.length>240){const st=p.length/240;p=Array.from({length:240},(_,i)=>p[Math.floor(i*st)]);p.push(SKX.p[SKX.p.length-1])}
- l.skn=l.skn||{st:[],rd:[],k:''};l.skn.st.push(cur==='heal'?{m:HL.m,k:1,e:0,r:+rr.toFixed(5),op:1,it:1,sf:.6,fl:1,p}:{m:SKN_.m,k:SKN_.sub,e:SKN_.er?1:0,r:+rr.toFixed(5),op:SKN_.op/100,it:SKN_.it/100,sf:SKN_.sf/100,fl:SKN_.fl/100,p});l.skn.rd=[];l.skn.k=String(Math.random());SKX=null;skOver(null,true);commit();render()},true);
+ l.skn=l.skn||{st:[],rd:[],k:''};l.skn.st.push(cur==='heal'?{m:HL.m,k:1,e:0,r:+rr.toFixed(5),op:1,it:1,sf:.6,fl:1,p}:{m:SKN_.m,ps:SKN_.ps/100,k:SKN_.sub,e:SKN_.er?1:0,r:+rr.toFixed(5),op:SKN_.op/100,it:SKN_.it/100,sf:SKN_.sf/100,fl:SKN_.fl/100,p});l.skn.rd=[];l.skn.k=String(Math.random());SKX=null;skOver(null,true);commit();render()},true);
 document.addEventListener('pointercancel',()=>{SKX=null;if(SKV)skOver(null,true)},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sk]');if(!b)return;e.stopPropagation();const v=b.dataset.sk,l=cur_();
  if(v==='undo'||v==='redo'){if(!l||!l.skn)return;if(v==='undo'&&l.skn.st.length)l.skn.rd.push(l.skn.st.pop());else if(v==='redo'&&l.skn.rd.length)l.skn.st.push(l.skn.rd.pop());else return;l.skn.k=String(Math.random());commit();render();return}
@@ -2260,7 +2260,7 @@ rec:()=>HD('Record','rec')+(rc?`<p class="mu" style="margin:0 0 8px">${rc.pa?'Pa
 heal:()=>{const B=(a,k,t,on)=>`<button class="bt${on?' on':''}" ${a}><i class="ti"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${HLI[k]}</svg></i>${t}</button>`;return HD('Heal','heal')+`<div class="hpx" hidden>${HELP.heal}</div><div class="bts pt hlg">${[['h','Spot'],['t','Skin'],['q','Pores']].map(([k,t])=>B(`data-hl="${k}"`,k,t,HL.m===k)).join('')}${B('data-sk="undo"','undo','Undo')}${B('data-sk="redo"','redo','Redo')}</div><div class="sl"><span class="lb">Brush size : <b>${HL.size}</b></span><div class="sr"><input type="range" data-hls min="12" max="160" value="${HL.size}"></div></div>`},
 skin:()=>{if(!isPh())return noPh('Skin','skin');const MN=[['s','Sculpt','M12 3a5 5 0 00-5 5c0 3 2 4 2 7h6c0-3 2-4 2-7a5 5 0 00-5-5zM9 19h6M10 21h4'],['g','Gloss','M12 3c3 4 6 6.500 6 10a6 6 0 01-12 0c0-3.500 3-6 6-10zM9.500 14a2.500 2.500 0 002 2.500'],['d','Detail','M12 4l8 15H4z'],['p','Pores','M5 6h.1M10 5h.1M15 6h.1M19 5h.1M7 10h.1M13 9h.1M18 10h.1M5 14h.1M10 13h.1M16 14h.1M8 18h.1M14 18h.1M19 17h.1']],cm=MN.find(a=>a[0]===SKN_.m),nmz=cm[1];
 if(SKN_.menu)return HD('Skin','skin')+`<div class="bts pt">${MN.map(([k,n,d])=>`<button data-sk="m:${k}" class="bt ${k===SKN_.m?'on':''}"><i class="ti"><svg viewBox="0 0 24 24"><path d="${d}"/></svg></i>${n}</button>`).join('')}</div>`;
-const T=[['size','Size',4,200,'px'],['op','Opacity',1,100,'%'],['it','Intensity',1,100,'%'],['sf','Softness',0,100,'%'],['fl','Flow',1,100,'%'],...(SKN_.m==='s'?[['sub','Dodge / Burn']]:[]),['er','Eraser']],t=T.find(a=>a[0]===SKN_.tab)||T[0],chip=(k,v,n,on)=>`<button class="chip ${on?'on':''}" data-sk="${k}:${v}">${n}</button>`,
+const T=[['size','Size',4,200,'px'],...(SKN_.m==='p'?[['ps','Pore size',30,150,'%']]:[]),['op','Opacity',1,100,'%'],['it','Intensity',1,100,'%'],['sf','Softness',0,100,'%'],['fl','Flow',1,100,'%'],...(SKN_.m==='s'?[['sub','Dodge / Burn']]:[]),['er','Eraser']],t=T.find(a=>a[0]===SKN_.tab)||T[0],chip=(k,v,n,on)=>`<button class="chip ${on?'on':''}" data-sk="${k}:${v}">${n}</button>`,
 body=t[0]==='sub'?`<div class="srow">${chip('sub',1,'Dodge',SKN_.sub>0)}${chip('sub',-1,'Burn',SKN_.sub<0)}</div>`:t[0]==='er'?`<div class="srow">${chip('er',0,'Brush',!SKN_.er)}${chip('er',1,'Eraser',SKN_.er)}</div>`:sl(SKN_,t[0],t[1].toLowerCase(),t[2],t[3],1,0,t[4],'sk');
 return`<div class="sk"><button class="tdd" data-sk="menu:1">${nmz} ▾</button><div class="ct">${T.map(a=>`<button class="${a===t?'on':''}" data-sk="t:${a[0]}">${a[1]}</button>`).join('')}</div>${body}</div><div class="ok"><button data-sk="done" aria-label="Done">${ic('chk',26)}</button></div>`},
 adjust:()=>{if(!isPh())return noPh('Adjust','adjust');const l=cur_(),G=ADG[ADS.g],T=G[1],t=T.find(a=>a[0]===ADS.t)||T[0],a=(l&&l.ad)||{};
@@ -2750,7 +2750,8 @@ body #stu.ws.auto>header{display:none!important}
 body #stu.ws.panel>header,body #stu.ws.panel>nav{display:none!important}
 </style>
 <style>
-.ai,#tq .ai,#tabs .ai,.aitg{background:#FFD60A!important;color:#111!important;display:inline-block;vertical-align:middle!important;position:relative;top:-1px;font-size:8px!important;line-height:1!important;padding:2px 4px!important;margin-left:5px!important}
+.ai,#tq .ai,#tabs .ai,.aitg{background:#FFD60A!important;color:#111!important}
+.aitg{display:inline-block;vertical-align:middle!important;position:relative;top:-1px;font-size:8px!important;line-height:1!important;padding:2px 4px!important;margin-left:5px!important}
 .bt:has(.aitg){position:relative}.bt .aitg{position:absolute!important;top:-2px!important;left:calc(50% + 11px);margin:0!important;font-size:7px!important;padding:2px 3px!important}
 #tabs button{position:relative}#tabs .ai,[data-lay=t] #tabs .ai{top:0!important;right:auto!important;left:calc(50% + 9px)!important;font-size:7px!important;padding:2px 3px!important}
 #home #tq .art{position:relative}html body #home #tq .tt>.art>span.ai{position:absolute!important;top:3px!important;right:3px!important;left:auto!important;margin:0!important;font-size:7px!important;padding:2px 3px!important}
