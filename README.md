@@ -1,4 +1,4 @@
-# Carundy m350. Skin pores are tiny rounded light-catching swells.
+# Carundy m351. Skin pores are tiny rounded light-catching swells.
 
 # Carundy m348. Skin pores use real photographed skin relief.
 
