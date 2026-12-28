@@ -1,3 +1,5 @@
+# Carundy m344. Heal tool (Spot, Skin, Pores). Remove BG and Enhance headers match Pen, Enhance has help. Yellow AI tags. Tablet banner matches the phone.
+
 # Carundy m343. Tablet: zoom keeps the picture, rail icon opens and closes Remove BG and Enhance, panels sit lower. Remove BG: one Undo on top, no Redo, Compare or Download; sliders share a row. Enhance: no Download.
 
 # Carundy m339. Email, canvas zoom, Enhance panel, matching buttons, steady blur, object AI first for products.
