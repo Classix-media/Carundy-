@@ -1,3 +1,5 @@
+# Carundy m349. Skin pores are tiny rounded light-catching swells.
+
 # Carundy m348. Skin pores use real photographed skin relief.
 
 # Carundy m347. Skin pores are a connected skin grain that holds up when sharpened.
