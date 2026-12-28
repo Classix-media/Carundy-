@@ -1,3 +1,13 @@
+# Carundy m338. Projects search bar: menu left, magnifier right.
+
+# Carundy m337. Home heading restored; My Projects applies to the Projects page only.
+
+# Carundy m336. My Projects heading; smaller picture, lighter name and email in the header.
+
+# Carundy m335. Tap the Remove BG title to fold the panel.
+
+# Carundy m334. Eraser panel floats and has Compare; no Enhance pill; blur stays on the page.
+
 # Carundy m328. Faster flat backdrops, peeled colour rim, Smart Erase keeps the outline.
 
 # Carundy m327. Smart Restore: one dab brings back the whole erased piece, not the backdrop.
