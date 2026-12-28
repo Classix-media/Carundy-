@@ -1834,6 +1834,7 @@ function skinApply(c,l){const W=c.width,H=c.height,ST=l.skn.st;if(!ST.length)ret
    if(A[9]){const a=Math.max(2,Math.round(W/260)),ls=blur(L,a),S3=[0,1,2].map(k=>blur(ch(k),a));for(let q=0;q<N;q++){const m=A[9][q*4+3]/255;if(!m)continue;const gate=1-skSm(.06,.15,Math.abs(L[q]-ls[q]));for(let k=0;k<3;k++)d[q*4+k]-=(d[q*4+k]-S3[k][q])*.75*gate*m}lum()}}
   const B1=new Float32Array(L),B2=new Float32Array(L),E1=new Float32Array(N);boxBlurF(B1,bw,bh,r1);if(!onlyP){boxBlurF(B2,bw,bh,r2);boxBlurF(B2,bw,bh,r2)}for(let q=0;q<N;q++)E1[q]=Math.abs(L[q]-B1[q]);boxBlurF(E1,bw,bh,3);
   const BP=TL?new Float32Array(L):null;if(TL){const rp=Math.max(1,Math.round(gap*.5));boxBlurF(BP,bw,bh,rp);boxBlurF(BP,bw,bh,rp)}
+  const SP=Math.max(4,W/190*PS/.7),BL=new Float32Array(L);if(TL){const br=Math.max(3,Math.round(W/70));boxBlurF(BL,bw,bh,br);boxBlurF(BL,bw,bh,br)}
   const ro=v=>v>228?228+(v-228)/(1+(v-228)*.07):v;
   let SK=null;if(TL){SK=new Float32Array(N);for(let q=0,i=0;q<N;q++,i+=4){const R=d[i],G=d[i+1],Bk=d[i+2],m=R||1;SK[q]=skSm(0,.025,(R-Bk)/m)*skSm(-.03,.02,(R-G)/m)*(1-skSm(.55,.75,(R-G)/m))*skSm(.025,.08,L[q])*(1-skSm(.97,1,L[q]))}boxBlurF(SK,bw,bh,3)}
   for(let i=0,q=0;q<N;i+=4,q++){const md=A[0]?A[0][i+3]/255:0,mb=A[1]?A[1][i+3]/255:0,mg=A[2]?A[2][i+3]/255:0,mt=A[3]?A[3][i+3]/255:0,p0=A[4]?A[4][i+3]/255:0,p1=A[5]?A[5][i+3]/255:0,p2=A[6]?A[6][i+3]/255:0,pm=Math.max(p0,p1,p2);if(!(md||mb||mg||mt||pm))continue;let r=d[i],g=d[i+1],b=d[i+2];const Lq=L[q],conf=.35+.65*skSm(.002,.02,E1[q]);
@@ -1845,11 +1846,21 @@ function skinApply(c,l){const W=c.width,H=c.height,ST=l.skn.st;if(!ST.length)ret
    /* Pores: skin only, so eyes, teeth, lips, hair and pale backgrounds stay clean; each new stroke lays another, shifted layer */
    if(pm>0){const sk=SK[q];
     if(sk>0){const v=sk*Math.min(1,p0*1.9),X=(left+q%bw)*step,Y=(top+(q/bw|0))*step,h=step/4,t=step<=1?grain(X,Y):(grain(X-h,Y-h)+grain(X+h,Y-h)+grain(X-h,Y+h)+grain(X+h,Y+h))/4;
-     /* 1: lift off the plastic surface (strong edges such as lashes and lip lines stay) */
-     const D=Lq-BP[q],cut=D*v*.8*(1-skSm(.09,.2,Math.abs(D)))*255;
-     /* 2: put the real skin surface in its place: it follows the light, showing most on the sheen */
-     const lit=skSm(.3,.75,BP[q]),k0=(Math.max(1,Lq*255-cut)+1)/(Lq*255+1),f=Math.max(.6,1+t*v*(.05+.035*lit)),sh=Math.max(0,t-.6)*v*9*lit;
-     r=r*k0*f+sh;g=g*k0*f+sh;b=b*k0*f+sh}}
+     /* soften only a little, so existing detail is not flattened */
+     const D=Lq-BP[q],cut=D*v*.3*(1-skSm(.09,.2,Math.abs(D)))*255;
+     /* light direction from the broad shading of the face (falls back to upper left) */
+     const x=q%bw,y=q/bw|0,o=Math.max(4,Math.round(W/60));
+     let lx=BL[y*bw+Math.min(bw-1,x+o)]-BL[y*bw+Math.max(0,x-o)]-.012,ly=BL[Math.min(bh-1,y+o)*bw+x]-BL[Math.max(0,y-o)*bw+x]-.018;
+     const n=Math.hypot(lx,ly)||1;lx/=n;ly/=n;
+     /* pores: scattered small pits, uneven in size and depth, each shaded on one side and lit on the other */
+     const PX=left+x,PY=top+y,wx=PX+Math.sin(PY/(SP*2.3))*SP*.35,wy=PY+Math.sin(PX/(SP*2.9))*SP*.35,ci=Math.floor(wx/SP),cj=Math.floor(wy/SP);
+     let pv=0;for(let j=cj-1;j<=cj+1;j++)for(let k=ci-1;k<=ci+1;k++){
+      const dx=wx-(k+.15+.7*rnd(k,j,1))*SP,dy=wy-(j+.15+.7*rnd(k,j,2))*SP,R=SP*(.44+.2*rnd(k,j,3)),e=(dx*dx+dy*dy)/(R*R);
+      if(e<4)pv+=Math.exp(-e*1.6)*(.6+.4*rnd(k,j,4))*(dx*lx+dy*ly)/R*1.7;
+      if(e<1.5&&rnd(k,j,5)>.84)pv-=Math.exp(-e*4)*.32}
+     pv+=(rnd(PX>>1,PY>>1,7)-.5)*.26;pv*=.85+.4*Math.sin(PX/(SP*3.7)+Math.sin(PY/(SP*2.9)))*Math.sin(PY/(SP*4.3));
+     const lit=skSm(.15,.7,BP[q]),k0=(Math.max(1,Lq*255-cut)+1)/(Lq*255+1),f=Math.max(.65,Math.min(1.35,1+pv*v*(.095+.08*lit)));
+     r=r*k0*f;g=g*k0*f;b=b*k0*f}}
    d[i]=r<0?0:r>255?255:r;d[i+1]=g<0?0:g>255?255:g;d[i+2]=b<0?0:b>255?255:b}
   out.putImageData(S,left,top,0,by-top,bw,Math.min(Y1,by+512)-by)}}
 const skPt=e=>{const b=cv.getBoundingClientRect();return[(e.clientX-b.left-V.x)/V.z,(e.clientY-b.top-V.y)/V.z]},skMap=(l,[X,Y])=>{const dx=X-l.x,dy=Y-l.y,co=Math.cos(l.r),si=Math.sin(l.r),b=BM[l.src],c0=l.c0||0,c1=l.c1||0;return[(c0+((dx*co+dy*si)/l.s/l.w+.5)*(1-c0-(l.c2||0)))*b.width,(c1+((dy*co-dx*si)/l.s/l.h+.5)*(1-c1-(l.c3||0)))*b.height]};
