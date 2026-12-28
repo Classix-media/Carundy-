@@ -1817,12 +1817,14 @@ function skinApply(c,l){const W=c.width,H=c.height,ST=l.skn.st;if(!ST.length)ret
  /* Pores: a generated skin surface of its own. It never reads the picture underneath, so it forms the same on paint, walls, grass or skin */
  const PS=[...ST].reverse().find(s=>s.m==='p'&&!s.e)?.ps||.7,SP=Math.max(4.5,W/104*PS/.7),
   vn=(u,v,k)=>{const i=Math.floor(u),j=Math.floor(v),f=u-i,g=v-j,F=f*f*(3-2*f),G=g*g*(3-2*g);return(rnd(i,j,k)*(1-F)+rnd(i+1,j,k)*F)*(1-G)+(rnd(i,j+1,k)*(1-F)+rnd(i+1,j+1,k)*F)*G-.5},
-  /* pores: small soft mounds of uneven outline, some with a pin-point opening, on finely uneven skin */
-  poreH=(X,Y)=>{let x=X/SP,y=Y/SP;const wx=vn(x*1.9,y*1.9,11)*.24,wy=vn(x*1.9,y*1.9,12)*.24,tx=vn(x*3.2+y,y*1.1-x*.4,15),fine=vn(x*3.4,y*3.4,14);x+=wx;y=(y+wy)/.866;
-   const cj=Math.floor(y);let h=0,p=0;for(let j=cj-1;j<=cj+1;j++){const o=(j&1)*.5,ci=Math.floor(x-o);for(let i=ci-1;i<=ci+1;i++){
-    const dx=x-i-o-.5-(rnd(i,j,1)-.5)*.7,dy=(y-j-.5-(rnd(i,j,2)-.5)*.7)*.866,R=.42+.14*rnd(i,j,5),q=(dx*dx+dy*dy)/(R*R);if(q<1){const d=(1-q)*(1-q);
-     h=Math.max(h,d*(.3+.7*rnd(i,j,7)));if(rnd(i,j,6)<.45)p=Math.max(p,Math.max(0,1-q*6))}}}
-   return h-p*.7+fine*.22+tx*.12};
+  /* pores: scattered follicle bumps of mixed size, most with a tiny opening, between fine skin creases. Irregular on purpose: no rows, stripes or weave */
+  poreH=(X,Y)=>{let x=X/SP,y=Y/SP;const wx=vn(x*.45,y*.45,11)*.9+vn(x*1.7,y*1.7,13)*.3,wy=vn(x*.45,y*.45,12)*.9+vn(x*1.7,y*1.7,16)*.3,patch=1+vn(x*.22,y*.22,15)*.5,fine=vn(x*2.9,y*2.9,14);x+=wx;y+=wy;
+   const ci=Math.floor(x),cj=Math.floor(y);let h=0,p=0;for(let j=cj-1;j<=cj+1;j++)for(let i=ci-1;i<=ci+1;i++){
+    const dx=x-i-.5-(rnd(i,j,1)-.5)*.95,dy=y-j-.5-(rnd(i,j,2)-.5)*.95,S=rnd(i,j,7),R=.4+.3*rnd(i,j,5),q=(dx*dx+dy*dy)/(R*R);if(q<1){const d=(1-q)*(1-q);
+     h=Math.max(h,d*(.55+.45*S));if(rnd(i,j,6)<.7)p=Math.max(p,Math.max(0,1-q*5)*(.5+.5*S))}}
+   /* creases: the thin borders between small skin plates */
+   const u=x*1.7,v=y*1.7,ui=Math.floor(u),vi=Math.floor(v);let f1=9,f2=9;for(let j=vi-1;j<=vi+1;j++)for(let i=ui-1;i<=ui+1;i++){const e=Math.hypot(u-i-rnd(i,j,21),v-j-rnd(i,j,22));if(e<f1){f2=f1;f1=e}else if(e<f2)f2=e}
+   return(h-p*.8)*patch-Math.max(0,1-(f2-f1)*4)*.2+fine*.2};
  for(let by=Y0;by<Y1;by+=512){const top=Math.max(0,by-PAD),bot=Math.min(H,Math.min(Y1,by+512)+PAD),left=Math.max(0,X0-PAD),bw=Math.min(W,X1+PAD)-left,bh=bot-top,N=bw*bh,S=sx.getImageData(left,top,bw,bh),d=S.data,mc=[];
   const M=t=>mc[t]||(mc[t]=cnv(bw,bh).getContext('2d',{willReadFrequently:true}));let pn=0;
   for(const st of ST){const tg=st.m==='s'?(st.e?[0,1]:st.k>0?[0]:[1]):st.m==='g'?[2]:st.m==='h'?[7]:st.m==='t'?[8]:st.m==='q'?[9]:st.m==='d'?[3]:[4],R=Math.max(1,st.r*W),sp=Math.max(1,R*.18),a=Math.min(1,st.fl*(st.e?.7:.3))*st.op*(st.e?1:st.it);
