@@ -1,3 +1,5 @@
+# Carundy m366. More room above the AI tags, tablet canvas stays put, tools open on their start screen.
+
 # Carundy m365. Working blur stays on the page, photo stays inside the canvas, Enhance undo, select-a-photo card for Heal, Remove BG and Enhance.
 
 # Carundy m364. Removed Pores from the Skin tool.
