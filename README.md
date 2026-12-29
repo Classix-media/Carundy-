@@ -1,3 +1,5 @@
+# Carundy m382. One touch restores the whole subject or clears the whole backdrop.
+
 # Carundy m381. Remove BG as in m378; Smart brushes follow edges around the finger.
 
 # Carundy m380. Remove BG can no longer wipe the photo.
