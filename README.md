@@ -1,3 +1,5 @@
+# Carundy m368. Grading saturation goes below 0 to black and white, per tone.
+
 # Carundy m367. Photo editor has a teal Export pill.
 
 # Carundy m366. More room above the AI tags, tablet canvas stays put, tools open on their start screen.
