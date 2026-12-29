@@ -2754,5 +2754,7 @@ body #stu.ws.panel>header,body #stu.ws.panel>nav{display:none!important}
 </style>
 <script>(()=>{const fit=()=>{const c=document.querySelector('#home .crx');if(!c)return;const p=c.parentElement,cs=getComputedStyle(p),w=p.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);if(w>0)c.style.setProperty('--bz',w/354)};addEventListener('resize',fit);new ResizeObserver(fit).observe(document.querySelector('#home'));fit()})();</script>
 <style>html:not([data-lay=t]) #tabs{padding-top:9px}</style>
+<style>/* photo editor only: Export pill, same curve and lettering as New project */
+html.photo-ed #ex{width:auto;height:34px;padding:0 16px;margin-right:4px;border-radius:12px;background:var(--pk);color:#fff;font-size:13px;font-weight:500;flex:none}html.photo-ed #ex svg{display:none}html.photo-ed #ex::after{content:'Export'}</style>
 </body>
 </html>
