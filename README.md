@@ -1,3 +1,5 @@
+# Carundy m369. Pinch to zoom in the photo editor.
+
 # Carundy m368. Grading saturation goes below 0 to black and white, per tone.
 
 # Carundy m367. Photo editor has a teal Export pill.
