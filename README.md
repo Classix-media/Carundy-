@@ -1,3 +1,7 @@
+# Carundy m376. Landscape tablet home: side rail and desktop grid.
+
+# Carundy m374. Crop and rotate bar matches the app toolbar, with a tablet layout.
+
 # Carundy m373. Smart objects keep 3D posture, 3D edge refinements, fresh font search, photo crop and rotate, guest cleanup, Metal tile.
 
 # Carundy m372. Google sign-in and Drive app-data sync. Apple sign-in removed.

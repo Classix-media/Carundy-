@@ -2822,7 +2822,13 @@ html.photo-ed #ex{width:auto;height:34px;padding:0 16px;margin-right:4px;border-
 /* Photo editor only: crop and rotate with drag handles. Moves and turns the layers, so Undo brings everything back. */
 function openPcr(){const W=P.W,H=P.H,k=Math.min(1,1600/Math.max(W,H)),img=cnv(Math.round(W*k),Math.round(H*k)),ig=img.getContext('2d');ig.scale(k,k);if(P.bg||P.bgg)bgFill(ig,W,H);drawAll(ig);
  let q=0,fine=0,ratio=0,want,C,z=1,ox=0,oy=0,drag=null;
- const d=document.createElement('div');d.id='pcr';d.innerHTML=`<header><button data-p="x" aria-label="Cancel">✕</button><b>Crop &amp; rotate</b><button data-p="ok" aria-label="Apply">✓</button></header><canvas></canvas><div class="pa"><output>0°</output><input type="range" min="-45" max="45" step=".5" value="0" aria-label="Straighten"></div><nav><button data-p="90">⟳ 90°</button><button data-r="0" class="on">Free</button><button data-r="o">Original</button><button data-r="1">1:1</button><button data-r="0.8">4:5</button><button data-r="0.5625">9:16</button><button data-r="1.7778">16:9</button><button data-p="re">Reset</button></nav>`;document.body.appendChild(d);
+ const d=document.createElement('div');d.id='pcr';const ic_=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`,box=(w,h)=>`<rect x="${12-w/2}" y="${12-h/2}" width="${w}" height="${h}" rx="2"/>`,
+ it=(a,label,p)=>`<button ${a}>${ic_(p)}<span>${label}</span></button>`;
+ d.innerHTML=`<header><button data-p="x" aria-label="Cancel">${ic_('<path d="M6 6l12 12M18 6L6 18"/>')}</button><b>Crop &amp; rotate</b><button data-p="ok" aria-label="Apply">${ic_('<path d="M4 12.5l5 5L20 6.500"/>')}</button></header><div class="cw"><canvas></canvas></div><div class="pa"><output>0°</output><input type="range" min="-45" max="45" step=".5" value="0" aria-label="Straighten"></div><nav>${
+  it('data-p="90"','Rotate','<path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/>')+it('data-r="0" class="on"','Free','<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/>')+it('data-r="o"','Original',box(18,14)+'<path d="M5 17l4-4 3 3 3-3 4 4"/>')+it('data-r="1"','1:1',box(16,16))+it('data-r="0.8"','4:5',box(14,18))+it('data-r="0.5625"','9:16',box(11,19))+it('data-r="1.7778"','16:9',box(20,11))+it('data-p="re"','Reset','<path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 6 6"/>')}</nav>`;
+ /* same icon size, lettering and colours as the editor's own toolbar */
+ {const t=document.querySelector('#tabs [data-k=add]'),cs=getComputedStyle(t),sv=t.querySelector('svg').getBoundingClientRect(),v=(n,x)=>d.style.setProperty(n,x);v('--fs',cs.fontSize);v('--fw',cs.fontWeight);v('--mc',cs.color);v('--gp',cs.gap);v('--is',sv.width+'px');v('--ff',cs.fontFamily);v('--pnl',getComputedStyle($('#tabs')).backgroundColor);v('--stg',getComputedStyle(stage).backgroundColor)}
+ document.body.appendChild(d);
  const c=d.querySelector('canvas'),g=c.getContext('2d'),ang=()=>(q*90+fine)*Math.PI/180;
  const inside=r=>{const a=-ang(),co=Math.cos(a),si=Math.sin(a);return[[r.x,r.y],[r.x+r.w,r.y],[r.x,r.y+r.h],[r.x+r.w,r.y+r.h]].every(([x,y])=>Math.abs(x*co-y*si)<=W/2+.5&&Math.abs(x*si+y*co)<=H/2+.5)};
  const mix=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,w:a.w+(b.w-a.w)*t,h:a.h+(b.h-a.h)*t});
@@ -2831,9 +2837,9 @@ function openPcr(){const W=P.W,H=P.H,k=Math.min(1,1600/Math.max(W,H)),img=cnv(Ma
  const fitC=()=>{C=last({x:0,y:0,w:0,h:0},want)};
  function view(){const r=c.getBoundingClientRect(),dp=devicePixelRatio||1;c.width=r.width*dp;c.height=r.height*dp;g.setTransform(dp,0,0,dp,0,0);const turn=q%2,bw=turn?H:W,bh=turn?W:H;z=Math.min((r.width-40)/bw,(r.height-40)/bh);ox=r.width/2;oy=r.height/2;paint()}
  function paint(){const r=c.getBoundingClientRect(),x=ox+C.x*z,y=oy+C.y*z,w=C.w*z,h=C.h*z;g.clearRect(0,0,r.width,r.height);g.save();g.translate(ox,oy);g.rotate(ang());g.drawImage(img,-W*z/2,-H*z/2,W*z,H*z);g.restore();
-  g.fillStyle='rgba(0,0,0,.6)';g.beginPath();g.rect(0,0,r.width,r.height);g.rect(x,y,w,h);g.fill('evenodd');
+  const cs=getComputedStyle(d),pk=cs.getPropertyValue('--pk');g.fillStyle=cs.getPropertyValue('--stg');g.globalAlpha=.78;g.beginPath();g.rect(0,0,r.width,r.height);g.rect(x,y,w,h);g.fill('evenodd');g.globalAlpha=1;
   g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=1;g.beginPath();for(const t of[1/3,2/3]){g.moveTo(x+w*t,y);g.lineTo(x+w*t,y+h);g.moveTo(x,y+h*t);g.lineTo(x+w,y+h*t)}g.stroke();g.strokeStyle='#fff';g.strokeRect(x,y,w,h);
-  g.lineWidth=4;g.beginPath();const n=Math.min(18,w/3,h/3);for(const[px,sx]of[[x,1],[x+w,-1]])for(const[py,sy]of[[y,1],[y+h,-1]]){g.moveTo(px+sx*n,py);g.lineTo(px,py);g.lineTo(px,py+sy*n)}for(const[px,py,ax,ay]of[[x+w/2,y,1,0],[x+w/2,y+h,1,0],[x,y+h/2,0,1],[x+w,y+h/2,0,1]]){g.moveTo(px-ax*n/2,py-ay*n/2);g.lineTo(px+ax*n/2,py+ay*n/2)}g.stroke()}
+  g.strokeStyle=pk;g.lineWidth=4;g.lineCap='round';g.beginPath();const n=Math.min(18,w/3,h/3);for(const[px,sx]of[[x,1],[x+w,-1]])for(const[py,sy]of[[y,1],[y+h,-1]]){g.moveTo(px+sx*n,py);g.lineTo(px,py);g.lineTo(px,py+sy*n)}for(const[px,py,ax,ay]of[[x+w/2,y,1,0],[x+w/2,y+h,1,0],[x,y+h/2,0,1],[x+w,y+h/2,0,1]]){g.moveTo(px-ax*n/2,py-ay*n/2);g.lineTo(px+ax*n/2,py+ay*n/2)}g.stroke()}
  const at=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left-ox)/z,(e.clientY-r.top-oy)/z]};
  c.onpointerdown=e=>{const[px,py]=at(e),m=28/z,near=(a,b)=>Math.abs(a-b)<m,inX=px>C.x-m&&px<C.x+C.w+m,inY=py>C.y-m&&py<C.y+C.h+m;if(!inX||!inY)return;
   drag={px,py,c:{...C},hx:near(px,C.x)?-1:near(px,C.x+C.w)?1:0,hy:near(py,C.y)?-1:near(py,C.y+C.h)?1:0};c.setPointerCapture(e.pointerId)};
@@ -2857,10 +2863,39 @@ addEventListener('click',e=>{if(!P||!P.pe||!e.target.closest?.('#tabs [data-k=cr
 /* leaving the app clears a finished font search */
 document.addEventListener('visibilitychange',()=>{if(document.hidden){FQ='';const i=document.getElementById('fq');if(i){i.value='';i.dispatchEvent(new Event('input',{bubbles:true}))}}});
 </script>
-<style>#pcr{position:fixed;inset:0;z-index:200;background:#111;color:#fff;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-#pcr header{display:flex;align-items:center;justify-content:space-between;padding:8px 12px}#pcr button{background:none;border:0;color:#fff;min-width:44px;min-height:44px;font-size:14px;white-space:nowrap}#pcr header button{font-size:22px}
-#pcr canvas{flex:1;width:100%;min-height:0;touch-action:none}#pcr .pa{display:flex;flex-direction:column;align-items:center;padding:4px 28px;font-size:12px}#pcr input{width:100%;max-width:420px;accent-color:var(--pk)}
-#pcr nav{display:flex;gap:6px;overflow-x:auto;padding:6px 12px 12px}#pcr nav button{flex:1 0 auto;padding:0 12px;border-radius:12px}#pcr nav button.on{background:var(--pk)}
+<style>#pcr{position:fixed;inset:0;z-index:200;background:var(--stg);color:var(--mc);font-family:var(--ff);display:grid;grid-template:auto 1fr auto auto/1fr;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#pcr header{display:flex;align-items:center;justify-content:space-between;height:62px;padding:0 10px;background:var(--pnl);color:var(--tx)}#pcr header b{font-size:14px;font-weight:600}
+#pcr button{background:none;border:0;padding:0;color:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--gp);min-width:50px;min-height:52px;font:var(--fw) var(--fs) var(--ff)}
+#pcr button svg{width:var(--is);height:var(--is);flex:none}#pcr header button svg{width:24px;height:24px}#pcr header [data-p=ok]{color:var(--pk)}#pcr nav button{color:var(--mc)}#pcr nav button.on{color:var(--pk)}
+#pcr .cw{position:relative;min-height:0;min-width:0}#pcr canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#pcr .pa{justify-self:center;width:min(440px,calc(100% - 24px));box-sizing:border-box;margin:0 0 10px;padding:8px 20px;border-radius:16px;background:var(--pnl);box-shadow:0 8px 28px rgba(20,20,40,.12);display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:600;color:var(--pk)}#pcr input{width:100%;accent-color:var(--pk)}
+#pcr nav{display:flex;gap:4px;overflow-x:auto;padding:5px 6px;background:var(--pnl);box-shadow:0 -1px 0 rgba(128,128,140,.18)}#pcr nav button{flex:1 0 56px}
+html[data-lay=t] #pcr{grid-template:auto 1fr auto/88px 1fr}html[data-lay=t] #pcr header{grid-column:1/-1}
+html[data-lay=t] #pcr nav{grid-area:2/1/4/2;flex-direction:column;align-items:stretch;justify-content:flex-start;margin:6px 10px 10px;padding:8px 5px;border-radius:16px;box-shadow:0 8px 28px rgba(20,20,40,.16);overflow:hidden auto}html[data-lay=t] #pcr nav button{flex:0 0 52px}
+html[data-lay=t] #pcr .cw{grid-area:2/2}html[data-lay=t] #pcr .pa{grid-area:3/2;margin-bottom:14px}
 html.photo-ed #tabs [data-k=crop]{font-size:0}html.photo-ed #tabs [data-k=crop]::after{content:'Crop & rotate';font-size:calc(10px*var(--ui,1));white-space:nowrap}</style>
+<style id="land">/* landscape tablets: side rail and desktop grid; the banner is only scaled as a whole */
+@media (orientation:landscape) and (min-width:900px) and (min-height:600px){
+#home{padding-left:104px!important;box-sizing:border-box}
+#home>nav{position:fixed!important;left:10px!important;top:10px!important;bottom:10px!important;right:auto!important;width:84px!important;height:auto!important;max-width:none!important;margin:0!important;padding:14px 4px!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:26px!important;border-radius:18px!important;transform:none!important;box-shadow:0 8px 28px rgba(20,20,40,.14)!important;z-index:5}
+#home>nav>*{flex:none!important;margin:0!important;transform:none!important;position:static!important;top:auto!important}
+#home>.hd,#home>.wrap{width:100%!important;max-width:1120px!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box;padding-left:24px!important;padding-right:24px!important}
+body #home#home:not(.proj)>.wrap{display:grid!important;grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;column-gap:24px;row-gap:12px;align-content:start;padding-bottom:24px!important}
+body #home#home:not(.proj)>.wrap>*{margin:0!important;min-width:0}
+body #home#home:not(.proj)>.wrap>.srch:not(.psrch){grid-area:1/1!important}
+body #home#home:not(.proj)>.wrap>.r2{grid-area:1/2!important;display:flex!important;gap:10px}body #home#home:not(.proj)>.wrap>.r2>*{flex:1 1 0!important;max-width:none!important}
+body #home#home:not(.proj)>.wrap>h2:first-of-type{grid-area:2/2!important;align-self:end;margin-top:10px!important}
+body #home#home:not(.proj)>.wrap>.crx{grid-area:2/1/4/2!important;align-self:end;margin-top:10px!important}
+body #home#home:not(.proj)>.wrap>.tq{grid-area:3/2!important;display:grid!important;grid-template-columns:repeat(3,1fr)!important;grid-auto-flow:row!important;margin-top:10px!important;gap:14px 10px!important;width:auto!important;padding:14px!important;align-content:center;align-self:stretch}
+body #home#home:not(.proj)>.wrap>.tq>*{width:auto!important;min-width:0!important}
+body #home#home:not(.proj)>.wrap>.yph{grid-area:4/1/5/3!important;margin-top:8px!important}
+body #home#home:not(.proj)>.wrap>.yph~div:not(.psrch){grid-area:5/1/6/3!important}
+}</style>
+<script>
+/* scale the finished banner to its column, keeping its own shape */
+function landBanner(){const c=document.querySelector('#home .crx');if(!c)return;if(!matchMedia('(orientation:landscape) and (min-width:900px) and (min-height:600px)').matches||document.querySelector('#home.proj')){if(c.dataset.land){c.style.removeProperty('zoom');delete c.dataset.land;dispatchEvent(new Event('resize'))}return}
+ const w=c.parentElement,cs=getComputedStyle(w),inner=w.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),col=(inner-24)*2/3;if(col>0){c.style.setProperty('zoom',col/354,'important');c.dataset.land=1}}
+addEventListener('resize',()=>setTimeout(landBanner,60));new ResizeObserver(()=>requestAnimationFrame(landBanner)).observe(document.querySelector('#home>.wrap'));
+</script>
 </body>
 </html>
