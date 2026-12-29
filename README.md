@@ -1,3 +1,7 @@
+# Carundy m373. Smart objects keep 3D posture, 3D edge refinements, fresh font search, photo crop and rotate, guest cleanup, Metal tile.
+
+# Carundy m372. Google sign-in and Drive app-data sync. Apple sign-in removed.
+
 # Carundy m371. Continue with Google button shows beside Apple.
 
 # Carundy m370. Guest projects are not saved or moved into accounts.
