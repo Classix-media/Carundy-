@@ -1,3 +1,7 @@
+# Carundy m381. Remove BG as in m378; Smart brushes follow edges around the finger.
+
+# Carundy m380. Remove BG can no longer wipe the photo.
+
 # Carundy m379. AI checks the quick cut; Smart brush acts while moving.
 
 # Carundy m378. Remove BG: objects use one small model; it loads while the photo is open.
