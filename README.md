@@ -1,3 +1,5 @@
+# Carundy m377. Remove BG: quick method first; cream clothing and straps kept on white backdrops.
+
 # Carundy m376. Landscape tablet home: side rail and desktop grid.
 
 # Carundy m374. Crop and rotate bar matches the app toolbar, with a tablet layout.
