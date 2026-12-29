@@ -1,3 +1,5 @@
+# Carundy m379. AI checks the quick cut; Smart brush acts while moving.
+
 # Carundy m378. Remove BG: objects use one small model; it loads while the photo is open.
 
 # Carundy m377. Remove BG: quick method first; cream clothing and straps kept on white backdrops.
