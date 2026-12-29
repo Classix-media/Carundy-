@@ -1,3 +1,7 @@
+# Carundy m371. Continue with Google button shows beside Apple.
+
+# Carundy m370. Guest projects are not saved or moved into accounts.
+
 # Carundy m369. Pinch to zoom in the photo editor.
 
 # Carundy m368. Grading saturation goes below 0 to black and white, per tone.
