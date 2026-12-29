@@ -1,3 +1,5 @@
+# Carundy m378. Remove BG: objects use one small model; it loads while the photo is open.
+
 # Carundy m377. Remove BG: quick method first; cream clothing and straps kept on white backdrops.
 
 # Carundy m376. Landscape tablet home: side rail and desktop grid.
