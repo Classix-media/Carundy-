@@ -1,3 +1,5 @@
+# m412: Stripe glass effect replaced with the version from your uploaded files.
+
 # Carundy m407. Stripe glass: finer ribs, deeper rounded shading, glossier seams.
 
 # Carundy m406. Stripe glass rebuilt from reference photos: true lens ribs (mirrored, rippled refraction), light that follows the picture, crisp slab edge.
