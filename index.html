@@ -949,11 +949,11 @@ const FLM=new Map;let LITE=false;
 // Reeded glass: each rib is a convex cylinder lens (Snell, n=1.5) that shows a mirrored, magnified slice; light reacts to what is behind it.
 function flute(b,W,H,z,s){const D=Math.ceil(Math.hypot(W,H)),an=s.a*Math.PI/180,step=Math.max(6,s.sp*z,D/120),A=cnv(D,D),ax=A.getContext('2d',{willReadFrequently:true});
 ax.drawImage(b,0,0,D,D);ax.translate(D/2,D/2);ax.rotate(-an);ax.drawImage(b,-W/2,-H/2);
-const S=ax.getImageData(0,0,D,D).data,B=cnv(D,D),x=B.getContext('2d'),im=x.createImageData(D,D),O=im.data,v=(s.hl??50)/100,pw=s.rf*.05,N=8,
+const S=ax.getImageData(0,0,D,D).data,B=cnv(D,D),x=B.getContext('2d'),im=x.createImageData(D,D),O=im.data,v=(s.hl??50)/100,tl=Math.min(1,(s.rf??66)/100),Mf=1+tl*3.2,gl=u=>u*(1-tl*1.7*u*u),N=8,
 P=new Int32Array(D*N),F=new Float32Array(D*N),G=new Float32Array(D),L=new Float32Array(D),
-bend=u=>{const t=Math.asin(u*.93);return Math.tan(t-Math.asin(u*.62))},bm=bend(1),g2=(u,c,w)=>Math.exp(-(((u-c)/w)**2));
-for(let X=0;X<D;X++){let g=0,l=0;for(let k=0;k<N;k++){const c=(X+(k+.5)/N)/step,col=Math.floor(c),u=(c-col)*2-1,p=Math.max(0,Math.min(D-1.001,(col+.5)*step+step*.5*(u-pw*bend(u)/bm)-.5)),i=p|0;P[X*N+k]=i*4;F[X*N+k]=p-i;
-g+=1-v*Math.min(.95,.62*g2(u,1,.24)+.32*g2(u,-1,.08)+.34*Math.max(0,u)**2+.1*u*u);l+=v*(.2*g2(u,-.4,.34)+.75*g2(u,-.83,.065)+.3*g2(u,.7,.06))}G[X]=g/N;L[X]=l/N}
+g2=(u,c,w)=>Math.exp(-(((u-c)/w)**2));
+for(let X=0;X<D;X++){let g=0,l=0;for(let k=0;k<N;k++){const c=(X+(k+.5)/N)/step,col=Math.floor(c),u=(c-col)*2-1,p=Math.max(0,Math.min(D-1.001,(col+.5)*step+step*.5*Mf*gl(u)-.5)),i=p|0;P[X*N+k]=i*4;F[X*N+k]=p-i;
+g+=1-v*Math.min(.95,.5*g2(u,1,.24)+.32*g2(u,-1,.08)+.34*Math.max(0,u)**2+.1*u*u);l+=v*(.2*g2(u,-.4,.34)+.75*g2(u,-.83,.065)+.3*g2(u,.7,.06))}G[X]=g/N;L[X]=l/N}
 for(let y=0,j=0;y<D;y++){const row=y*D*4;for(let X=0;X<D;X++,j+=4){let r=0,gr=0,bl=0,al=0;for(let k=X*N,e=k+N;k<e;k++){const i=row+P[k],f=F[k];r+=S[i]+(S[i+4]-S[i])*f;gr+=S[i+1]+(S[i+5]-S[i+1])*f;bl+=S[i+2]+(S[i+6]-S[i+2])*f;al+=S[i+3]+(S[i+7]-S[i+3])*f}
 r/=N;gr/=N;bl/=N;const g=G[X],lm=(r*.3+gr*.59+bl*.11)/255,h=L[X]*(.14+.86*lm),m=1+v*.3;
 r=((r/255-.5)*m+.5)*255*g;gr=((gr/255-.5)*m+.5)*255*g;bl=((bl/255-.5)*m+.5)*255*g;
