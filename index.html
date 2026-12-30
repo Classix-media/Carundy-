@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no,interactive-widget=overlays-content">
+<script src="online.js"></script>
 <script>/* every phone draws the same 360-wide layout, scaled to its own screen */
 (function(){var m=document.querySelector('meta[name=viewport]'),base=m.content;
 /* layout lock: phones 360 wide (short phones in Tablet layout get a bit more so it all fits); portrait tablets 480 */
@@ -1255,7 +1256,7 @@ const bgxI={x:'<path d="M19 12H5m6-6-6 6 6 6"/>',u:'<path d="M9 7 4 12l5 5M4 12h
 function bgClose(){$('#stu')?.remove();$('#brr')?.remove();ST=null}
 function bgEnd(){bgClose()}
 function bgStudio(bm,l){bgClose();const q=Math.min(1,2200/Math.max(bm.width,bm.height)),W=Math.round(bm.width*q),H=Math.round(bm.height*q),o=cnv(W,H);o.getContext('2d').drawImage(bm,0,0,W,H);
- ST={o,l,out:cnv(W,H),tool:'',smart:true,size:28,off:60,done:false,core:null,hist:[],redo:[],z:1,x:0,y:0};ST.out.getContext('2d').drawImage(o,0,0);ST.ghost=o.toDataURL('image/jpeg',.85);ST.map=bgMap(o.getContext('2d').getImageData(0,0,W,H).data,W,H);
+ ST={o,l,out:cnv(W,H),tool:'',smart:true,size:28,off:60,done:false,core:null,hist:[],redo:[],z:1,x:0,y:0};ST.out.getContext('2d',{willReadFrequently:true}).drawImage(o,0,0);ST.ghost=o.toDataURL('image/jpeg',.85);ST.map=bgMap(o.getContext('2d').getImageData(0,0,W,H).data,W,H);
  const B=(k,t)=>`<button class="tl" data-bgx="${k}">${ic_(k)}<span>${t}</span></button>`,ic_=k=>bgxic(bgxI[k]),R=(k,t,a,b)=>`<label>${t}<input type="range" data-bgr="${k}" min="${a}" max="${b}" value="${ST[k]}"></label>`;
  const d=document.createElement('div');d.id='stu';d.innerHTML=bgxBGCSS+`<header><div class="bl"><button class="ib" data-bgx="x" aria-label="Back">${ic('back',26)}</button><button class="ib" data-bgx="u" aria-label="Undo">${ic('undo',24)}</button><button class="ib" data-bgx="y" aria-label="Redo">${ic('redo',24)}</button></div><b>Remove BG</b><button class="ib go" data-bgx="ok" aria-label="Done">${ic('chk',26)}</button></header>
 <main id="bgxbox"></main><div class="rng">${R('size','Size',6,80)}${R('off','Offset',0,140)}</div><nav>${B('a','Remove BG')}${B('c','Condensed')}${B('e','Erase')}${B('r','Restore')}${B('s','Smart')}${B('d','Download')}</nav>`;
@@ -1464,9 +1465,20 @@ function bgThing(T,D,W,H){const q=Math.min(1,460/Math.max(W,H)),w=Math.round(W*q
  for(let i=0;i<D.length;i+=4){D[i]=S[i];D[i+1]=S[i+1];D[i+2]=S[i+2];D[i+3]=Math.min(S[i+3],A[i+3])}
  T.wall=null;T.glow=null;return true}
 async function bgBest(T,D,W,H){try{const a=await bgAI(new Uint8ClampedArray(D),W,H,'best');if(ST!==T)return false;let n=0;for(const v of a)n+=v>128;if(n<W*H*.01)return false;for(let i=0;i<a.length;i++)D[i*4+3]=Math.min(D[i*4+3],a[i]);T.wall=T.glow=null;return true}catch(e){console.warn(e);return false}}
+/* online eraser: only the mask comes from the server, the colours stay from the original photo */
+async function bgOnline(T,D,W,H){const url=window.CARUNDY_ERASER;if(!url)return false;if(!navigator.onLine){toast('You are offline, so the on-phone eraser was used');return false}
+ const c=new AbortController,t=setTimeout(()=>c.abort(),240000);
+ try{bgSay('Removing the background online (can take a few minutes)',true);const k=Math.min(1,1500/Math.max(W,H)),sm=cnv(Math.round(W*k),Math.round(H*k));sm.getContext('2d').drawImage(T.o,0,0,sm.width,sm.height);const body=await new Promise(ok=>sm.toBlob(ok,'image/webp',.9));
+  const res=await fetch(url,{method:'POST',headers:{'content-type':'image/webp'},body,signal:c.signal});if(!res.ok)throw new Error(res.status);
+  const bm=await createImageBitmap(await res.blob()),x=cnv(W,H).getContext('2d',{willReadFrequently:true});x.drawImage(bm,0,0,W,H);bm.close();
+  const a=x.getImageData(0,0,W,H).data;let n=0;for(let i=3;i<a.length;i+=4)n+=a[i]>128;if(n<W*H*.01)return false;
+  for(let i=3;i<D.length;i+=4)D[i]=Math.min(D[i],a[i]);return true}
+ catch(e){console.warn(e);toast('Online eraser did not answer, so the on-phone eraser was used');return false}finally{clearTimeout(t)}}
 async function bgProcess(m){const T=ST;if(!T||BGBUSY)return;BGBUSY=true;T.tool=m;bgShow(true);bgSay('Preparing your photo',true);
  try{await new Promise(r=>setTimeout(r,60));const W=T.o.width,H=T.o.height,S=T.o.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H),D=S.data;
-  const flat=m==='a'&&bgIsPlain(D,W,H)&&!bgItem(T);const thing=m==='a'&&(await bgBest(T,D,W,H)||!flat&&(bgSmoothBack(T,D,W,H)||await bgFast(T,D,W,H)||bgThing(T,D,W,H)));if(m==='a'&&thing){const P0=T.subj;T.subj=new Uint8Array(W*H);for(let n=0;n<W*H;n++)T.subj[n]=Math.max(D[n*4+3],P0?P0[n]:0)}if(thing){}else if(m==='c'){bgSay('Lifting the fine particles',true);await new Promise(r=>setTimeout(r,900));await bgCondensed(D,W,H)}else if(!bgPlain(D,W,H)){const A=bgMain(await bgAI(new Uint8ClampedArray(D),W,H),W,H);bgSay('Polishing the edges',true);await new Promise(r=>setTimeout(r,60));const O=new Uint8ClampedArray(D);bgRefine(D,A,W,H);bgClean(D,W,H);bgTight(D,O,A,W,H);bgFringe(D,O,W,H)}
+  if(m==='a'&&await bgOnline(T,D,W,H)){if(ST!==T)return;bgMark();T.out.getContext('2d').putImageData(S,0,0);T.auto=cnv(W,H);T.auto.getContext('2d').drawImage(T.out,0,0);T.subj=new Uint8Array(W*H);for(let n=0;n<W*H;n++)T.subj[n]=D[n*4+3];T.wall=T.glow=null;if(!T.map)T.map=bgMapAI(D,W,H);T.core=bgSmall(T.out);T.tool='';bgShow();bgSay('');return}
+  if(ST!==T)return;
+  const flat=m==='a'&&bgIsPlain(D,W,H)&&!bgItem(T);const thing=m==='a'&&(!flat&&(bgSmoothBack(T,D,W,H)||await bgFast(T,D,W,H)||bgThing(T,D,W,H)));if(m==='a'&&thing){const P0=T.subj;T.subj=new Uint8Array(W*H);for(let n=0;n<W*H;n++)T.subj[n]=Math.max(D[n*4+3],P0?P0[n]:0)}if(thing){}else if(m==='c'){bgSay('Lifting the fine particles',true);await new Promise(r=>setTimeout(r,900));await bgCondensed(D,W,H)}else if(!bgPlain(D,W,H)){const A=bgMain(await bgAI(new Uint8ClampedArray(D),W,H),W,H);bgSay('Polishing the edges',true);await new Promise(r=>setTimeout(r,60));const O=new Uint8ClampedArray(D);bgRefine(D,A,W,H);bgClean(D,W,H);bgTight(D,O,A,W,H);bgFringe(D,O,W,H)}
   if(ST===T){if(!thing&&!flat){const hu=bgHue(T);if(hu)bgColour(T,D,W,H,hu);bgSecond(T,D,W,H);bgPolish(D,W,H);if(m==='a'&&!await bgRoom(T,D,W,H)&&!bgGlow(T,D,W,H)){bgSpare(T,D,W,H);await bgPerson(T,D,T.o.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H).data,W,H);if(ST!==T)return;if(bgWall(T))bgHairClean(D,W,H)}if(m==='a'&&bgMixed(T)>=.15){bgUnmix(T,D,W,H);bgSmoothSkin(D,W,H)}}if(m==='a')bgRim(T,D,W,H);if(m==='a'){let left=0,all=0;const O=T.o.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H).data;for(let i=3;i<D.length;i+=4){left+=D[i]>128;all+=O[i]>128}if(left<all*.06){D.set(O);T.subj=undefined;toast('Could not find the subject. Your photo is unchanged')}}bgMark();const x=T.out.getContext('2d');x.putImageData(S,0,0);T.auto=cnv(T.out.width,T.out.height);T.auto.getContext('2d').drawImage(T.out,0,0);if(m==='a'&&!T.map)T.map=bgMapAI(D,W,H);T.core=bgSmall(T.out);T.tool='';bgShow();bgSay('')}}
  catch(e){if(ST===T){T.tool='';bgShow();bgSay(e.message||'Could not remove the background')}}finally{BGBUSY=false}}
 async function bgUse(){const T=ST;if(!T||!T.done)return;const out=cnv(T.o.width,T.o.height);out.getContext('2d').drawImage(T.out,0,0);bgClose();let l=T.l;
@@ -1476,7 +1488,7 @@ async function bgUse(){const T=ST;if(!T||!T.done)return;const out=cnv(T.o.width,
 (()=>{const P_=new Map;let g=null,st=null;const two=()=>{const[a,b]=[...P_.values()];return{d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,x:(a[0]+b[0])/2,y:(a[1]+b[1])/2}},brush=()=>ST&&!BGBUSY&&(ST.tool==='e'||ST.tool==='r');
 const at=e=>{const v=$('#bgxcv'),r=v.getBoundingClientRect(),k=v.width/r.width,cy=e.clientY-ST.off;let n=$('#brr');if(!n){n=document.createElement('div');n.id='brr';document.body.appendChild(n)}n.style.cssText=`width:${ST.size}px;height:${ST.size}px;left:${e.clientX-ST.size/2}px;top:${cy-ST.size/2}px;z-index:90;box-shadow:0 0 0 1px #000`;return[(e.clientX-r.left)*k,(cy-r.top)*k,ST.size/2*k]};
 addEventListener('pointerdown',e=>{if(!ST||!e.target.closest('#bgxbox'))return;if(e.isPrimary)P_.clear();P_.set(e.pointerId,[e.clientX,e.clientY]);if(P_.size===2){if(st&&st.on){bgPut(st.before);ST.hist.pop();bgShow()}st=null;$('#brr')?.remove();const t=two(),r=$('#bgxcv').getBoundingClientRect(),cx=r.left+r.width/2-ST.x,cy=r.top+r.height/2-ST.y;g={d:t.d,cx,cy,px:(t.x-cx-ST.x)/ST.z,py:(t.y-cy-ST.y)/ST.z,z:ST.z}}else if(brush()){const q=at(e);st={p:[q],r:q[2]}}});
-addEventListener('pointermove',e=>{const p=P_.get(e.pointerId);if(!ST||!p)return;if(P_.size===1){if(st){st.p.push(at(e));bgLive(ST,st)}else if(!brush()&&ST.z>1){ST.x+=e.clientX-p[0];ST.y+=e.clientY-p[1];bgClamp();bgZoom()}}P_.set(e.pointerId,[e.clientX,e.clientY]);if(P_.size===2&&g){const n=two();ST.z=Math.max(1,Math.min(30,g.z*Math.pow(n.d/g.d,1.25)));ST.x=ST.z>1?n.x-g.cx-ST.z*g.px:0;ST.y=ST.z>1?n.y-g.cy-ST.z*g.py:0;bgClamp();bgZoom()}});
+addEventListener('pointermove',e=>{const p=P_.get(e.pointerId);if(!ST||!p)return;if(P_.size===1){if(st){st.p.push(at(e));if(!st.f){const k=st;k.f=requestAnimationFrame(()=>{k.f=0;if(st===k&&ST)bgLive(ST,k)})}}else if(!brush()&&ST.z>1){ST.x+=e.clientX-p[0];ST.y+=e.clientY-p[1];bgClamp();bgZoom()}}P_.set(e.pointerId,[e.clientX,e.clientY]);if(P_.size===2&&g){const n=two();ST.z=Math.max(1,Math.min(30,g.z*Math.pow(n.d/g.d,1.25)));ST.x=ST.z>1?n.x-g.cx-ST.z*g.px:0;ST.y=ST.z>1?n.y-g.cy-ST.z*g.py:0;bgClamp();bgZoom()}});
 for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(!P_.delete(e.pointerId)||!ST)return;$('#brr')?.remove();if(st&&!P_.size){const k=st;st=null;bgLive(ST,k);if(k.all){bgShow();bgSay('');return}if(!bgGuard(ST,k))bgSmartFill(ST,k);if(ST.tool==='r'){bgFence(ST,k);if(ST.smart)bgWhole(ST,k)}else if(ST.tool==='e'&&ST.smart)bgKeep(ST,k);bgSettle(ST,k);bgShow();bgSay('')}})})();
 document.addEventListener('input',e=>{if(ST&&e.target.dataset.bgr)ST[e.target.dataset.bgr]=+e.target.value});
 function bgPickFile(){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=async()=>{const f=i.files[0];if(!f)return;try{bgStudio(await createImageBitmap(f),null,f)}catch(e){console.error('pick',e.stack||e);toast('Could not open that photo')}};i.click()}
@@ -1672,8 +1684,9 @@ function bgSmoothSkin(D,W,H){const N=W*H,s=Math.max(3,Math.round(Math.max(W,H)/2
 function bgSpare(T,D,W,H){const S=bgWall(T);if(!S)return;const O=T.o.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H).data;
  for(let y=0,n=0;y<H;y++){const v=Math.min(S.H-1,y*S.q|0)*S.W;for(let x=0;x<W;x++,n++){const p=v+Math.min(S.W-1,x*S.q|0),i=n*4;if(!S.B[p]&&!S.hair[p]&&S.R[p]>30&&D[i+3]<250){D[i]=O[i];D[i+1]=O[i+1];D[i+2]=O[i+2];D[i+3]=O[i+3]}}}}
 /* Smart brush: touch part of a region and the whole region follows (restore brings it back, erase takes it away) */
+const BGPX=new WeakMap,bgPx=(c,W,H)=>{let d=BGPX.get(c);if(!d){const x=cnv(W,H).getContext('2d',{willReadFrequently:true});x.drawImage(c,0,0,W,H);BGPX.set(c,d=x.getImageData(0,0,W,H).data)}return d};
 function bgSmartFill(T,st){if(!T.smart||!st.before)return;const res=T.tool==='r',OW=T.o.width,OH=T.o.height,q=Math.min(1,900/Math.max(OW,OH)),W=Math.round(OW*q),H=Math.round(OH*q),N=W*H,
- px=c=>{const x=cnv(W,H).getContext('2d',{willReadFrequently:true});x.drawImage(c,0,0,W,H);return x.getImageData(0,0,W,H).data},O=px(T.o),A=px(st.before),K=T.auto?px(T.auto):null;
+ px=c=>{const x=cnv(W,H).getContext('2d',{willReadFrequently:true});x.drawImage(c,0,0,W,H);return x.getImageData(0,0,W,H).data},O=bgPx(T.o,W,H),A=px(st.before),K=T.auto?bgPx(T.auto,W,H):null;
  const d2=(i,c)=>Math.hypot(O[i]-c[0],O[i+1]-c[1],O[i+2]-c[2]),col=i=>[O[i],O[i+1],O[i+2]];
  /* backdrop colours are whatever runs along the picture's border (flat colour, checker squares...) */
  const bins=new Map;let nb=0;const edge=n=>{const i=n*4,k=(O[i]>>4)<<8|(O[i+1]>>4)<<4|O[i+2]>>4,b=bins.get(k)||[0,0,0,0];b[0]+=O[i];b[1]+=O[i+1];b[2]+=O[i+2];b[3]++;bins.set(k,b);nb++};
@@ -1748,10 +1761,17 @@ function enDetail(src,grn,amt){const W=src.width,H=src.height,c=cnv(W,H),X=c.get
 function enShow(){if(!EN)return;const v=$('#bgxcv'),s=EN.cmp?EN.o:EN.out;v.width=EN.out.width;v.height=EN.out.height;const x=v.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(s,0,0,v.width,v.height);enZoom();v.style.filter='';
  for(const b of document.querySelectorAll('#stu [data-enx]')){const k=b.dataset.enx;b.classList.toggle('on',(k==='n'&&EN.out!==EN.o)||(k==='c'&&EN.cmp));if(k!=='x')b.disabled=ENBUSY||(k==='u'?!EN.hist?.length:EN.out===EN.o&&k!=='n'&&!(k==='ok'&&EN.undone))}}
 const enWait=()=>new Promise(r=>setTimeout(r,60));
+/* online enhance for small and medium photos; bigger ones stay on the phone so no pixels are lost */
+async function enOnline(T){const url=window.CARUNDY_ERASER,o=T.o;if(!url||!navigator.onLine||Math.max(o.width,o.height)>1600)return null;
+ const c=new AbortController,t=setTimeout(()=>c.abort(),300000);
+ try{bgSay('Enhancing online (can take a few minutes)',true);const body=await new Promise(ok=>o.toBlob(ok,'image/png'));
+  const res=await fetch(url.replace(/\/cut\/?$/,'/enhance'),{method:'POST',headers:{'content-type':'image/png'},body,signal:c.signal});if(!res.ok)throw new Error(res.status);
+  const bm=await createImageBitmap(await res.blob()),u=cnv(bm.width,bm.height),x=u.getContext('2d',{willReadFrequently:true});x.drawImage(bm,0,0);x.globalCompositeOperation='destination-in';x.drawImage(o,0,0,u.width,u.height);bm.close();return u}
+ catch(e){console.warn(e);toast('Online enhance did not answer, so the on-phone one was used');return null}finally{clearTimeout(t)}}
 async function enRun(){const T=EN;if(!T||ENBUSY)return;ENBUSY=true;T.cmp=false;const was=T.out;enShow();bgSay('Enhancing, texture kept',true);await enWait();
- try{let src=T.o;const g=Math.max(.4,T.grn/100),amt=0,z=Math.min(2,3600/Math.max(src.width,src.height));
+ try{const on=await enOnline(T);if(on)T.out=on;else{let src=T.o;const g=Math.max(.4,T.grn/100),amt=0,z=Math.min(2,3600/Math.max(src.width,src.height));
   if(z>1.15){src=enDetail(src,g,0);const u=cnv(Math.round(src.width*z),Math.round(src.height*z)),x=u.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(src,0,0,u.width,u.height);T.out=enDetail(u,0,amt)}
-  else T.out=enDetail(src,g,amt);enCrisp(T.out)}catch(e){console.error(e);toast('This photo is too large for the phone memory')}
+  else T.out=enDetail(src,g,amt);enCrisp(T.out)}}catch(e){console.error(e);toast('This photo is too large for the phone memory')}
  if(T.out!==was)(T.hist=T.hist||[]).push(was);ENBUSY=false;if(EN===T){enShow();bgSay('')}}
 const enNote=t=>{bgSay(t);setTimeout(()=>{if(EN&&!ENBUSY)bgSay('')},3000)};
 /* same zoom as Remove BG: pinch up to 30x, drag to move, double tap */

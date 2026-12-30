@@ -1,3 +1,9 @@
+# Carundy m386. Online Enhance (photos up to 1600px) on the same Hugging Face Space.
+
+# Carundy m385. Online Remove BG uses a Hugging Face Space (address in online.js).
+
+# Carundy m384. Online Remove BG (set the address in online.js); lighter smart brush; 100 MB model removed.
+
 # Carundy m382. One touch restores the whole subject or clears the whole backdrop.
 
 # Carundy m381. Remove BG as in m378; Smart brushes follow edges around the finger.
