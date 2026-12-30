@@ -406,7 +406,10 @@ function IMG0(l){const b=BM[l.src],SKN=l.skn&&l.skn.st&&l.skn.st.length,ADN=l.ad
 const msz=l=>{const b=BM[l.src],w=b?b.width:l.w,h=b?b.height:l.h,k=Math.min(1,1024/Math.max(w,h));return[Math.max(1,Math.round(w*k)),Math.max(1,Math.round(h*k))]};
 function setMask(l,fn){SELH.length=0;l.mv=(l.mv||0)+1;const[W,H]=msz(l),c=cnv(W,H),x=c.getContext('2d'),m=l.msk&&mimg(l.msk);if(m)x.drawImage(m,0,0,W,H);else x.fillRect(0,0,W,H);fn(x,W,H);const u=c.toDataURL();MC[u]=c;l.msk=u;if(PXS&&PXS.id===l.id)selLayer();commit();render()}
 function toBmp(x,l,W,H){const a=l.c0||0,b=l.c1||0,fw=l.w/(1-a-(l.c2||0)),fh=l.h/(1-b-(l.c3||0));x.translate(l.x,l.y);x.rotate(l.r);x.scale(l.s,l.s);x.translate(-l.w/2-a*fw,-l.h/2-b*fh);x.scale(fw/W,fh/H)}
-function masked(c,l,k){const m=mimg(l.msk);if(!m)return;const t=cnv(c.canvas.width,c.canvas.height),x=t.getContext('2d');x.setTransform(c.getTransform());k?dm(x,l,k):dl(x,l);if(m){x.globalCompositeOperation='destination-in';x.setTransform(c.getTransform());x.translate(l.x,l.y);x.rotate(l.r);x.scale(l.s,l.s);x.drawImage(m,-l.w/2,-l.h/2,l.w,l.h)}c.setTransform(1,0,0,1,0,0);c.drawImage(t,0,0)}
+function masked(c,l,k){const m=mimg(l.msk);if(!m)return;const W=c.canvas.width,H=c.canvas.height,t=cnv(W,H),x=t.getContext('2d'),f=l.fx||{},os=f.os&&f.os.on&&f.os,is=f.is&&f.is.on&&f.is,T=c.getTransform(),k0=Math.hypot(T.a,T.b),a={...l,o:1,bm:'source-over',fx:l.fx&&{...f,os:null,is:null}};x.setTransform(T);k?dm(x,a,k):dl(x,a);x.save();x.setTransform(T);x.globalCompositeOperation='destination-in';x.translate(l.x,l.y);x.rotate(l.r);x.scale(l.s,l.s);x.drawImage(m,-l.w/2,-l.h/2,l.w,l.h);x.restore();
+if(is){const v=cnv(W,H),y=v.getContext('2d');y.fillStyle=is.c;y.fillRect(0,0,W,H);y.globalCompositeOperation='destination-out';y.drawImage(t,0,0);x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-atop';x.globalAlpha=is.o/100;x.filter=`blur(${is.b*k0/2}px)`;x.drawImage(v,is.x*k0,is.y*k0);x.restore()}
+let o=t;if(os){o=cnv(W,H);const q=o.getContext('2d');q.shadowColor=rgba(os.c,os.o/100);q.shadowBlur=os.b*k0;q.shadowOffsetX=os.x*k0;q.shadowOffsetY=os.y*k0;q.drawImage(t,0,0)}
+c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=l.o;c.globalCompositeOperation=l.bm||'source-over';c.drawImage(o,0,0);c.restore()}
 const selL=()=>PXS&&P&&P.layers.find(l=>l.id===PXS.id);
 const SIG=new WeakMap,sigOf=o=>{const{id,nm,selOf,msk,mv,keep,...r}=o;return JSON.stringify(r)},pristine=o=>SIG.get(o)===sigOf(o);
 function selLayer(){const l=PXS&&P.layers.find(q=>q.id===PXS.id);P.layers=P.layers.filter(q=>!(q.selOf&&(!PXS||q.selOf!==PXS.id)&&!q.keep&&pristine(q)));if(!l||PXS.used)return;let a=P.layers.find(q=>q.selOf===l.id);const n={...l,id:a?a.id:uid(),nm:(DR.tool==='wand'?'Magic selection':'Lasso selection'),selOf:l.id};delete n.mk;delete n.selOf;n.selOf=l.id;const[W,H]=msz(l),c=cnv(W,H),x=c.getContext('2d'),m=l.msk&&mimg(l.msk);if(m)x.drawImage(m,0,0,W,H);else x.fillRect(0,0,W,H);x.globalCompositeOperation='destination-in';x.drawImage(PXS.c,0,0,W,H);const u=c.toDataURL();MC[u]=c;n.msk=u;n.mv=(n.mv||0)+1;let z=n;if(a){if(pristine(a))Object.assign(a,n);else{a.msk=n.msk;a.mv=n.mv}z=a}else P.layers.splice(P.layers.indexOf(l)+1,0,n);SIG.set(z,sigOf(z));flush();ui()}
@@ -981,7 +984,11 @@ if(!op){if(f.lg&&f.lg.on)longsh(c,l,f.lg,k0);if(f.gl&&f.gl.on)glow(c,l,f.gl,k0);
 if(f.os&&f.os.on){const s=f.os;c.save();c.shadowColor=rgba(s.c,s.o/100);c.shadowBlur=s.b*k0;c.shadowOffsetX=s.x*k0;c.shadowOffsetY=s.y*k0;body();c.restore()}else body();
 if(f.is&&f.is.on&&!op)inner(c,l,f.is,k0);if(f.em&&f.em.on&&!op)emboss(c,l,f.em,k0);if(f.gr&&f.gr.on&&!op)grain(c,l,f.gr,k0)}
 function aabb(l){const c=Math.abs(Math.cos(l.r)),s=Math.abs(Math.sin(l.r)),w=l.w*l.s,h=l.h*l.s;return[(w*c+h*s)/2,(w*s+h*c)/2]}
-function dm(c,b,ks){if(b.sh==='paper')return paperDraw(c,b,ks);const[ex,ey]=aabb(b),x0=b.x-ex-2,y0=b.y-ey-2,w=2*ex+4,h=2*ey+4,k=Math.min(c.getTransform().a,4096/Math.max(w,h)),t=document.createElement('canvas');t.width=Math.max(1,Math.ceil(w*k));t.height=Math.max(1,Math.ceil(h*k));const x=t.getContext('2d');x.scale(k,k);x.translate(-x0,-y0);x.imageSmoothingQuality='high';dl(x,{...b,o:1,bm:'source-over',...(b.sh==='path'?{sw:0}:{})});ks.forEach(q=>q.v&&dl(x,q));if(b.sh==='path'){x.save();x.globalCompositeOperation='destination-in';x.translate(b.x,b.y);x.rotate(b.r);x.scale(b.s,b.s);sp(x,b);x.fillStyle='#000';x.fill();x.restore();}else dl(x,{...b,o:1,fx:null},'destination-in');c.save();c.globalAlpha=b.o;c.globalCompositeOperation=b.bm||'source-over';c.drawImage(t,x0,y0,w,h);c.restore()}
+function dm(c,b,ks){if(b.sh==='paper')return paperDraw(c,b,ks);const f=b.fx;if(f&&Object.values(f).some(q=>q&&q.on)){const W=c.canvas.width,H=c.canvas.height,T=c.getTransform(),k0=Math.hypot(T.a,T.b),o=cnv(W,H),y=o.getContext('2d'),t=cnv(W,H),x=t.getContext('2d'),P0=b.sh==='path'?{sw:0}:{};
+y.setTransform(T);dl(y,{...b,o:1,bm:'source-over',...P0,fx:{...f,is:null,em:null,gr:null}});x.setTransform(T);x.imageSmoothingQuality='high';ks.forEach(q=>q.v&&dl(x,q));
+if(b.sh==='path'){x.save();x.globalCompositeOperation='destination-in';x.translate(b.x,b.y);x.rotate(b.r);x.scale(b.s,b.s);sp(x,b);x.fillStyle='#000';x.fill();x.restore()}else dl(x,{...b,o:1,fx:null},'destination-in');
+y.save();y.setTransform(1,0,0,1,0,0);y.drawImage(t,0,0);y.restore();if(f.is&&f.is.on)inner(y,b,f.is,k0);if(f.em&&f.em.on)emboss(y,b,f.em,k0);if(f.gr&&f.gr.on)grain(y,b,f.gr,k0);
+c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=b.o;c.globalCompositeOperation=b.bm||'source-over';c.drawImage(o,0,0);c.restore();return}const[ex,ey]=aabb(b),x0=b.x-ex-2,y0=b.y-ey-2,w=2*ex+4,h=2*ey+4,k=Math.min(c.getTransform().a,4096/Math.max(w,h)),t=document.createElement('canvas');t.width=Math.max(1,Math.ceil(w*k));t.height=Math.max(1,Math.ceil(h*k));const x=t.getContext('2d');x.scale(k,k);x.translate(-x0,-y0);x.imageSmoothingQuality='high';dl(x,{...b,o:1,bm:'source-over',...(b.sh==='path'?{sw:0}:{})});ks.forEach(q=>q.v&&dl(x,q));if(b.sh==='path'){x.save();x.globalCompositeOperation='destination-in';x.translate(b.x,b.y);x.rotate(b.r);x.scale(b.s,b.s);sp(x,b);x.fillStyle='#000';x.fill();x.restore();}else dl(x,{...b,o:1,fx:null},'destination-in');c.save();c.globalAlpha=b.o;c.globalCompositeOperation=b.bm||'source-over';c.drawImage(t,x0,y0,w,h);c.restore()}
 /* ===== FX2: Warp, Pixelate, Blur, Droplets, Sketch ===== */
 const FX2K=['wp','px','bl','dr','sk','cs'],QK=[.5,.75,1,1.5,2,3,4];
 /* RULE for every heavy effect, old or new: build its resolution from c.getTransform().a*DRGK (see dl). A layer that renders slowly while a finger is down is marked in SLOWD, drawn lighter only during the touch, and returns to full quality on release. Export is never reduced. */
@@ -1466,17 +1473,21 @@ function bgThing(T,D,W,H){const q=Math.min(1,460/Math.max(W,H)),w=Math.round(W*q
  T.wall=null;T.glow=null;return true}
 async function bgBest(T,D,W,H){try{const a=await bgAI(new Uint8ClampedArray(D),W,H,'best');if(ST!==T)return false;let n=0;for(const v of a)n+=v>128;if(n<W*H*.01)return false;for(let i=0;i<a.length;i++)D[i*4+3]=Math.min(D[i*4+3],a[i]);T.wall=T.glow=null;return true}catch(e){console.warn(e);return false}}
 /* online eraser: only the mask comes from the server, the colours stay from the original photo */
-async function bgOnline(T,D,W,H){const url=window.CARUNDY_ERASER;if(!url)return false;if(!navigator.onLine){toast('You are offline, so the on-phone eraser was used');return false}
- const c=new AbortController,t=setTimeout(()=>c.abort(),240000);
- try{bgSay('Removing the background online (can take a few minutes)',true);const k=Math.min(1,1500/Math.max(W,H)),sm=cnv(Math.round(W*k),Math.round(H*k));sm.getContext('2d').drawImage(T.o,0,0,sm.width,sm.height);const body=await new Promise(ok=>sm.toBlob(ok,'image/webp',.9));
-  const res=await fetch(url,{method:'POST',headers:{'content-type':'image/webp'},body,signal:c.signal});if(!res.ok)throw new Error(res.status);
+/* online eraser: only the mask comes from the server, the colours stay from the original photo. Returns '' or why it failed */
+const aiWhy=(e,res)=>e.name==='AbortError'?'it took too long':res?'server error '+res.status:'could not reach the server (it may be asleep)';
+async function bgOnline(T,D,W,H){const url=window.CARUNDY_ERASER;if(!url)return'no server address is set';if(!navigator.onLine)return'you are offline';
+ const c=new AbortController,t=setTimeout(()=>c.abort(),1800000);let res;
+ try{bgSay('Removing the background online. Keep this screen open',true);const k=Math.min(1,1500/Math.max(W,H)),sm=cnv(Math.round(W*k),Math.round(H*k)),g=sm.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(T.o,0,0,sm.width,sm.height);const body=await new Promise(ok=>sm.toBlob(ok,'image/png'));
+  res=await fetch(url,{method:'POST',headers:{'content-type':'image/png'},body,signal:c.signal});if(!res.ok)throw new Error(res.status);
   const bm=await createImageBitmap(await res.blob()),x=cnv(W,H).getContext('2d',{willReadFrequently:true});x.drawImage(bm,0,0,W,H);bm.close();
-  const a=x.getImageData(0,0,W,H).data;let n=0;for(let i=3;i<a.length;i+=4)n+=a[i]>128;if(n<W*H*.01)return false;
-  for(let i=3;i<D.length;i+=4)D[i]=Math.min(D[i],a[i]);return true}
- catch(e){console.warn(e);toast('Online eraser did not answer, so the on-phone eraser was used');return false}finally{clearTimeout(t)}}
+  const a=x.getImageData(0,0,W,H).data;let n=0;for(let i=3;i<a.length;i+=4)n+=a[i]>128;if(n<W*H*.01)return'the server found no subject';
+  for(let i=3;i<D.length;i+=4)D[i]=Math.min(D[i],a[i]);return''}
+ catch(e){console.warn(e);return aiWhy(e,res)}finally{clearTimeout(t)}}
 async function bgProcess(m){const T=ST;if(!T||BGBUSY)return;BGBUSY=true;T.tool=m;bgShow(true);bgSay('Preparing your photo',true);
  try{await new Promise(r=>setTimeout(r,60));const W=T.o.width,H=T.o.height,S=T.o.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H),D=S.data;
-  if(m==='a'&&await bgOnline(T,D,W,H)){if(ST!==T)return;bgMark();T.out.getContext('2d').putImageData(S,0,0);T.auto=cnv(W,H);T.auto.getContext('2d').drawImage(T.out,0,0);T.subj=new Uint8Array(W*H);for(let n=0;n<W*H;n++)T.subj[n]=D[n*4+3];T.wall=T.glow=null;if(!T.map)T.map=bgMapAI(D,W,H);T.core=bgSmall(T.out);T.tool='';bgShow();bgSay('');return}
+  const why=m==='a'?await bgOnline(T,D,W,H):null;if(ST!==T)return;
+  if(why&&!confirm('Online background removal failed: '+why+'.\n\nUse the on-phone eraser instead? It is weaker and may damage edges.')){T.tool='';bgShow();bgSay('Not removed: '+why);return}
+  if(why===''){bgMark();T.out.getContext('2d').putImageData(S,0,0);T.auto=cnv(W,H);T.auto.getContext('2d').drawImage(T.out,0,0);T.subj=new Uint8Array(W*H);for(let n=0;n<W*H;n++)T.subj[n]=D[n*4+3];T.wall=T.glow=null;if(!T.map)T.map=bgMapAI(D,W,H);T.core=bgSmall(T.out);T.tool='';bgShow();bgSay('');return}
   if(ST!==T)return;
   const flat=m==='a'&&bgIsPlain(D,W,H)&&!bgItem(T);const thing=m==='a'&&(!flat&&(bgSmoothBack(T,D,W,H)||await bgFast(T,D,W,H)||bgThing(T,D,W,H)));if(m==='a'&&thing){const P0=T.subj;T.subj=new Uint8Array(W*H);for(let n=0;n<W*H;n++)T.subj[n]=Math.max(D[n*4+3],P0?P0[n]:0)}if(thing){}else if(m==='c'){bgSay('Lifting the fine particles',true);await new Promise(r=>setTimeout(r,900));await bgCondensed(D,W,H)}else if(!bgPlain(D,W,H)){const A=bgMain(await bgAI(new Uint8ClampedArray(D),W,H),W,H);bgSay('Polishing the edges',true);await new Promise(r=>setTimeout(r,60));const O=new Uint8ClampedArray(D);bgRefine(D,A,W,H);bgClean(D,W,H);bgTight(D,O,A,W,H);bgFringe(D,O,W,H)}
   if(ST===T){if(!thing&&!flat){const hu=bgHue(T);if(hu)bgColour(T,D,W,H,hu);bgSecond(T,D,W,H);bgPolish(D,W,H);if(m==='a'&&!await bgRoom(T,D,W,H)&&!bgGlow(T,D,W,H)){bgSpare(T,D,W,H);await bgPerson(T,D,T.o.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H).data,W,H);if(ST!==T)return;if(bgWall(T))bgHairClean(D,W,H)}if(m==='a'&&bgMixed(T)>=.15){bgUnmix(T,D,W,H);bgSmoothSkin(D,W,H)}}if(m==='a')bgRim(T,D,W,H);if(m==='a'){let left=0,all=0;const O=T.o.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H).data;for(let i=3;i<D.length;i+=4){left+=D[i]>128;all+=O[i]>128}if(left<all*.06){D.set(O);T.subj=undefined;toast('Could not find the subject. Your photo is unchanged')}}bgMark();const x=T.out.getContext('2d');x.putImageData(S,0,0);T.auto=cnv(T.out.width,T.out.height);T.auto.getContext('2d').drawImage(T.out,0,0);if(m==='a'&&!T.map)T.map=bgMapAI(D,W,H);T.core=bgSmall(T.out);T.tool='';bgShow();bgSay('')}}
@@ -1762,17 +1773,19 @@ function enShow(){if(!EN)return;const v=$('#bgxcv'),s=EN.cmp?EN.o:EN.out;v.width
  for(const b of document.querySelectorAll('#stu [data-enx]')){const k=b.dataset.enx;b.classList.toggle('on',(k==='n'&&EN.out!==EN.o)||(k==='c'&&EN.cmp));if(k!=='x')b.disabled=ENBUSY||(k==='u'?!EN.hist?.length:EN.out===EN.o&&k!=='n'&&!(k==='ok'&&EN.undone))}}
 const enWait=()=>new Promise(r=>setTimeout(r,60));
 /* online enhance for small and medium photos; bigger ones stay on the phone so no pixels are lost */
-async function enOnline(T){const url=window.CARUNDY_ERASER,o=T.o;if(!url||!navigator.onLine||Math.max(o.width,o.height)>1600)return null;
- const c=new AbortController,t=setTimeout(()=>c.abort(),300000);
- try{bgSay('Enhancing online (can take a few minutes)',true);const body=await new Promise(ok=>o.toBlob(ok,'image/png'));
-  const res=await fetch(url.replace(/\/cut\/?$/,'/enhance'),{method:'POST',headers:{'content-type':'image/png'},body,signal:c.signal});if(!res.ok)throw new Error(res.status);
+/* online enhance; returns the new canvas, or a text saying why it failed */
+async function enOnline(T){const url=window.CARUNDY_ERASER,o=T.o;if(!url)return'no server address is set';if(!navigator.onLine)return'you are offline';
+ const c=new AbortController,t=setTimeout(()=>c.abort(),2700000),t0=Date.now(),say=()=>{if(EN===T)bgSay('Enhancing online, '+Math.floor((Date.now()-t0)/60000)+' min. Keep this screen open',true)},tick=setInterval(say,30000);let res;
+ try{say();const body=await new Promise(ok=>o.toBlob(ok,'image/png'));
+  res=await fetch(url.replace(/\/cut\/?$/,'/enhance'),{method:'POST',headers:{'content-type':'image/png'},body,signal:c.signal});if(!res.ok)throw new Error(res.status);
   const bm=await createImageBitmap(await res.blob()),u=cnv(bm.width,bm.height),x=u.getContext('2d',{willReadFrequently:true});x.drawImage(bm,0,0);x.globalCompositeOperation='destination-in';x.drawImage(o,0,0,u.width,u.height);bm.close();return u}
- catch(e){console.warn(e);toast('Online enhance did not answer, so the on-phone one was used');return null}finally{clearTimeout(t)}}
+ catch(e){console.warn(e);return aiWhy(e,res)}finally{clearTimeout(t);clearInterval(tick)}}
 async function enRun(){const T=EN;if(!T||ENBUSY)return;ENBUSY=true;T.cmp=false;const was=T.out;enShow();bgSay('Enhancing, texture kept',true);await enWait();
- try{const on=await enOnline(T);if(on)T.out=on;else{let src=T.o;const g=Math.max(.4,T.grn/100),amt=0,z=Math.min(2,3600/Math.max(src.width,src.height));
+ let fail='';
+ try{const on=await enOnline(T);if(EN!==T)return;if(typeof on!=='string')T.out=on;else if(!confirm('Online enhance failed: '+on+'.\n\nUse the on-phone enhancer instead? It is weaker.'))fail=on;else{let src=T.o;const g=T.grn/100,amt=0,z=Math.min(2,3600/Math.max(src.width,src.height));
   if(z>1.15){src=enDetail(src,g,0);const u=cnv(Math.round(src.width*z),Math.round(src.height*z)),x=u.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(src,0,0,u.width,u.height);T.out=enDetail(u,0,amt)}
   else T.out=enDetail(src,g,amt);enCrisp(T.out)}}catch(e){console.error(e);toast('This photo is too large for the phone memory')}
- if(T.out!==was)(T.hist=T.hist||[]).push(was);ENBUSY=false;if(EN===T){enShow();bgSay('')}}
+ if(T.out!==was)(T.hist=T.hist||[]).push(was);ENBUSY=false;if(EN===T){enShow();bgSay(fail?'Not enhanced: '+fail:'')}}
 const enNote=t=>{bgSay(t);setTimeout(()=>{if(EN&&!ENBUSY)bgSay('')},3000)};
 /* same zoom as Remove BG: pinch up to 30x, drag to move, double tap */
 function enZoom(){const v=$('#bgxcv');if(!v||!EN)return;const mx=v.offsetWidth*EN.z/2,my=v.offsetHeight*EN.z/2;EN.x=Math.max(-mx,Math.min(mx,EN.x));EN.y=Math.max(-my,Math.min(my,EN.y));v.style.transform=`translate(${EN.x}px,${EN.y}px) scale(${EN.z})`}
@@ -2135,7 +2148,44 @@ for(let dy=0;dy<2;dy++){const yy=v0+dy;if(yy<0||yy>=H)continue;const wy=dy?fv:1-
 if(pa>0){const o=(j*OW+i)*4;O[o]=pr_/pa;O[o+1]=pg/pa;O[o+2]=pb/pa;O[o+3]=pa/ns}}
 ox.putImageData(im,0,0);r={out,x:x0/k,y:y0/k,w:OW/k,h:OH/k};R3C.set(key,r);if(R3C.size>6)R3C.delete(R3C.keys().next().value)}
 c.save();c.globalAlpha=l.o;c.globalCompositeOperation=l.bm||'source-over';c.imageSmoothingQuality='high';c.drawImage(r.out,l.x+r.x,l.y+r.y,r.w,r.h);c.restore()}
-function drawAll(c){mig();const L=P.layers,kids={},has=id=>L.some(m=>m.id===id);L.forEach(l=>{if(l.mk&&has(l.mk))(kids[l.mk]=kids[l.mk]||[]).push(l)});for(const l of L){if(!l.v||l.id===window.BGHIDE||(l.mk&&has(l.mk))||(cur==='pen'&&l.id===PE))continue;const k=kids[l.id],dr_=(cc,L)=>l.msk&&l.t!=='img'?masked(cc,L,k):k?dm(cc,L,k):dl(cc,L);c.save();try{(l.rx3||l.ry3)?rot3(c,l,dr_,k):dr_(c,l)}catch(e){console.warn(e)}finally{c.restore()}}}
+/* Independent Blending: the layer takes its folds and light from what lies under the first such layer, never from other independent layers */
+let INDT,INDR,INDS;
+/* bend painted pixels along the folds of what lies underneath. u = page units in device pixels */
+function foldBend(I,ref,u){const{width:w,height:h,data:d}=I,cell=Math.max(2,Math.round(4*u)),mw=Math.ceil(w/cell)+1,mh=Math.ceil(h/cell)+1,s=cnv(mw,mh),g=s.getContext('2d',{willReadFrequently:true});g.drawImage(ref.canvas,ref.x,ref.y,mw*cell,mh*cell,0,0,mw,mh);
+const m=g.getImageData(0,0,mw,mh).data,V=new Float32Array(mw*mh),B=new Float32Array(mw*mh),DX=new Float32Array(mw*mh),DY=new Float32Array(mw*mh),at=(a,x,y)=>a[Math.max(0,Math.min(mh-1,y))*mw+Math.max(0,Math.min(mw-1,x))];
+for(let i=0;i<V.length;i++)V[i]=m[i*4+3]<128?-1:Math.max(m[i*4],m[i*4+1],m[i*4+2]);
+for(let y=0;y<mh;y++)for(let x=0;x<mw;x++){let t=0,n=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const v=at(V,x+i,y+j);if(v>=0){t+=v;n++}}B[y*mw+x]=n===9?t/n:-1}
+const lim=18*u,off=v=>Math.max(-lim,Math.min(lim,v/255*60*u));
+for(let y=0;y<mh;y++)for(let x=0;x<mw;x++){const a=at(B,x-2,y),b=at(B,x+2,y),c=at(B,x,y-2),e=at(B,x,y+2);if(a>=0&&b>=0)DX[y*mw+x]=off(b-a);if(c>=0&&e>=0)DY[y*mw+x]=off(e-c)}
+const src=d.slice(),lerp=(a,x,y)=>{const i=x|0,j=y|0,f=x-i,q=y-j;return(at(a,i,j)*(1-f)+at(a,i+1,j)*f)*(1-q)+(at(a,i,j+1)*(1-f)+at(a,i+1,j+1)*f)*q};
+for(let y=0,p=0;y<h;y++)for(let x=0;x<w;x++,p+=4){const mx=x/cell-.5,my=y/cell-.5,sx=x+lerp(DX,mx,my),sy=y+lerp(DY,mx,my),i=Math.floor(sx),j=Math.floor(sy),f=sx-i,q=sy-j;let R=0,G=0,Bl=0,A=0;
+for(let k=0;k<4;k++){const xx=i+(k&1),yy=j+(k>>1);if(xx<0||yy<0||xx>=w||yy>=h)continue;const n=(yy*w+xx)*4,al=src[n+3]*((k&1)?f:1-f)*((k>>1)?q:1-q);if(al){R+=src[n]*al;G+=src[n+1]*al;Bl+=src[n+2]*al;A+=al}}
+d[p+3]=A;if(A){d[p]=R/A;d[p+1]=G/A;d[p+2]=Bl/A}}}
+function indDraw(c,l,paint,S,mode){const W=c.canvas.width,H=c.canvas.height,fit=k=>{k=k||document.createElement('canvas');if(k.width!==W||k.height!==H){k.width=W;k.height=H}return k},get=k=>k.getContext('2d',{willReadFrequently:true});
+if(!S.ref){INDR=fit(INDR);const x=get(INDR);x.clearRect(0,0,W,H);x.drawImage(c.canvas,0,0);S.ref=x}
+INDT=fit(INDT);const t=get(INDT);t.setTransform(1,0,0,1,0,0);t.clearRect(0,0,W,H);t.setTransform(c.getTransform());t.imageSmoothingQuality='high';
+const own=l.bm,bm=mode||own;l.bm='source-over';t.save();try{paint(t)}finally{t.restore();l.bm=own}
+/* find the painted area on a small copy, so only that part is processed */
+INDS=INDS||document.createElement('canvas');INDS.width=INDS.height=128;const m=get(INDS);m.drawImage(INDT,0,0,128,128);const a=m.getImageData(0,0,128,128).data;let x0=128,y0=128,x1=-1,y1=-1;
+for(let y=0;y<128;y++)for(let x=0;x<128;x++)if(a[(y*128+x)*4+3]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+if(x1<0)return;const T=c.getTransform(),fu=Math.hypot(T.a,T.b)*P.W/1080,pad=Math.ceil(18*fu),X=Math.max(0,Math.floor((x0-1)*W/128)-pad),Y=Math.max(0,Math.floor((y0-1)*H/128)-pad),w=Math.min(W,Math.ceil((x1+2)*W/128)+pad)-X,h=Math.min(H,Math.ceil((y1+2)*H/128)+pad)-Y;
+const I=t.getImageData(X,Y,w,h),d=I.data;
+if(mode||S.bend){foldBend(I,{canvas:INDR,x:X,y:Y},fu);t.putImageData(I,X,Y)}
+if(mode){c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation=mode;c.drawImage(INDT,X,Y,w,h,X,Y,w,h);c.restore();return}
+const u=S.ref.getImageData(X,Y,w,h).data,hist=new Uint32Array(256),V=i=>Math.max(u[i],u[i+1],u[i+2]);let n=0;
+for(let i=0;i<d.length;i+=4)if(d[i+3]>127&&u[i+3]>127){hist[V(i)]++;n++}
+let top=255,sum=0;if(n)for(top=0;top<255;top++){sum+=hist[top];if(sum>=n*.75)break}top=Math.max(24,top);
+let out=I;
+if(bm&&bm!=='source-over'&&bm!=='multiply'){/* blend with a fold-free copy of the reference, so folds are added once below */
+const F=new ImageData(w,h),z=F.data;for(let i=0;i<z.length;i+=4){const q=V(i)/top,f=Math.max(.15,Math.pow(Math.min(1,q),.9)),g=Math.max(0,Math.min(1,q-1))*.7;for(let j=0;j<3;j++)z[i+j]=q<1?u[i+j]/f:(u[i+j]-255*g)/(1-g);z[i+3]=u[i+3]}
+const B=cnv(w,h),b=B.getContext('2d',{willReadFrequently:true});b.putImageData(F,0,0);b.globalCompositeOperation=bm;b.drawImage(INDT,X,Y,w,h,0,0,w,h);b.globalCompositeOperation='destination-in';b.drawImage(INDT,X,Y,w,h,0,0,w,h);out=b.getImageData(0,0,w,h)}
+const p=out.data;for(let i=0;i<p.length;i+=4){if(!p[i+3]||u[i+3]<128)continue;const q=V(i)/top;
+if(q<1){const f=Math.pow(q,.9);p[i]*=f;p[i+1]*=f;p[i+2]*=f}else{const g=Math.min(1,q-1)*.7;p[i]+=(255-p[i])*g;p[i+1]+=(255-p[i+1])*g;p[i+2]+=(255-p[i+2])*g}}
+t.putImageData(out,X,Y)
+c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.drawImage(INDT,X,Y,w,h,X,Y,w,h);c.restore()}
+function drawAll(c){const IR={};mig();const L=P.layers,kids={},has=id=>L.some(m=>m.id===id);L.forEach(l=>{if(l.mk&&has(l.mk))(kids[l.mk]=kids[l.mk]||[]).push(l)});for(const l of L){if(!l.v||l.id===window.BGHIDE||(l.mk&&has(l.mk))||(cur==='pen'&&l.id===PE))continue;const k=kids[l.id],dr_=(cc,L)=>l.msk&&l.t!=='img'?masked(cc,L,k):k?dm(cc,L,k):dl(cc,L);c.save();try{const d=cc=>(l.rx3||l.ry3)?rot3(cc,l,dr_,k):dr_(cc,l);const on=q=>q.bm&&q.bm!=='source-over',art=['img','text','shape'].includes(l.t)&&!l.gf,kb=k&&k.find(q=>q.v&&(on(q)||q.ind));
+const fo=art&&(l.fold||(kb&&kb.fold));IR.bend=fo;
+l.ind||(kb&&kb.ind&&!on(l))?indDraw(c,l,d,IR):fo?indDraw(c,l,d,{},on(l)?l.bm:(kb&&kb.bm)||'source-over'):d(c)}catch(e){console.warn(e)}finally{c.restore()}}}
 function bgFill(c,TW,H,flat){if(flat){c.fillStyle='#fff';c.fillRect(0,0,TW,H)}if(P.bgg){c.fillStyle=gradFill(c,P.bgg,TW,H,TW/2,H/2);c.fillRect(0,0,TW,H)}else if(P.bg){c.fillStyle=P.bg;c.fillRect(0,0,TW,H)}else if(flat){c.fillStyle='#fff';c.fillRect(0,0,TW,H)}bgGrain(c,TW,H)}
 function bgGrain(c,TW,H){const g=P.gbg;if(!g||(!P.bg&&!P.bgg))return;if(g.dr&&g.dr.on)bgDroplets(c,TW,H,g.dr);if(!g.on)return;grain(c,{id:'bg',t:'shape',sh:'rect',x:TW/2,y:H/2,w:TW,h:H,s:1,r:0,o:1,v:1,f:P.bg||'#ffffff',fg:P.bgg||null,fa:1,sc:null,sw:0,sa:1,cr:0},{am:45,sz:30,rg:40,cl:0,o:100,...g},c.getTransform().a)}
 function rcan(sc,k,flat){const c=document.createElement('canvas');c.width=Math.round(P.W*sc);c.height=Math.round(P.H*sc);const x=c.getContext('2d');x.scale(sc,sc);x.translate(-(k||0)*P.W,0);x.imageSmoothingQuality='high';bgFill(x,P.W*P.n,P.H,flat);const a0=ASY;ASY=sc<.5?1:0;try{drawAll(x)}finally{ASY=a0}return c}
@@ -2276,7 +2326,7 @@ crop:()=>{const l=cur_();return l?ctl(l):noSel(['Crop','crop'])},
 fonts:()=>{const l=cur_(),t=l&&l.t==='text',az=[...fams].sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base',numeric:true}));return HD('Fonts','fonts',`<button class="pl" data-a="addf" aria-label="Add a font">${ic('plus',18)}</button>`)+(Object.keys(FD).length?'':'<p class="mu">Fonts did not load. Make sure fonts.js is uploaded.</p>')+`<input id="fq" type="search" placeholder="Search fonts" value="${esc(FQ)}" autocomplete="off" style="width:100%;box-sizing:border-box;padding:12px 14px;margin:0 0 10px;border:0;border-radius:12px;background:rgba(127,127,127,.14);color:inherit;font:inherit;font-size:16px"><div class="fl2">${az.map(n=>`<div style="font-family:'${n}';display:${n.toLowerCase().includes(FQ.toLowerCase())?'':'none'}" class="fr ${t&&l.fam===n?'on':''}" data-a="font:${n}"><span>${esc(n)}</span>${cust.includes(n)?`<button data-a="fdel:${n}" aria-label="Delete font">${ic('trash',18)}</button>`:''}</div>`).join('')}</div>`+(t?'':'<p class="mu">Select a text layer to apply a font.</p>')},
 pos:()=>{const l=cur_();if(!l&&!ms.length)return noSel(['Position','pos']);const s1=single();return HD('Position','pos')+`<div class="pz"><span>Move</span><div class="sl"><span class="lb">by : <b id="sv_stp">${stp}px</b></span><div class="sr"><button data-a="sstp:-1">−</button><input type="range" id="stp" min="1" max="100" value="${stp}"><button data-a="sstp:1">+</button></div></div></div><div class="pz"><span></span><div class="row">${[['left','-1:0'],['up','0:-1'],['dn','0:1'],['right','1:0']].map(([i,a])=>`<button data-a="nm:${a}" aria-label="Move">${ic(i,20)}</button>`).join('')}</div></div><div class="pz"><span>Align</span><div class="row">${['al','ac','ar','at','am','ab'].map(k=>`<button data-a="al:${k}" aria-label="Align">${ic(k,20)}</button>`).join('')}</div></div>`},
 mask:()=>{const l=cur_();if(!l)return noSel(['Mask','mask']);const o=P.layers.filter(q=>q.id!==l.id&&q.mk!==l.id&&q.id!==l.mk);return HD('Mask','mask')+(l.mk?`<p class="mu">Inside: ${esc((P.layers.find(q=>q.id===l.mk)||{}).nm||'layer')}</p><button class="btn s" data-a="rmk:${l.id}">Release mask</button>`:`<p class="mu">Put “${esc(l.nm)}” inside:</p><div class="ls">${o.length?o.map(q=>`<div class="lr" data-a="mk:${q.id}"><span>${esc(q.nm)}</span>${ic('mask',18)}</div>`).join(''):'<p class="mu">Add a shape or text to put this layer inside.</p>'}</div>`)},
-blend:()=>{const l=cur_();return l?HD('Blend','blend')+`<div class="bts">${BM_.map(([n,v])=>`<button class="bt ${(l.bm||'source-over')===v?'on':''}" data-a="bm:${v}"><i><b></b><b style="mix-blend-mode:${v}"></b></i>${n}</button>`).join('')}</div>`:noSel(['Blend','blend'])},
+blend:()=>{const l=cur_();return l?HD('Blend','blend')+`<div class="bts">${BM_.map(([n,v])=>`<button class="bt ${(l.bm||'source-over')===v?'on':''}" data-a="bm:${v}"><i><b></b><b style="mix-blend-mode:${v}"></b></i>${n}</button>`).join('')}</div><div style="display:flex;align-items:center;justify-content:space-between;padding:10px 4px 2px;font-size:12px"><span>Independent Blending</span><button class="chip ${l.ind?'on':''}" data-a="ind">${l.ind?'On':'Off'}</button></div><div style="display:flex;align-items:center;justify-content:space-between;padding:6px 4px 2px;font-size:12px"><span>Follow Folds</span><button class="chip ${l.fold?'on':''}" data-a="fold">${l.fold?'On':'Off'}</button></div>`:noSel(['Blend','blend'])},
 fx:()=>{const l=fxL();if(l&&l.sh==='paper'&&(!fxo||fxk!=='pa')){fxk='pa';fxo=true;fxt='a'}return fxView(l||(fxo=false,{}))},
 canvas:()=>HD('Canvas','canvas')+nums({w:P.W,h:P.H})+`<div class="two cvr"><button class="btn s" data-a="applyc">Apply size</button><button class="btn s" data-a="bgph">Add photo background</button></div><div class="two cvr">${PRE.map(([n,w,h])=>`<button class="chip" data-a="csz:${w}:${h}">${n}</button>`).join('')}</div><div class="mu" style="margin-top:10px">Background</div>${swRow('p','bg','bgg','Background')}`,
 color:()=>{const t=getObj(CT.o);if(!t)return HD('Colour','color')+'<p class="mu">Nothing selected.</p>';const g=CT.g&&t[CT.g];let h=HD('Colour','color')+`<button class="cok okb" data-a="cok" aria-label="Done">${ic('chk',24)}</button>`;if(CT.g)h+=`<div class="sg"><button class="${cm==='s'?'on':''}" data-a="cm:s">Solid</button><button class="${cm==='g'?'on':''}" data-a="cm:g">Gradient</button></div>`;
@@ -2454,6 +2504,8 @@ case'al2':if(l){l.al=x;commit()}break;
 case'stp':{const i=b.parentElement.querySelector('input'),k=+z2||1,v=Math.max(+mn,Math.min(+mx,+i.value+ +y));i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));break}
 case'sok':cur=null;sheet();ui();break;case'sno':if(st0){restore(st0);cur=null;sheet();commit()}break;
 case'bm':if(l){l.bm=x;commit()}break;
+case'fold':if(l){const v=l.fold?0:1;sset().forEach(q=>q.fold=v);sheet('blend',1);commit()}break;
+case'ind':if(l){const v=l.ind?0:1;sset().forEach(q=>q.ind=v);sheet('blend',1);commit()}break;
 case'font':if(l&&l.t==='text'){l.fam=x;Object.assign(l,txtM(l));commit()}else toast('Select a text layer first');break;
 case'addf':$('#ff').click();break;case'fdel':{await rm('f',x);cust=cust.filter(n=>n!==x);fams=fams.filter(n=>n!==x);P.layers.forEach(q=>{if(q.fam===x){q.fam='Poppins Bold';Object.assign(q,txtM(q))}});commit();break}
 case'mk':if(l){l.mk=x;commit()}break;case'rmk':{const t=P.layers.find(q=>q.id===x)||l;if(t){t.mk=null;commit()}break}
@@ -2812,7 +2864,8 @@ function wsPage(){const c=cv.getBoundingClientRect(),m=$('#mid').getBoundingClie
  return{l:Math.max(m.left,x),r:Math.min(m.right,x+P.W*V.z),t:Math.max(m.top,y),b:Math.min(t.height>t.width?innerHeight:t.top,y+P.H*V.z)}}
 function wsClip(m){const p=wsPage(),x=parseFloat(m.style.left),y=parseFloat(m.style.top),w=parseFloat(m.style.width),h=parseFloat(m.style.height);m.style.clipPath=`inset(${p.t-y}px ${x+w-p.r}px ${y+h-p.b}px ${p.l-x}px)`}
 function wsReset(){const T=$('#stu [data-enx]')?EN:ST;if(!T||!$('#stu.ws'))return;T.z=1;T.x=T.y=0;const v=$('#bgxcv');if(v)v.style.transform='';window.WSPLACE?.()}
-const bgZ0=bgZoom;bgZoom=function(){bgZ0();wsZoom(ST)};const enZ0=enZoom;enZoom=function(){enZ0();wsZoom(EN)};
+function wsClip(){const m=$('#stu.ws main');if(!m)return;let b=0;['#pg','#zbar'].forEach(q=>{const e=$(q);if(e&&e.offsetHeight)b=Math.max(b,e.getBoundingClientRect().bottom)});if(b)m.style.clipPath=`inset(${Math.max(0,b+4-m.getBoundingClientRect().top)}px -100vmax -100vmax -100vmax)`}
+const bgZ0=bgZoom;bgZoom=function(){bgZ0();wsZoom(ST);wsClip()};const enZ0=enZoom;enZoom=function(){enZ0();wsZoom(EN);wsClip()};
 </script>
 <style>
 body #stu.ws:not(.auto)>header,body #stu.ws>.rng,body #stu.ws>nav{display:none}

@@ -1,3 +1,11 @@
+# Carundy m391. Mesh/rotate/perspective as before; blended artwork bends with the folds underneath.
+
+# Carundy m389. Effects and blend modes stay on masked layers; Independent Blending shows folds in every mode.
+
+# Carundy m388. Independent Blending switch in the Blend panel.
+
+# Carundy m387. Online first, failures shown, on-phone only if you choose it. Large photos enhance online. Needs the updated server.
+
 # Carundy m386. Online Enhance (photos up to 1600px) on the same Hugging Face Space.
 
 # Carundy m385. Online Remove BG uses a Hugging Face Space (address in online.js).
