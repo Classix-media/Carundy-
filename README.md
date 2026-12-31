@@ -1,3 +1,5 @@
+# Carundy m430. New Stripe glass: curved ribs, no drawn lines or side outline.
+
 # Carundy m391. Mesh/rotate/perspective as before; blended artwork bends with the folds underneath.
 
 # Carundy m389. Effects and blend modes stay on masked layers; Independent Blending shows folds in every mode.
