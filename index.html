@@ -958,19 +958,25 @@ OFF=new Float32Array(N),MUL=new Float32Array(N),GL=new Float32Array(N),mag=1+rf*
 /* as on real ribbed glass: a clean curved face, and at each rib a thin soft crease beside a thin sheen */
 const WV=new Float32Array(N);
 for(let i=0;i<N;i++){const u=i/N-.5,g=(c,w)=>{let d=Math.abs(u-c);d=Math.min(d,1-d);return Math.exp(-((d/w)**2))};OFF[i]=P*(mag*(u+.5*u*u*u)-u);WV[i]=mo*Math.sin(2*Math.PI*u);
-MUL[i]=1+(.012+hl*.045)*Math.sin(2*Math.PI*u)-(.01+hl*.05)*g(.46,.06);GL[i]=hl*(.15*g(-.455,.028)+.055*g(.12,.2))}
+/* rib as a cylinder: surface slope th. Soft body light always; at high Highlights a tight mirror reflection and dark steep flanks */
+const th=Math.asin(1.85*u),h2=hl*hl,sp=(c,n)=>Math.pow(Math.max(0,Math.cos(th-c)),n),fl=Math.pow(Math.abs(2*u),6);
+MUL[i]=1+(.05+hl*.2)*(Math.cos(th-.55)-.8)-(.02+h2*.5)*fl;GL[i]=(.05+hl*.1)*sp(.5,10)+h2*(.7*sp(.42,160)+.35*sp(-.72,260))}
 const S=b.getContext('2d').getImageData(0,0,W,H).data,o=cnv(W,H),x=o.getContext('2d'),im=x.createImageData(W,H),O=im.data,px=new Float32Array(4),
-get=(X,Y,ch)=>{X=X<0?0:X>W-1.001?W-1.001:X;Y=Y<0?0:Y>H-1.001?H-1.001:Y;const i=X|0,j=Y|0,f=X-i,g=Y-j,p=(j*W+i)*4+ch,q=p+W*4;return(S[p]*(1-f)+S[p+4]*f)*(1-g)+(S[q]*(1-f)+S[q+4]*f)*g},
+get=(X,Y,ch)=>{X=Math.min(Math.abs(X),Math.abs(2*(W-1.001)-X));Y=Math.min(Math.abs(Y),Math.abs(2*(H-1.001)-Y));X=X<0?0:X>W-1.001?W-1.001:X;Y=Y<0?0:Y>H-1.001?H-1.001:Y;const i=X|0,j=Y|0,f=X-i,g=Y-j,p=(j*W+i)*4+ch,q=p+W*4;return(S[p]*(1-f)+S[p+4]*f)*(1-g)+(S[q]*(1-f)+S[q+4]*f)*g},
 tap=(X,Y,d,w,wy)=>{X-=uy*wy;Y+=ux*wy;px[0]+=w*get(X+d*(1+rb*.12)*ux,Y+d*(1+rb*.12)*uy,0);px[1]+=w*get(X+d*ux,Y+d*uy,1);px[2]+=w*get(X+d*(1-rb*.12)*ux,Y+d*(1-rb*.12)*uy,2);px[3]+=w*get(X+d*ux,Y+d*uy,3)};
 for(let y=0,j=0;y<H;y++)for(let X=0;X<W;X++,j+=4){const t=((X+.5-W/2)*ux+(y+.5-H/2)*uy+span/2)/P,u=t-Math.floor(t)-.5,i=((u+.5)*N)|0,a=Math.abs(u),n=a>.485?(a-.485)/.03:0,sm=P*(.025+.22*a*a*a*8);px[0]=px[1]=px[2]=px[3]=0;
 tap(X,y,OFF[i]-sm,(1-n)*.25,WV[i]);tap(X,y,OFF[i],(1-n)*.5,WV[i]);tap(X,y,OFF[i]+sm,(1-n)*.25,WV[i]);if(n)tap(X,y,OFF[u>0?0:N-1],n,WV[i]);
-const q=t*P,ed=Math.min(q,span-q),ew=Math.max(3,Math.min(P*.45,span*.03)),k=ed<ew?1-ed/ew:0,m=MUL[i]*(1-.1*k*k),g=Math.min(.6,GL[i]+(.01+hl*.06)*Math.exp(-(((ed-ew)/(ew*.3))**2)));for(let c=0;c<3;c++){const v=Math.min(255,px[c]*m);O[j+c]=v+(255-v)*g}O[j+3]=px[3]}
+const q=t*P,ed=Math.min(q,span-q),ew=Math.max(5,Math.min(P*.7,span*.04));let m=MUL[i],g=GL[i];
+if(ed<ew){const e=ed/ew,dir=q<span/2?1:-1;px[0]=px[1]=px[2]=px[3]=0;tap(X,y,dir*ew*2.2*(1-e)*(1-e),1,0);m=1-(.08+hl*.22)*Math.sin(Math.PI*e);g=(.1+hl*.55)*Math.exp(-(((e-.22)/.17)**2))}
+/* shine follows the light in the picture, so it never paints flat lines */
+g=Math.min(.75,g*(.35+(px[0]*.3+px[1]*.59+px[2]*.11)/255));
+for(let c=0;c<3;c++){const v=Math.max(0,Math.min(255,((px[c]*m)-128)*1.07+128));O[j+c]=v+(255-v)*g}O[j+3]=px[3]}
 x.putImageData(im,0,0);return o}
 function glass(c,l,k,s){const M=c.getTransform(),stk=!!((l.sc||l.scg)&&l.sw>0),fill=l.t!=='shape'||(!!(l.f||l.fg)&&l.fa!==0),ring=stk&&fill,pad=stk?l.sw*l.s:0;
 let mu=.5,mv=.5;if(l.xf)for(const[u,v]of l.xf.p){mu=Math.max(mu,Math.abs(u));mv=Math.max(mv,Math.abs(v))}
 const[ex,ey]=aabb({...l,w:l.w*mu*2+2*pad/l.s,h:l.h*mv*2+2*pad/l.s}),pt=[[-ex,-ey],[ex,-ey],[ex,ey],[-ex,ey]].map(([u,v])=>M.transformPoint({x:l.x+u,y:l.y+v})),X=Math.floor(Math.min(...pt.map(p=>p.x))),Y=Math.floor(Math.min(...pt.map(p=>p.y))),bw=Math.ceil(Math.max(...pt.map(p=>p.x)))-X,bh=Math.ceil(Math.max(...pt.map(p=>p.y)))-Y;
 if(bw<1||bh<1)return;
-const q=Math.min(1,(c.canvas!==cv?2048:k==='st'?(LITE?900:1440):768)/Math.max(bw,bh)),W=Math.max(1,Math.round(bw*q)),H=Math.max(1,Math.round(bh*q)),z=Math.hypot(M.a,M.b)*q,d=Math.max(1,s.b*z/(k==='st'?.75:2.5));
+const q=Math.min(1,(c.canvas!==cv?2048:k==='st'?(LITE?900:1440):768)/Math.max(bw,bh)),W=Math.max(1,Math.round(bw*q)),H=Math.max(1,Math.round(bh*q)),z=Math.hypot(M.a,M.b)*q,d=Math.max(1,s.b*z/(k==='st'?2.4:2.5));
 let b=cnv(W,H);b.getContext('2d').drawImage(c.canvas,X,Y,bw,bh,0,0,W,H);
 const to=(a,w,h)=>{const n=cnv(w,h),x=n.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(a,0,0,w,h);return n};
 if(d>1){const n=cnv(W,H),nx=n.getContext('2d');

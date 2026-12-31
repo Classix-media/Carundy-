@@ -1,3 +1,5 @@
+# Carundy m434. Stripe glass: Highlights goes from soft to glossy; thick side edge, no streaks.
+
 # Carundy m433. Stripe glass: frosted depth, crisp rib steps, faint shine.
 
 # Carundy m432. Stripe glass: subtle gloss, stronger bending, new Moru slider (0 = off).
