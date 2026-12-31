@@ -1,3 +1,5 @@
+# Carundy m431. Stripe glass: balanced refraction, adjustable shine, soft glass edge.
+
 # Carundy m430. New Stripe glass: curved ribs, no drawn lines or side outline.
 
 # Carundy m391. Mesh/rotate/perspective as before; blended artwork bends with the folds underneath.
