@@ -1,3 +1,5 @@
+# Carundy m435. Stripe glass: natural uneven ribs, shine takes the picture colour, no lines at low Highlights.
+
 # Carundy m434. Stripe glass: Highlights goes from soft to glossy; thick side edge, no streaks.
 
 # Carundy m433. Stripe glass: frosted depth, crisp rib steps, faint shine.
