@@ -1,4 +1,18 @@
-# Carundy m421. Remove BG uses on-device AI; removed its Lightning/server dependency. Existing optional online Enhance configuration is retained unchanged. First-time model downloads may require internet.
+# Carundy m426 — on-device processing and persistent AI cache
+
+- Enhance uses its on-device implementation; no Enhance server request is used.
+- Remove BG inference runs on-device. Its Transformers.js runtime and model weights are still fetched from their official CDN/model repositories on first use. Browser Cache API and ONNX WASM caching are explicitly enabled with a stable cache key so successful downloads can be reused across app updates and later offline sessions.
+- This is **offline-capable after successful first-time downloads**, not guaranteed first-launch offline. Browser storage can be cleared or evicted; offline use must be verified on the target Android browser/WebView.
+- No image is uploaded to a Carundy processing server by Enhance or Remove BG. Google sign-in/Drive sync still require internet when used.
+- The existing Remove BG and Smart Brush rules from m424 are retained. No unsupported claim of neural-model training or universal object recognition is made; quality improvements require a repeatable photo benchmark and Redmi 15C testing.
+
+## Required release checks
+1. Install/open while online and run Remove BG once so the runtime, WASM and selected model assets download.
+2. Close and reopen Carundy; confirm the AI loads without re-downloading.
+3. Enable airplane mode and test Remove BG again.
+4. Repeat after force-closing the browser/app and rebooting the phone.
+5. Test white-on-white, brown skin/shoulders, hair, transparent glass, and busy backgrounds; inspect both cutout edges and Smart Erase/Restore.
+6. Test Enhance in airplane mode and confirm its output is unchanged.
 
 # Carundy m402. Fix online AI requests: use a CORS-safelisted content type for raw PNG uploads so the public server does not need an OPTIONS preflight.
 
