@@ -1494,7 +1494,7 @@ const aiWhy=(e,res)=>e.name==='AbortError'?'it took too long':res?'server error 
 async function bgOnline(T,D,W,H){const url=window.CARUNDY_ERASER;if(!url)return'no server address is set';if(!navigator.onLine)return'you are offline';
  const c=new AbortController,t=setTimeout(()=>c.abort(),1800000);let res;
  try{bgSay('Removing the background online. Keep this screen open',true);const k=Math.min(1,1500/Math.max(W,H)),sm=cnv(Math.round(W*k),Math.round(H*k)),g=sm.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(T.o,0,0,sm.width,sm.height);const body=await new Promise(ok=>sm.toBlob(ok,'image/png'));
-  res=await fetch(url,{method:'POST',headers:{'content-type':'image/png'},body,signal:c.signal});if(!res.ok)throw new Error(res.status);
+  res=await fetch(url,{method:'POST',headers:{'content-type':'text/plain;charset=UTF-8'},body,signal:c.signal});if(!res.ok)throw new Error(res.status);
   const bm=await createImageBitmap(await res.blob()),x=cnv(W,H).getContext('2d',{willReadFrequently:true});x.drawImage(bm,0,0,W,H);bm.close();
   const a=x.getImageData(0,0,W,H).data;let n=0;for(let i=3;i<a.length;i+=4)n+=a[i]>128;if(n<W*H*.01)return'the server found no subject';
   for(let i=3;i<D.length;i+=4)D[i]=Math.min(D[i],a[i]);return''}
@@ -1793,7 +1793,7 @@ const enWait=()=>new Promise(r=>setTimeout(r,60));
 async function enOnline(T){const url=window.CARUNDY_ERASER,o=T.o;if(!url)return'no server address is set';if(!navigator.onLine)return'you are offline';
  const c=new AbortController,t=setTimeout(()=>c.abort(),2700000),t0=Date.now(),say=()=>{if(EN===T)bgSay('Enhancing online, '+Math.floor((Date.now()-t0)/60000)+' min. Keep this screen open',true)},tick=setInterval(say,30000);let res;
  try{say();const body=await new Promise(ok=>o.toBlob(ok,'image/png'));
-  res=await fetch(url.replace(/\/cut\/?$/,'/enhance'),{method:'POST',headers:{'content-type':'image/png'},body,signal:c.signal});if(!res.ok)throw new Error(res.status);
+  res=await fetch(url.replace(/\/cut\/?$/,'/enhance'),{method:'POST',headers:{'content-type':'text/plain;charset=UTF-8'},body,signal:c.signal});if(!res.ok)throw new Error(res.status);
   const bm=await createImageBitmap(await res.blob()),u=cnv(bm.width,bm.height),x=u.getContext('2d',{willReadFrequently:true});x.drawImage(bm,0,0);x.globalCompositeOperation='destination-in';x.drawImage(o,0,0,u.width,u.height);bm.close();return u}
  catch(e){console.warn(e);return aiWhy(e,res)}finally{clearTimeout(t);clearInterval(tick)}}
 async function enRun(){const T=EN;if(!T||ENBUSY)return;ENBUSY=true;T.cmp=false;const was=T.out;enShow();bgSay('Enhancing, texture kept',true);await enWait();

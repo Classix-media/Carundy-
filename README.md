@@ -1,3 +1,5 @@
+# Carundy m402. Fix online AI requests: use a CORS-safelisted content type for raw PNG uploads so the public server does not need an OPTIONS preflight.
+
 # Carundy m391. Mesh/rotate/perspective as before; blended artwork bends with the folds underneath.
 
 # Carundy m389. Effects and blend modes stay on masked layers; Independent Blending shows folds in every mode.
