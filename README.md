@@ -1,3 +1,5 @@
+# Carundy m432. Stripe glass: subtle gloss, stronger bending, new Moru slider (0 = off).
+
 # Carundy m431. Stripe glass: balanced refraction, adjustable shine, soft glass edge.
 
 # Carundy m430. New Stripe glass: curved ribs, no drawn lines or side outline.
