@@ -1060,8 +1060,13 @@ const[ex,ey]=aabb({...l,w:l.w*mu*2+2*pad/l.s,h:l.h*mv*2+2*pad/l.s}),pt=[[-ex,-ey
 if(bw<1||bh<1)return;
 const q=Math.min(1,(c.canvas!==cv?2048:k==='st'?(LITE?900:1440):768)/Math.max(bw,bh)),W=Math.max(1,Math.round(bw*q)),H=Math.max(1,Math.round(bh*q)),z=Math.hypot(M.a,M.b)*q,d=Math.max(1,s.b*z*(k==='st'?1.7:.4));
 let b=cnv(W,H);b.getContext('2d').drawImage(c.canvas,X,Y,bw,bh,0,0,W,H);
-if(k==='st'){const x=b.getContext('2d'),mirror=(horiz,at,before)=>{const size=horiz?W:H,n=Math.ceil(before?at:size-at);if(n<=0||at<=0&&before||at>=size&&!before)return;const t=cnv(W,H);t.getContext('2d').drawImage(b,0,0);x.save();x.beginPath();horiz?x.rect(before?0:at,0,n,H):x.rect(0,before?0:at,W,n);x.clip();horiz?(x.translate(2*at,0),x.scale(-1,1)):(x.translate(0,2*at),x.scale(1,-1));x.drawImage(t,0,0);x.restore()};
-mirror(true,Math.ceil(-X*q)+1,true);mirror(true,Math.floor((c.canvas.width-X)*q)-1,false);mirror(false,Math.ceil(-Y*q)+1,true);mirror(false,Math.floor((c.canvas.height-Y)*q)-1,false)}
+if(k==='st'){/* mirror from the edge of the page itself, then leave no blank pixel anywhere, so no black line can form */
+const T=c.getTransform(),x=b.getContext('2d'),L=Math.max(0,Math.ceil((Math.max(0,T.e)-X)*q)+1),R=Math.min(W,Math.floor((Math.min(c.canvas.width,T.e+P.W*T.a)-X)*q)-1),U=Math.max(0,Math.ceil((Math.max(0,T.f)-Y)*q)+1),D=Math.min(H,Math.floor((Math.min(c.canvas.height,T.f+P.H*T.d)-Y)*q)-1);
+if(R-L>2&&D-U>2&&(L>0||R<W||U>0||D<H)){const t=cnv(W,H),g=t.getContext('2d'),put=(sx,sy,fx,fy,dx,dy,w,h)=>{g.save();g.translate(dx,dy);g.scale(fx,fy);g.drawImage(b,sx,sy,w,h,fx<0?-w:0,fy<0?-h:0,w,h);g.restore()},
+cols=[[L,0,R-L,1],[L,L-(R-L),R-L,-1],[L,R,R-L,-1]],rows=[[U,0,D-U,1],[U,U-(D-U),D-U,-1],[U,D,D-U,-1]];
+g.drawImage(b,L,U,R-L,D-U,0,0,W,H);
+cols.forEach(([sx,dx,w,fx],i)=>rows.forEach(([sy,dy,h,fy],j)=>put(sx,sy,fx,fy,i?dx:L,j?dy:U,w,h)));
+x.clearRect(0,0,W,H);x.drawImage(t,0,0)}}
 const to=(a,w,h)=>{const n=cnv(w,h),x=n.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(a,0,0,w,h);return n};
 if(d>1){const n=cnv(W,H),nx=n.getContext('2d');
 if('filter' in nx){nx.drawImage(b,0,0);nx.filter=`blur(${d/2}px)`;nx.drawImage(b,0,0);b=n}else{let t=to(b,Math.ceil(W/d),Math.ceil(H/d));b=to(to(t,Math.ceil(W/2),Math.ceil(H/2)),W,H)}}
