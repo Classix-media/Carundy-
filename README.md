@@ -1,5 +1,3 @@
-# Carundy m445. Lasso keeps your outline; projects load pictures three at a time.
-
 # Carundy m444. Layers under the one being edited are cached while a finger is down.
 
 # Carundy m443. Layers list and reorder fixed, white canvas recovery, colour code without keyboard.
