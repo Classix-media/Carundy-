@@ -1,3 +1,9 @@
+# Carundy m445. Lasso keeps your outline; projects load pictures three at a time.
+
+# Carundy m444. Layers under the one being edited are cached while a finger is down.
+
+# Carundy m443. Layers list and reorder fixed, white canvas recovery, colour code without keyboard.
+
 # Carundy m442. Stripe glass: black lines at the page edge removed.
 
 # Carundy m441. Stripe glass: no black lines at page edges; softer poster look below Highlights 25.
