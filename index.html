@@ -959,8 +959,9 @@ function fluteGPU(b,W,H,z,s){try{if(FGL===undefined){const c=document.createElem
 const sh=(t,src)=>{const o=g.createShader(t);g.shaderSource(o,src);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(o));return o},p=g.createProgram();
 g.attachShader(p,sh(g.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
 g.attachShader(p,sh(g.FRAGMENT_SHADER,`precision highp float;
-uniform sampler2D T;uniform vec2 S,A;uniform float P,SPAN,RF,HL,MO,RB,FR;
+uniform sampler2D T,B;uniform vec2 S,A;uniform float P,SPAN,RF,HL,MO,RB,FR;
 vec4 tx(vec2 q){q=S-abs(S-abs(q));return texture2D(T,clamp(q,vec2(.5),S-.5)/S);}
+vec3 bx(vec2 q){q=S-abs(S-abs(q));return texture2D(B,clamp(q,vec2(.5),S-.5)/S).rgb;}
 float hash(float n){return fract(sin(n*12.9898)*43758.5453);}
 /* what one rib shows at local position u: a cylinder lens, frosted mostly across the rib */
 vec4 lens(vec2 p,float u,float along,float rnd){
@@ -992,19 +993,24 @@ void main(){
  /* low Highlights: soft satin ribs. Frosted picture, a smooth ramp across each rib, one fine step with a faint catch of light */
  float sm=1.-smoothstep(.3,.5,HL);
  if(sm>0.){
-  float aa=clamp(.5-(.5-abs(u))*P/1.6,0.,.5);
-  vec2 N=vec2(-A.y,A.x);vec3 acc=vec3(0.);float wt=0.;
-  for(int i=-4;i<=4;i++){float f=float(i)/4.,k=exp(-2.*f*f);
-   float o1=P*(1.5*u+.35*u*u*u*4.)-P*u,o2=P*(1.5*(u-sign(u))+.35*pow(u-sign(u),3.)*4.)-P*(u-sign(u));
-   vec2 q=p+A*(f*P*(.3+.9*FR))+N*(MO*sin(w)+fract(float(i)*.618)*P*FR-P*FR*.5);
-   vec3 g=tx(q+A*o1).rgb;if(aa>0.)g=mix(g,tx(q+A*o2).rgb,aa);
-   acc+=g*k;wt+=k;}
-  vec3 soft=acc/wt/a;
-  float sl=dot(soft,vec3(.3,.59,.11));
-  soft*=1.-.13*u-.05*cos(w);
-  float cr=(u-.44)/.075,li=(u+.455)/.032,mid=(u+.16)/.2;
-  soft*=1.-(.13+.1*HL)*exp(-cr*cr);
-  soft=mix(soft,clamp(soft*1.35+.14,0.,1.),clamp(exp(-li*li)*(.22+.3*sl)+exp(-mid*mid)*.08,0.,1.));
+  /* profile measured from real reeded glass: fine soft crease, rounded bright shoulder that fades, quiet plateau */
+  float x=u+.5,sg=sin(along*.35+rnd*5.);
+  vec2 N=vec2(-A.y,A.x),q=p+N*(MO*sin(w));
+  float bend=P*(3.6*u+3.4*u*u*u*4.+1.3*exp(-x/.2)*smoothstep(0.,.08,x));
+  vec2 qs=q+A*bend;
+  vec3 soft=(bx(qs)*2.+bx(qs+A*P*.35)+bx(qs-A*P*.35)+bx(qs+N*P*.5)+bx(qs-N*P*.5))/6.;
+  vec3 near=(tx(qs).rgb*2.+tx(qs+A*P*.16).rgb+tx(qs-A*P*.16).rgb)/(4.*a);
+  soft=mix(soft,near,clamp(1.05-FR*1.3,0.,.75));
+  vec3 mid=(bx(q)+bx(q+A*P*2.)+bx(q-A*P*2.))/3.;soft=clamp(mid+(soft-mid)*1.45,0.,1.);
+  vec3 lw=vec3(.3,.59,.11);
+  float ct=abs(dot(bx(q-A*P*2.)-bx(q+A*P*2.),lw))+abs(dot(soft-bx(q),lw)),k=clamp(.5+2.2*ct,0.,1.)*(.9+.1*sg);
+  float cr=(x-.028)/.032,crease=exp(-cr*cr);
+  float sh=smoothstep(.03,.15,x)*exp(-max(x-.15,0.)/.2);
+  soft*=1.-(.1+.34*k)*crease;
+  float gl=(x-.082)/.022;soft=mix(soft,clamp(soft*1.5+.16,0.,1.),exp(-gl*gl)*(.12+.38*k));
+  float rg=(x-.5-.22*clamp((dot(bx(q+A*P*2.5)-bx(q-A*P*2.5),lw))*3.,-1.,1.))/.16;
+  soft*=1.+(.03+.1*k)*sh+(.05+.2*k)*exp(-rg*rg)-.09*k*smoothstep(.6,1.,x);
+  soft+=(.015+.05*k)*sh*(1.-soft);
   col=mix(col,soft,sm);}
  /* thick side: a slab the same tone as the ribs, darker at the very side, with one soft bevel of light */
  float ed=min(pr,SPAN-pr),ew=max(7.,min(P*1.1,SPAN*.06));
@@ -1020,11 +1026,13 @@ void main(){
 g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))return FGL=null;g.useProgram(p);
 const vb=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,vb);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);const al=g.getAttribLocation(p,'a');g.enableVertexAttribArray(al);g.vertexAttribPointer(al,2,g.FLOAT,false,0,0);
 g.bindTexture(g.TEXTURE_2D,g.createTexture());[g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T].forEach(k=>g.texParameteri(g.TEXTURE_2D,k,g.CLAMP_TO_EDGE));[g.TEXTURE_MIN_FILTER,g.TEXTURE_MAG_FILTER].forEach(k=>g.texParameteri(g.TEXTURE_2D,k,g.LINEAR));g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
-const U={};'S A P SPAN RF HL MO RB FR'.split(' ').forEach(n=>U[n]=g.getUniformLocation(p,n));FGL={c,g,U,max:g.getParameter(g.MAX_TEXTURE_SIZE)};c.addEventListener('webglcontextlost',()=>{FGL=undefined})}
+const U={};'S A P SPAN RF HL MO RB FR'.split(' ').forEach(n=>U[n]=g.getUniformLocation(p,n));FGL={c,g,U,max:g.getParameter(g.MAX_TEXTURE_SIZE),ub:g.getUniformLocation(p,'B')};c.addEventListener('webglcontextlost',()=>{FGL=undefined})}
 if(!FGL)return null;const{c,g,U,max}=FGL;if(g.isContextLost()){FGL=undefined;return null}if(W>max||H>max)return null;
 c.width=W;c.height=H;g.viewport(0,0,W,H);const an=s.a*Math.PI/180,ux=Math.cos(an),uy=Math.sin(an),span=Math.abs(W*ux)+Math.abs(H*uy),P=span/Math.max(1,Math.round(span/Math.max(5,s.sp*z*.8)));
 g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,b);
 g.uniform2f(U.S,W,H);g.uniform2f(U.A,ux,uy);g.uniform1f(U.P,P);g.uniform1f(U.SPAN,span);g.uniform1f(U.RF,(s.rf??60)/100);g.uniform1f(U.HL,(s.hl??50)/100);g.uniform1f(U.MO,(s.mo||0)/100*P*1.1);g.uniform1f(U.RB,.018+(s.rb||0)/800);g.uniform1f(U.FR,Math.min(1,(s.b??6)/14));
+const sw=Math.max(2,Math.round(W/5)),sh2=Math.max(2,Math.round(H/5)),bl=cnv(sw,sh2),bc=bl.getContext('2d');bc.imageSmoothingQuality='high';bc.drawImage(b,0,0,sw,sh2);if('filter' in bc)bc.filter=`blur(${Math.max(1,P*(.02+(s.b??6)*.004))}px)`;bc.drawImage(b,0,0,sw,sh2);
+g.activeTexture(g.TEXTURE1);if(!FGL.b){FGL.b=g.createTexture();g.bindTexture(g.TEXTURE_2D,FGL.b);[g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T].forEach(k=>g.texParameteri(g.TEXTURE_2D,k,g.CLAMP_TO_EDGE));[g.TEXTURE_MIN_FILTER,g.TEXTURE_MAG_FILTER].forEach(k=>g.texParameteri(g.TEXTURE_2D,k,g.LINEAR))}g.bindTexture(g.TEXTURE_2D,FGL.b);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,bl);g.uniform1i(FGL.ub,1);g.activeTexture(g.TEXTURE0);
 g.drawArrays(g.TRIANGLES,0,3);const o=cnv(W,H);o.getContext('2d').drawImage(c,0,0);return o}catch(e){console.warn('glass',e);FGL=null;return null}}
 function flute(b,W,H,z,s){const fast=fluteGPU(b,W,H,z,s);if(fast)return fast;const an=s.a*Math.PI/180,ux=Math.cos(an),uy=Math.sin(an),span=Math.abs(W*ux)+Math.abs(H*uy),P=span/Math.max(1,Math.round(span/Math.max(5,s.sp*z*.8))),rf=(s.rf??60)/100,hl=(s.hl??50)/100,rb=.22+(s.rb||0)/100,N=1024,
 OFF=new Float32Array(N),MUL=new Float32Array(N),GL=new Float32Array(N),mag=1+rf*1.9,mo=(s.mo||0)/100*P*1.1;

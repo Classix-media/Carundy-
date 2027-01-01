@@ -1,3 +1,7 @@
+# Carundy m440. Stripe glass low Highlights: curved light sweeps as on real reeded glass.
+
+# Carundy m439. Stripe glass low Highlights rebuilt from measured rib profile.
+
 # Carundy m438. Stripe glass: soft satin pattern at low Highlights; glossy look kept.
 
 # Carundy m437. Stripe glass: real frost, deeper ribs, thick side edge, no white wash.
