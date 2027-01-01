@@ -1,3 +1,5 @@
+# Carundy m436. Stripe glass runs on the graphics chip: continuous ribs, real frost, no drawn lines.
+
 # Carundy m435. Stripe glass: natural uneven ribs, shine takes the picture colour, no lines at low Highlights.
 
 # Carundy m434. Stripe glass: Highlights goes from soft to glossy; thick side edge, no streaks.
