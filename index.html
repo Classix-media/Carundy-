@@ -988,7 +988,24 @@ void main(){
  float sig=mix(.17,.075,HL),dv=u-.14,sp=exp(-dv*dv/(sig*sig)),cv=(u-.17)/.035,core=exp(-cv*cv),d2=(u+.3)/.055,sp2=exp(-d2*d2);
  vec3 env=tx(p+A*P*1.7).rgb,lit=clamp(mix(col,env,.4)*1.6+.2,0.,1.);
  float vary=(.85+.3*rnd)*(.86+.14*sin(along*.22+rnd*7.));
- col=mix(col,lit,clamp((sp*(.14+.42*HL)+core*.5*HL*HL+sp2*.3*HL)*vary*(.45+.75*lu),0.,.85));
+ col=mix(col,lit,clamp((sp*(.14+.42*HL)+core*.5*HL*HL+sp2*.3*HL)*vary*(.6+.6*lu),0.,.85));
+ /* low Highlights: soft satin ribs. Frosted picture, a smooth ramp across each rib, one fine step with a faint catch of light */
+ float sm=1.-smoothstep(.3,.5,HL);
+ if(sm>0.){
+  float aa=clamp(.5-(.5-abs(u))*P/1.6,0.,.5);
+  vec2 N=vec2(-A.y,A.x);vec3 acc=vec3(0.);float wt=0.;
+  for(int i=-4;i<=4;i++){float f=float(i)/4.,k=exp(-2.*f*f);
+   float o1=P*(1.5*u+.35*u*u*u*4.)-P*u,o2=P*(1.5*(u-sign(u))+.35*pow(u-sign(u),3.)*4.)-P*(u-sign(u));
+   vec2 q=p+A*(f*P*(.3+.9*FR))+N*(MO*sin(w)+fract(float(i)*.618)*P*FR-P*FR*.5);
+   vec3 g=tx(q+A*o1).rgb;if(aa>0.)g=mix(g,tx(q+A*o2).rgb,aa);
+   acc+=g*k;wt+=k;}
+  vec3 soft=acc/wt/a;
+  float sl=dot(soft,vec3(.3,.59,.11));
+  soft*=1.-.13*u-.05*cos(w);
+  float cr=(u-.44)/.075,li=(u+.455)/.032,mid=(u+.16)/.2;
+  soft*=1.-(.13+.1*HL)*exp(-cr*cr);
+  soft=mix(soft,clamp(soft*1.35+.14,0.,1.),clamp(exp(-li*li)*(.22+.3*sl)+exp(-mid*mid)*.08,0.,1.));
+  col=mix(col,soft,sm);}
  /* thick side: a slab the same tone as the ribs, darker at the very side, with one soft bevel of light */
  float ed=min(pr,SPAN-pr),ew=max(7.,min(P*1.1,SPAN*.06));
  if(ed<ew){float x=ed/ew,dir=pr<SPAN*.5?1.:-1.;vec3 g=tx(p+A*dir*ew*1.6*(1.-x)*(1.-x)).rgb;

@@ -1,3 +1,5 @@
+# Carundy m438. Stripe glass: soft satin pattern at low Highlights; glossy look kept.
+
 # Carundy m437. Stripe glass: real frost, deeper ribs, thick side edge, no white wash.
 
 # Carundy m436. Stripe glass runs on the graphics chip: continuous ribs, real frost, no drawn lines.
