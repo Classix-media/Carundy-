@@ -964,11 +964,11 @@ vec4 tx(vec2 q){q=S-abs(S-abs(q));return texture2D(T,clamp(q,vec2(.5),S-.5)/S);}
 float hash(float n){return fract(sin(n*12.9898)*43758.5453);}
 /* what one rib shows at local position u: a cylinder lens, frosted mostly across the rib */
 vec4 lens(vec2 p,float u,float along,float rnd){
- float off=P*((1.+RF*1.9)*(u+.55*u*u*u)-u)+P*.06*sin(along*.6+rnd*6.3),mo=MO*sin(6.2831853*u);
+ float off=P*((1.+RF*1.9)*(u+.55*u*u*u)-u)+P*.025*sin(along*.6+rnd*6.3),mo=MO*sin(6.2831853*u);
  vec2 q=p+A*off+vec2(-A.y,A.x)*mo,N=vec2(-A.y,A.x);
  vec4 c=vec4(0.);float W=0.;
- for(int i=-6;i<=6;i++){float f=float(i)/6.,w=exp(-2.6*f*f),j=hash(float(i)+floor(p.x*.7)+floor(p.y*.7)*57.)-.5;
-  vec2 d=A*(f*P*(.08+.5*FR)+j*FR*P*.1)+N*(j*FR*P*.35);
+ for(int i=-6;i<=6;i++){float f=float(i)/6.,w=exp(-2.6*f*f),j=0.;
+  vec2 d=A*(f*P*(.06+.3*FR)+j*FR*P*.1)+N*(j*FR*P*.35);
   vec4 g=tx(q+d);
   g.r=tx(q+d+A*off*RB).r;g.b=tx(q+d-A*off*RB).b;
   c+=g*w;W+=w;}
@@ -981,18 +981,22 @@ void main(){
  if(e<zone){float o=u>0.?u-1.:u+1.,k=.5*(1.-smoothstep(0.,zone,e));c=mix(c,lens(p,o*.5+(u>0.?-.25:.25),along,hash(rib+3.+sign(u))),k);}
  float a=max(c.a,.0001);vec3 col=c.rgb/a;
  float lu=dot(col,vec3(.3,.59,.11)),w=6.2831853*u;
- /* body of the rib: one smooth wave, continuous into the next rib */
- col*=1.+(.055+.07*HL)*sin(w)+(.025+.03*HL)*cos(w)*(.6+.8*rnd);
- /* reflection: a soft sheen at low Highlights that tightens into a glossy streak, in the colour of the scene */
- float sig=mix(.2,.055,HL),dv=u-.17-.03*sin(along*.3+rnd*9.),sp=exp(-dv*dv/(sig*sig));
- float d2=u+.27,sp2=exp(-d2*d2/(sig*sig*.35));
- vec3 env=tx(p+A*P*1.7).rgb,lit=clamp(mix(col,env,.45)*1.5+.16,0.,1.);
- float vary=(.6+.8*rnd)*(.75+.25*sin(along*.27+rnd*7.));
- col=mix(col,lit,clamp((sp*(.12+.75*HL*HL)+sp2*.45*HL*HL)*vary*(.35+.9*lu),0.,.85));
- /* thick side: the picture gathers inward and the slab catches light, with no line drawn */
- float ed=min(pr,SPAN-pr),ew=max(5.,min(P*.8,SPAN*.045));
- if(ed<ew){float x=ed/ew,dir=pr<SPAN*.5?1.:-1.;vec3 g=tx(p+A*dir*ew*2.*(1.-x)*(1.-x)).rgb;
-  float q=(x-.3)/.22;g*=1.-(.06+.16*HL)*sin(3.14159*x);g=mix(g,clamp(g*1.5+.22,0.,1.),exp(-q*q)*(.25+.5*HL));col=mix(g,col,smoothstep(.6,1.,x));}
+ /* depth of a curved rib: lit shoulder, shaded flanks with soft falloff (never a ruled line) */
+ float fd=e/.14,flank=exp(-fd*fd),w2=w-.5;
+ col*=1.+(.09+.09*HL)*sin(w2);
+ col*=1.-(.07+.26*HL)*flank;
+ float sig=mix(.17,.075,HL),dv=u-.14,sp=exp(-dv*dv/(sig*sig)),cv=(u-.17)/.035,core=exp(-cv*cv),d2=(u+.3)/.055,sp2=exp(-d2*d2);
+ vec3 env=tx(p+A*P*1.7).rgb,lit=clamp(mix(col,env,.4)*1.6+.2,0.,1.);
+ float vary=(.85+.3*rnd)*(.86+.14*sin(along*.22+rnd*7.));
+ col=mix(col,lit,clamp((sp*(.14+.42*HL)+core*.5*HL*HL+sp2*.3*HL)*vary*(.45+.75*lu),0.,.85));
+ /* thick side: a slab the same tone as the ribs, darker at the very side, with one soft bevel of light */
+ float ed=min(pr,SPAN-pr),ew=max(7.,min(P*1.1,SPAN*.06));
+ if(ed<ew){float x=ed/ew,dir=pr<SPAN*.5?1.:-1.;vec3 g=tx(p+A*dir*ew*1.6*(1.-x)*(1.-x)).rgb;
+  float q=(x-.4)/.17,o=x/.2,in1=(x-.75)/.14;
+  g*=1.-(.2+.18*HL)*exp(-o*o)-(.08+.14*HL)*exp(-in1*in1);
+  g=mix(g,clamp(g*1.55+.12,0.,1.),exp(-q*q)*(.35+.45*HL));col=mix(g,col,smoothstep(.72,1.,x));}
+ /* fine frost grain of the surface */
+ col+=(hash(floor(p.x*.8)+floor(p.y*.8)*311.)-.5)*.035*FR;
  col+=(hash(p.x+p.y*913.)-.5)*.012;
  col=clamp((col-.5)*1.05+.5,0.,1.);
  gl_FragColor=vec4(col*c.a,c.a);}`));
@@ -1028,7 +1032,7 @@ function glass(c,l,k,s){const M=c.getTransform(),stk=!!((l.sc||l.scg)&&l.sw>0),f
 let mu=.5,mv=.5;if(l.xf)for(const[u,v]of l.xf.p){mu=Math.max(mu,Math.abs(u));mv=Math.max(mv,Math.abs(v))}
 const[ex,ey]=aabb({...l,w:l.w*mu*2+2*pad/l.s,h:l.h*mv*2+2*pad/l.s}),pt=[[-ex,-ey],[ex,-ey],[ex,ey],[-ex,ey]].map(([u,v])=>M.transformPoint({x:l.x+u,y:l.y+v})),X=Math.floor(Math.min(...pt.map(p=>p.x))),Y=Math.floor(Math.min(...pt.map(p=>p.y))),bw=Math.ceil(Math.max(...pt.map(p=>p.x)))-X,bh=Math.ceil(Math.max(...pt.map(p=>p.y)))-Y;
 if(bw<1||bh<1)return;
-const q=Math.min(1,(c.canvas!==cv?2048:k==='st'?(LITE?900:1440):768)/Math.max(bw,bh)),W=Math.max(1,Math.round(bw*q)),H=Math.max(1,Math.round(bh*q)),z=Math.hypot(M.a,M.b)*q,d=Math.max(1,s.b*z/(k==='st'?5:2.5));
+const q=Math.min(1,(c.canvas!==cv?2048:k==='st'?(LITE?900:1440):768)/Math.max(bw,bh)),W=Math.max(1,Math.round(bw*q)),H=Math.max(1,Math.round(bh*q)),z=Math.hypot(M.a,M.b)*q,d=Math.max(1,s.b*z*(k==='st'?1.7:.4));
 let b=cnv(W,H);b.getContext('2d').drawImage(c.canvas,X,Y,bw,bh,0,0,W,H);
 const to=(a,w,h)=>{const n=cnv(w,h),x=n.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(a,0,0,w,h);return n};
 if(d>1){const n=cnv(W,H),nx=n.getContext('2d');
@@ -1036,7 +1040,7 @@ if('filter' in nx){nx.drawImage(b,0,0);nx.filter=`blur(${d/2}px)`;nx.drawImage(b
 const at=(cn,f)=>{const x=cn.getContext('2d');x.setTransform(M.a*f,M.b*f,M.c*f,M.d*f,(M.e-X)*f,(M.f-Y)*f);return x},base={...l,o:1,bm:'source-over',fx:null};
 const m=cnv(W,H),mx=at(m,q);dbody(mx,ring||k==='st'?{...base,sw:0}:base);
 const g=k==='st'?flute(b,W,H,z,s):k==='lq'?liquid(b,m,W,H,z,s):liquid(frost(b,W,H,z,s.gn??20,s.tz??100),m,W,H,z,{dp:18,bd:12,hl:45,ln:0,ks:0,rb:0},1),x=g.getContext('2d');
-x.globalCompositeOperation=k==='fr'?'overlay':'source-over';x.fillStyle=rgba(s.c,s.t/100);x.fillRect(0,0,W,H);
+x.globalCompositeOperation=k==='fr'?'overlay':'source-over';x.fillStyle=rgba(s.c,s.t/(k==='st'?450:100));x.fillRect(0,0,W,H);
 x.globalCompositeOperation='destination-in';x.drawImage(m,0,0);
 const fq=Math.min(1,4096/Math.max(bw,bh)),F=cnv(Math.max(1,Math.round(bw*fq)),Math.max(1,Math.round(bh*fq))),f=F.getContext('2d');f.imageSmoothingQuality='high';f.globalAlpha=s.o/100;f.drawImage(g,0,0,F.width,F.height);f.globalAlpha=1;
 if(ring&&k!=='st'){const O=cnv(F.width,F.height),ox=at(O,fq);if(l.t==='shape')dbody(ox,{...base,fa:0});else{dbody(ox,base);dbody(ox,{...base,sw:0},'destination-out')}f.drawImage(O,0,0)}
