@@ -1,3 +1,5 @@
+# Carundy m441. Stripe glass: no black lines at page edges; softer poster look below Highlights 25.
+
 # Carundy m440. Stripe glass low Highlights: curved light sweeps as on real reeded glass.
 
 # Carundy m439. Stripe glass low Highlights rebuilt from measured rib profile.
