@@ -1,12 +1,8 @@
-# Carundy m446 — memory-aware effect caching and frame-coalesced rendering.
+# Carundy m456. Effect cache by memory, small undo history, lighter autosave, no softened previews.
 
-## m446 performance maintenance
+# Carundy m456 (partial, built on m445, not on the GitHub repository). Lighter brush preview; brush target never cached.
 
-- Added a memory-budgeted least-recently-used cache for expensive effect intermediates. The cache now considers estimated pixel-buffer memory as well as entry count, with a smaller budget on lower-memory devices. Oversized results are still rendered for the current operation but are not retained in the cache.
-- Kept the existing effect renderers, effect parameters, compositing modes and export paths intact. No effects were removed or replaced with weaker approximations.
-- Changed the central render request scheduler to coalesce repeated requests directly onto the next animation frame, removing an unnecessary timer hop.
-- These are targeted source-level optimisations, not a claim that all large projects are now smooth. Actual before/after profiling on the Redmi 15C and representative large projects is still required.
-
+# Carundy m445. Lasso keeps your outline; projects load pictures three at a time.
 
 # Carundy m444. Layers under the one being edited are cached while a finger is down.
 
