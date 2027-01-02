@@ -1,3 +1,5 @@
+# Carundy m457. Sharpened photos are saved and reused; edge cleaner tiled. Fixes slow project opening.
+
 # Carundy m456. Effect cache by memory, small undo history, lighter autosave, no softened previews.
 
 # Carundy m456 (partial, built on m445, not on the GitHub repository). Lighter brush preview; brush target never cached.

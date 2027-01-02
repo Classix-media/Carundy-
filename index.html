@@ -404,10 +404,14 @@ const cnv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;
 function mimg(u){let m=MC[u];if(!m){m=MC[u]=new Image;m.onload=()=>rq();m.src=u}return m.width&&m.complete!==false?m:null}
 /* pale cut-out rim: edge pixels lighter than the object just inside take the inside colour. Photos without transparency and thin strokes are left alone */
 const DEFR=new WeakMap;
-function defringe(src){if(!src||src===EMPTY)return src;let o=DEFR.get(src);if(o)return o;const W=src.width,H=src.height;if(!W||!H)return src;const k=cnv(W,H),x=k.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0);const I=x.getImageData(0,0,W,H),d=I.data,N=W*H,R=Math.max(3,Math.min(9,Math.round(Math.max(W,H)/250))),L=new Uint8Array(N);
+function defringe(src){if(!src||src===EMPTY)return src;let o=DEFR.get(src);if(o)return o;const FW=src.width,FH=src.height;if(!FW||!FH)return src;
+const R=Math.max(3,Math.min(9,Math.round(Math.max(FW,FH)/250))),TS=448,M=16,tile=cnv(TS+2*M,TS+2*M),tx=tile.getContext('2d',{willReadFrequently:true});let k=null,kx;
+for(let ty=0;ty<FH;ty+=TS)for(let tl=0;tl<FW;tl+=TS){const x0=Math.max(0,tl-M),y0=Math.max(0,ty-M),W=Math.min(FW,tl+TS+M)-x0,H=Math.min(FH,ty+TS+M)-y0;
+tx.clearRect(0,0,W,H);tx.drawImage(src,x0,y0,W,H,0,0,W,H);const I=tx.getImageData(0,0,W,H),d=I.data,N=W*H;let lo=false,hi=false;for(let p=3;p<N*4;p+=4){if(d[p]<128)lo=true;else hi=true;if(lo&&hi)break}if(!(lo&&hi))continue;
+const done=(()=>{const L=new Uint8Array(N);
 const near=(p,f)=>{const a=p%W,b=p/W|0;if(a)f(p-1);if(a<W-1)f(p+1);if(b)f(p-W);if(b<H-1)f(p+W)};let q=[];
 for(let p=0;p<N;p++)if(d[p*4+3]>=128){let edge=false;near(p,n=>{if(d[n*4+3]<128)edge=true});if(edge){L[p]=1;q.push(p)}}
-if(!q.length){DEFR.set(src,src);return src}
+if(!q.length)return false;
 const lv=[null,q];for(let v=2;v<=R+3;v++){const m=[];for(const p of lv[v-1])near(p,n=>{if(!L[n]&&d[n*4+3]>=128){L[n]=v;m.push(n)}});lv.push(m)}
 const C=new Float32Array(N*3),has=new Uint8Array(N);for(let v=R+1;v<=R+3;v++)for(const p of lv[v]){has[p]=1;for(let j=0;j<3;j++)C[p*3+j]=d[p*4+j]}
 const take=p=>{let n=0,a=0,b=0,c=0;near(p,m=>{if(has[m]){n++;a+=C[m*3];b+=C[m*3+1];c+=C[m*3+2]}});if(n){C[p*3]=a/n;C[p*3+1]=b/n;C[p*3+2]=c/n;has[p]=1}return n};
@@ -415,7 +419,10 @@ for(let v=R;v>0;v--)for(const p of lv[v])take(p);
 const soft=[];for(const p of lv[1])near(p,n=>{if(d[n*4+3]&&d[n*4+3]<128&&!has[n]){take(n);soft.push(n)}});
 const lum=(a,i)=>.3*a[i]+.59*a[i+1]+.11*a[i+2];
 const fix=p=>{if(has[p]&&lum(d,p*4)>lum(C,p*3)+14){for(let j=0;j<3;j++)d[p*4+j]=C[p*3+j];if(L[p]<2)d[p*4+3]*=.75}};
-for(let v=1;v<=R;v++)lv[v].forEach(fix);soft.forEach(fix);x.putImageData(I,0,0);DEFR.set(src,k);return k}
+for(let v=1;v<=R;v++)lv[v].forEach(fix);soft.forEach(fix);return true})();if(!done)continue;
+if(!k){k=cnv(FW,FH);kx=k.getContext('2d');kx.drawImage(src,0,0)}
+kx.putImageData(I,x0,y0,tl-x0,ty-y0,Math.min(TS,FW-tl),Math.min(TS,FH-ty))}
+tile.width=tile.height=0;const out=k||src;DEFR.set(src,out);return out}
 function IMG0(l){return defringe(IMGR(l))}
 function IMGR(l){const b=BM[l.src],SKN=l.skn&&l.skn.st&&l.skn.st.length,ADN=l.ad&&adOn(l.ad);if(!b||!(l.msk||l.ov||l.adj||l.tint||l.tg||l.pn||SKN||ADN))return b;const m=l.msk&&mimg(l.msk);if(l.msk&&!m)return EMPTY;if(l.ov&&l.ov.some(e=>!mimg(e.m)))return EMPTY;const k=l.src+(l.ov?JSON.stringify(l.ov):'')+(l.msk||'')+(l.adj||'')+(l.tint||'')+(l.tg?JSON.stringify(l.tg):'')+(l.pv||0)+(l.mv||0)+(SKN?l.skn.k:'')+(ADN?JSON.stringify(l.ad):'');const kk=k+(ADFAST?'~':'');if((ADN||SKN)&&ASY&&bgW())return bgImg(l,kk,m);let c=CC.get(kk);if(!c){for(const[q,v]of CC)if(v.own===l.id&&v.width===b.width&&v.height===b.height){CC.delete(q);c=v;break}c=c||cnv(b.width,b.height);const x=c.getContext('2d',{willReadFrequently:!!(ADN||SKN)});x.globalCompositeOperation='source-over';x.clearRect(0,0,c.width,c.height);x.filter=l.adj||'none';x.drawImage(b,0,0);x.filter='none';if(l.adj==='grayscale(1)'){x.globalCompositeOperation='saturation';x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='destination-in';x.drawImage(b,0,0)}if(l.tg){const g=l.gb||[0,0,1,1],W=c.width,H=c.height,X=(g[0]+g[2])/2*W,Y=(g[1]+g[3])/2*H;x.globalCompositeOperation='source-atop';x.translate(X,Y);x.fillStyle=gradFill(x,l.tg,(g[2]-g[0])*W,(g[3]-g[1])*H);x.fillRect(-X,-Y,W,H);x.setTransform(1,0,0,1,0,0)}else if(l.tint){x.globalCompositeOperation='source-atop';x.fillStyle=l.tint;x.fillRect(0,0,c.width,c.height)}if(l.pn)for(const[md,u]of Object.entries(l.pn)){const p=mimg(u);if(!p)continue;const t=cnv(c.width,c.height),y=t.getContext('2d');y.drawImage(p,0,0,c.width,c.height);y.globalCompositeOperation='destination-in';y.drawImage(c,0,0);x.globalCompositeOperation=md==='normal'?'source-over':md;x.drawImage(t,0,0);}x.globalCompositeOperation='source-over';for(const e of l.ov||[]){const W=c.width,H=c.height,t=cnv(W,H),y=t.getContext('2d');if(e.bw){y.drawImage(c,0,0);y.globalCompositeOperation='saturation';y.fillStyle='#000';y.fillRect(0,0,W,H);y.globalCompositeOperation='destination-in';y.drawImage(c,0,0)}else if(e.tg){const g=e.gb||[0,0,1,1],X=(g[0]+g[2])/2*W,Y=(g[1]+g[3])/2*H;y.translate(X,Y);y.fillStyle=gradFill(y,e.tg,(g[2]-g[0])*W,(g[3]-g[1])*H);y.fillRect(-X,-Y,W,H);y.setTransform(1,0,0,1,0,0)}else{y.fillStyle=e.tint;y.fillRect(0,0,W,H)}y.globalCompositeOperation='destination-in';y.drawImage(mimg(e.m),0,0,W,H);x.drawImage(t,0,0)}if(ADN)adjApply(c,l);if(SKN)skinApply(c,l);if(m){x.globalCompositeOperation='destination-in';x.drawImage(m,0,0,c.width,c.height)}c.own=l.id;for(const[q,v]of CC)if(v.own===l.id){CC.delete(q);v.width=v.height=0}CC.set(kk,c);if(CC.size>8)CC.delete(CC.keys().next().value)}return c}
 const msz=l=>{const b=BM[l.src],w=b?b.width:l.w,h=b?b.height:l.h,k=Math.min(1,1024/Math.max(w,h));return[Math.max(1,Math.round(w*k)),Math.max(1,Math.round(h*k))]};
@@ -2053,14 +2060,20 @@ function hdzBuild(G,b,rad,id){const gl=G.gl;hdzFree(G);const M=Math.max(b.width,
  bl(L,tmp,f,W,H,z*(.52+.04*rad));bl(L,tmp,m,W,H,z*(.9+.35*rad));
  hdzRun(G,'det',D,W,H,[L,f,m]);for(const x of[L,tmp,f,m])gl.deleteTexture(x.t);
  G.own={id,T,D,W,H}}
+const HZP=new Map,HZH=new Map;let hzT=0;
+function hzKey(l,key,bi){const t=key.slice(String(bi).length);let h=HZH.get(t);if(!h){let a=2166136261,b=5381;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a^c,16777619);b=(Math.imul(b,33)+c)|0}h=(a>>>0).toString(36)+(b>>>0).toString(36);if(HZH.size>60)HZH.clear();HZH.set(t,h)}return(P?P.id:'')+':hz:'+l.id+':'+h}
+const HZQ=new Map;
+function hzSave(sk,c){const id=sk.slice(0,sk.lastIndexOf(':'));HZQ.set(id,{sk,c});clearTimeout(hzT);hzT=setTimeout(async()=>{for(const[id,{sk,c}]of HZQ){HZQ.delete(id);try{const blob=await new Promise(ok=>c.toBlob(ok,'image/png'));if(!blob)continue;const prev=await get('b',id).catch(()=>0);if(prev&&prev!==sk)await rm('b',prev);await put('b',sk,blob);await put('b',id,sk)}catch(e){console.warn(e)}}},2500)}
+async function hzLoad(p){HZP.forEach(c=>c.width=c.height=0);HZP.clear();await Promise.all(p.layers.filter(l=>l.t==='img'&&l.ad&&l.ad.sp>0).map(async l=>{try{const sk=await get('b',p.id+':hz:'+l.id);if(!sk)return;const blob=await get('b',sk);if(!blob)return;const bm=await createImageBitmap(blob),c=cnv(bm.width,bm.height);c.getContext('2d').drawImage(bm,0,0);bm.close();c._v=1;HZP.set(sk,c)}catch(e){console.warn(e)}}))}
 function hdzApply(l,b){const G=hdzGL();if(!G)return null;const a=l.ad,rad=a.sr??2,md={n:0,l:1,d:2,h:3,s:4,c:5,o:6}[a.sm||'n']||0;
  let bi=HDZID.get(b);if(!bi)HDZID.set(b,bi=++HDZN);
  const base=[bi,b.width,b.height,l.src,l.adj,l.tint,JSON.stringify(l.tg),l.pv,l.mv,l.skn&&l.skn.k,JSON.stringify(l.ov),l.msk,JSON.stringify(l.pn),JSON.stringify({...a,sp:0,sm:0,sr:0}),rad].join('|'),key=base+'|'+a.sp+'|'+md,slot=l.id+':'+ASY;
+ const sk=hzKey(l,key,bi);const saved=HZP.get(sk);if(saved)return saved;
  let e=HDZC.get(slot);if(e&&e.key===key)return e.c;for(const v of HDZC.values())if(v.key===key)return v.c;
  try{if(!G.own||G.own.id!==base)hdzBuild(G,b,rad,base);const{W,H,T,D}=G.own;if(G.c.width!==W||G.c.height!==H){G.c.width=W;G.c.height=H}
   hdzRun(G,'mix',null,W,H,[T,D],{t:a.sp/100,md});if(G.gl.getError())throw new Error('gpu');
   if(!e){HDZC.set(slot,e={c:cnv(W,H)});if(HDZC.size>4){const first=HDZC.keys().next().value;HDZC.delete(first)}}
-  if(e.c.width!==W||e.c.height!==H){e.c.width=W;e.c.height=H}const x=e.c.getContext('2d');x.clearRect(0,0,W,H);x.drawImage(G.c,0,0);e.c._v=(e.c._v||0)+1;e.key=key;return e.c}
+  if(e.c.width!==W||e.c.height!==H){e.c.width=W;e.c.height=H}const x=e.c.getContext('2d');x.clearRect(0,0,W,H);x.drawImage(G.c,0,0);e.c._v=(e.c._v||0)+1;e.key=key;hzSave(sk,e.c);return e.c}
  catch(err){console.warn(err);hdzFree(G);return null}}
 /* Smooth: edge-aware skin smoothing after Sharpen. Blend lays the crisp fine detail back on top */
 const SMF=`#version 300 es
@@ -2261,17 +2274,19 @@ t.putImageData(out,X,Y)
 c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.drawImage(INDT,X,Y,w,h,X,Y,w,h);c.restore()}
 /* while a finger is down, everything under the item being worked on is drawn once and reused. Same pixels, less work; export is not touched */
 let HOLD=0,UC=null;
-const dropUC=()=>{if(UC){UC.cv.width=UC.cv.height=0;UC=null}};
+const dropUC=()=>{if(UC){UC.cv.width=UC.cv.height=0;if(UC.ref)UC.ref.width=UC.ref.height=0;UC=null}};
 addEventListener('pointerdown',()=>{HOLD=1;dropUC()},true);
 ['pointerup','pointercancel','blur'].forEach(n=>addEventListener(n,()=>{if(HOLD){HOLD=0;dropUC();if(P)rq()}},true));
 function underCache(c,L,kids){if(!HOLD||c!==cx)return null;const s=L.find(q=>q.id===sel);if(!s)return null;
 const ids=new Set([sel,...ms,DR.tg]);L.forEach(q=>{if(ids.has(q.id)){if(q.mk)ids.add(q.mk);if(q.gid)L.forEach(m=>m.gid===q.gid&&ids.add(m.id))}});
-let n=L.findIndex(q=>ids.has(q.id)||q.ind);if(n<2)return null;
+let n=L.findIndex(q=>ids.has(q.id));if(n<2)return null;
 const short=(k,v)=>typeof v==='string'&&v.length>120?v.length+v.slice(-48):v,T=c.getTransform(),
 key=JSON.stringify([T.a,T.e,T.f,c.canvas.width,c.canvas.height,P.W,P.H,P.n,P.bg,window.BGHIDE,L.slice(0,n).map(q=>[q,kids[q.id]])],short);
-if(UC&&UC.key===key){c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(UC.cv,0,0);c.restore();return{skip:UC.n,save:-1}}
+if(UC&&UC.key===key){c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(UC.cv,0,0);c.restore();return{skip:UC.n,save:-1,ref:UC.ref}}
 dropUC();return{skip:0,save:n,key}}
-function drawAll(c){const IR={};mig();const L=P.layers,kids={},has=id=>L.some(m=>m.id===id);L.forEach(l=>{if(l.mk&&has(l.mk))(kids[l.mk]=kids[l.mk]||[]).push(l)});const U=underCache(c,L,kids);let li=-1;for(let l of L){li++;if(U){if(li<U.skip)continue;if(li===U.save){const v=cnv(c.canvas.width,c.canvas.height);v.getContext('2d').drawImage(c.canvas,0,0);UC={cv:v,key:U.key,n:li}}}if(!l.v||l.id===window.BGHIDE||(l.mk&&has(l.mk))||(cur==='pen'&&l.id===PE))continue;const K=kids[l.id],mix=K&&l.sh!=='paper'&&!l.rx3&&!l.ry3&&K.some(q=>q.v&&((q.bm&&q.bm!=='source-over')||q.ind||q.fold)),k=mix?null:K,dr_=(cc,L)=>l.msk&&l.t!=='img'?masked(cc,L,k):k?dm(cc,L,k):dl(cc,L);c.save();try{const d=cc=>(l.rx3||l.ry3)?rot3(cc,l,dr_,k):dr_(cc,l);const on=q=>q.bm&&q.bm!=='source-over',art=['img','text','shape'].includes(l.t)&&!l.gf,kb=null;
+function drawAll(c){const IR={};mig();const L=P.layers,kids={},has=id=>L.some(m=>m.id===id);L.forEach(l=>{if(l.mk&&has(l.mk))(kids[l.mk]=kids[l.mk]||[]).push(l)});const U=underCache(c,L,kids);let li=-1;
+/* Independent Blending reads what lies under its first layer: keep that with the cache */
+if(U&&U.ref){INDR=INDR||document.createElement('canvas');INDR.width=U.ref.width;INDR.height=U.ref.height;IR.ref=INDR.getContext('2d',{willReadFrequently:true});IR.ref.drawImage(U.ref,0,0)}for(let l of L){li++;if(U){if(li<U.skip)continue;if(li===U.save){const v=cnv(c.canvas.width,c.canvas.height);v.getContext('2d').drawImage(c.canvas,0,0);let rf=null;if(IR.ref&&INDR){rf=cnv(INDR.width,INDR.height);rf.getContext('2d').drawImage(INDR,0,0)}UC={cv:v,key:U.key,n:li,ref:rf}}}if(!l.v||l.id===window.BGHIDE||(l.mk&&has(l.mk))||(cur==='pen'&&l.id===PE))continue;const K=kids[l.id],mix=K&&l.sh!=='paper'&&!l.rx3&&!l.ry3&&K.some(q=>q.v&&((q.bm&&q.bm!=='source-over')||q.ind||q.fold)),k=mix?null:K,dr_=(cc,L)=>l.msk&&l.t!=='img'?masked(cc,L,k):k?dm(cc,L,k):dl(cc,L);c.save();try{const d=cc=>(l.rx3||l.ry3)?rot3(cc,l,dr_,k):dr_(cc,l);const on=q=>q.bm&&q.bm!=='source-over',art=['img','text','shape'].includes(l.t)&&!l.gf,kb=null;
 const fo=art&&(l.fold||(kb&&kb.fold));IR.bend=fo;
 l.ind||(kb&&kb.ind&&!on(l))?indDraw(c,l,d,IR):fo?indDraw(c,l,d,{},on(l)?l.bm:(kb&&kb.bm)||'source-over'):d(c);if(mix){const HR={};INDR=INDR||document.createElement('canvas');INDR.width=c.canvas.width;INDR.height=c.canvas.height;HR.ref=INDR.getContext('2d',{willReadFrequently:true});HR.ref.drawImage(c.canvas,0,0);K.forEach(q=>q.v&&mixKid(c,l,q,HR));IR.ref=null;const f=l.fx;if(f&&[f.is,f.em,f.gr].some(q=>q&&q.on)){const T=c.getTransform(),k0=Math.hypot(T.a,T.b),mk=l.msk&&l.t!=='img'&&mimg(l.msk);let o=c;if(mk){o=cnv(c.canvas.width,c.canvas.height).getContext('2d');o.drawImage(c.canvas,0,0);o.setTransform(T)}if(f.is&&f.is.on)inner(o,l,f.is,k0);if(f.em&&f.em.on)emboss(o,l,f.em,k0);if(f.gr&&f.gr.on)grain(o,l,f.gr,k0);
 if(mk){o.globalCompositeOperation='destination-in';o.translate(l.x,l.y);o.rotate(l.r);o.scale(l.s,l.s);o.drawImage(mk,-l.w/2,-l.h/2,l.w,l.h);c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.drawImage(o.canvas,0,0);c.restore()}}}}catch(e){console.warn(e)}finally{c.restore()}}}
@@ -2500,7 +2515,7 @@ function veil(on){document.documentElement.classList.toggle('loading',on)}
 async function openP(id){veil(true);try{await openP_(id);await settle()}finally{veil(false)}}
 async function openP_(id){const p=await get('p',id);FXC.clear();FLM.clear();BM={};BL={};const need=[...new Set(p.layers.flatMap(q=>[q,...(q.so||[])]).filter(l=>l.t==='img').flatMap(l=>[l.src,l.bg0,l.en0]).filter(Boolean))];
 /* three pictures at a time: quicker than one by one, without a big memory spike */
-for(let i=0;i<need.length;i+=3)await Promise.all(need.slice(i,i+3).map(async s=>{try{const b=await get('b',id+':'+s);BL[s]=b;BM[s]=await loadBM(b)}catch(e){}}));await preMasks(p.layers.flatMap(q=>[q,...(q.so||[])]));await start({id:p.id,name:p.name,W:p.W,H:p.H,n:p.n,bg:p.bg,bgg:p.bgg,gbg:p.gbg||undefined,guides:p.guides,gs:p.gs,layers:p.layers})}
+for(let i=0;i<need.length;i+=3)await Promise.all(need.slice(i,i+3).map(async s=>{try{const b=await get('b',id+':'+s);BL[s]=b;BM[s]=await loadBM(b)}catch(e){}}));await hzLoad(p);await preMasks(p.layers.flatMap(q=>[q,...(q.so||[])]));await start({id:p.id,name:p.name,W:p.W,H:p.H,n:p.n,bg:p.bg,bgg:p.bgg,gbg:p.gbg||undefined,guides:p.guides,gs:p.gs,layers:p.layers})}
 function dlfile(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2e4)}
 async function deliver(b,n){const f=new File([b],n,{type:b.type||'application/octet-stream'});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}dlfile(b,n)}
 const crcT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})(),crc=u=>{let c=-1;for(let i=0;i<u.length;i++)c=crcT[(c^u[i])&255]^(c>>>8);return(c^-1)>>>0};
